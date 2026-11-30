@@ -5,6 +5,7 @@
 using System;
 using System.ClientModel.Primitives;
 using System.Collections.Generic;
+using System.Text;
 using System.Text.Json;
 using OpenAI;
 
@@ -20,7 +21,7 @@ namespace OpenAI.VectorStores
                 case "J":
                     using (JsonDocument document = JsonDocument.Parse(data, ModelSerializationExtensions.JsonDocumentOptions))
                     {
-                        return DeserializeInternalCreateVectorStoreFileBatchRequest(document.RootElement, options);
+                        return DeserializeInternalCreateVectorStoreFileBatchRequest(document.RootElement, data, options);
                     }
                 default:
                     throw new FormatException($"The model {nameof(InternalCreateVectorStoreFileBatchRequest)} does not support reading '{options.Format}' format.");
@@ -47,6 +48,14 @@ namespace OpenAI.VectorStores
 
         void IJsonModel<InternalCreateVectorStoreFileBatchRequest>.Write(Utf8JsonWriter writer, ModelReaderWriterOptions options)
         {
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+            if (Patch.Contains("$"u8))
+            {
+                writer.WriteRawValue(Patch.GetJson("$"u8));
+                return;
+            }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+
             writer.WriteStartObject();
             JsonModelWriteCore(writer, options);
             writer.WriteEndObject();
@@ -59,58 +68,125 @@ namespace OpenAI.VectorStores
             {
                 throw new FormatException($"The model {nameof(InternalCreateVectorStoreFileBatchRequest)} does not support writing '{format}' format.");
             }
-            if (Optional.IsCollectionDefined(FileIds) && _additionalBinaryDataProperties?.ContainsKey("file_ids") != true)
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+            if (Patch.Contains("$.file_ids"u8))
+            {
+                if (!Patch.IsRemoved("$.file_ids"u8))
+                {
+                    writer.WritePropertyName("file_ids"u8);
+                    Patch.WriteTo(writer, "$.file_ids"u8);
+                }
+            }
+            else if (Optional.IsCollectionDefined(FileIds))
             {
                 writer.WritePropertyName("file_ids"u8);
                 writer.WriteStartArray();
-                foreach (string item in FileIds)
+                bool hasPatch = Patch.Contains("$"u8, "file_ids"u8);
+                for (int i = 0; i < FileIds.Count; i++)
                 {
-                    if (item == null)
+                    if (hasPatch && Patch.IsRemoved(Encoding.UTF8.GetBytes($"$.file_ids[{i}]")))
+                    {
+                        continue;
+                    }
+                    if (FileIds[i] == null)
                     {
                         writer.WriteNullValue();
                         continue;
                     }
-                    writer.WriteStringValue(item);
+                    writer.WriteStringValue(FileIds[i]);
                 }
+                Patch.WriteTo(writer, "$.file_ids"u8);
                 writer.WriteEndArray();
             }
-            if (Optional.IsCollectionDefined(Files) && _additionalBinaryDataProperties?.ContainsKey("files") != true)
+            if (Patch.Contains("$.files"u8))
+            {
+                if (!Patch.IsRemoved("$.files"u8))
+                {
+                    writer.WritePropertyName("files"u8);
+                    Patch.WriteTo(writer, "$.files"u8);
+                }
+            }
+            else if (Optional.IsCollectionDefined(Files))
             {
                 writer.WritePropertyName("files"u8);
                 writer.WriteStartArray();
-                foreach (InternalCreateVectorStoreFileRequest item in Files)
+                bool hasPatch = Patch.Contains("$"u8, "files"u8);
+                for (int i = 0; i < Files.Count; i++)
                 {
-                    writer.WriteObjectValue(item, options);
+                    if (hasPatch && Patch.IsRemoved(Encoding.UTF8.GetBytes($"$.files[{i}]")) || Files[i] != null && Files[i].Patch.IsRemoved("$"u8))
+                    {
+                        continue;
+                    }
+                    writer.WriteObjectValue(Files[i], options);
                 }
+                Patch.WriteTo(writer, "$.files"u8);
                 writer.WriteEndArray();
             }
-            if (Optional.IsDefined(ChunkingStrategy) && _additionalBinaryDataProperties?.ContainsKey("chunking_strategy") != true)
+            if (Optional.IsDefined(ChunkingStrategy) && !Patch.Contains("$.chunking_strategy"u8))
             {
                 writer.WritePropertyName("chunking_strategy"u8);
                 writer.WriteObjectValue(ChunkingStrategy, options);
             }
-            if (Optional.IsCollectionDefined(Attributes) && _additionalBinaryDataProperties?.ContainsKey("attributes") != true)
+            if (Optional.IsCollectionDefined(Attributes) && !Patch.Contains("$.attributes"u8))
             {
                 if (Attributes != null)
                 {
                     writer.WritePropertyName("attributes"u8);
                     writer.WriteStartObject();
-                    foreach (var item in Attributes)
+                    bool hasPatch = Patch.Contains("$"u8, "attributes"u8);
+                    if (hasPatch)
                     {
-                        writer.WritePropertyName(item.Key);
-                        if (item.Value == null)
-                        {
-                            writer.WriteNullValue();
-                            continue;
-                        }
-#if NET6_0_OR_GREATER
-                        writer.WriteRawValue(item.Value);
-#else
-                        using (JsonDocument document = JsonDocument.Parse(item.Value))
-                        {
-                            JsonSerializer.Serialize(writer, document.RootElement);
-                        }
+#if NET8_0_OR_GREATER
+                        global::System.Span<byte> buffer = stackalloc byte[256];
 #endif
+                        foreach (var item in Attributes)
+                        {
+#if NET8_0_OR_GREATER
+                            int bytesWritten = global::System.Text.Encoding.UTF8.GetBytes(item.Key.AsSpan(), buffer);
+                            bool patchContains = (bytesWritten == 256) ? Patch.Contains("$.attributes"u8, global::System.Text.Encoding.UTF8.GetBytes(item.Key)) : Patch.Contains("$.attributes"u8, buffer.Slice(0, bytesWritten));
+#else
+                            bool patchContains = Patch.Contains("$.attributes"u8, Encoding.UTF8.GetBytes(item.Key));
+#endif
+                            if (!patchContains)
+                            {
+                                writer.WritePropertyName(item.Key);
+                                if (item.Value == null)
+                                {
+                                    writer.WriteNullValue();
+                                    continue;
+                                }
+#if NET6_0_OR_GREATER
+                                writer.WriteRawValue(item.Value);
+#else
+                                using (JsonDocument document = JsonDocument.Parse(item.Value))
+                                {
+                                    JsonSerializer.Serialize(writer, document.RootElement);
+                                }
+#endif
+                            }
+                        }
+
+                        Patch.WriteTo(writer, "$.attributes"u8);
+                    }
+                    else
+                    {
+                        foreach (var item in Attributes)
+                        {
+                            writer.WritePropertyName(item.Key);
+                            if (item.Value == null)
+                            {
+                                writer.WriteNullValue();
+                                continue;
+                            }
+#if NET6_0_OR_GREATER
+                            writer.WriteRawValue(item.Value);
+#else
+                            using (JsonDocument document = JsonDocument.Parse(item.Value))
+                            {
+                                JsonSerializer.Serialize(writer, document.RootElement);
+                            }
+#endif
+                        }
                     }
                     writer.WriteEndObject();
                 }
@@ -119,26 +195,9 @@ namespace OpenAI.VectorStores
                     writer.WriteNull("attributes"u8);
                 }
             }
-            // Plugin customization: remove options.Format != "W" check
-            if (_additionalBinaryDataProperties != null)
-            {
-                foreach (var item in _additionalBinaryDataProperties)
-                {
-                    if (ModelSerializationExtensions.IsSentinelValue(item.Value))
-                    {
-                        continue;
-                    }
-                    writer.WritePropertyName(item.Key);
-#if NET6_0_OR_GREATER
-                    writer.WriteRawValue(item.Value);
-#else
-                    using (JsonDocument document = JsonDocument.Parse(item.Value))
-                    {
-                        JsonSerializer.Serialize(writer, document.RootElement);
-                    }
-#endif
-                }
-            }
+
+            Patch.WriteTo(writer);
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
         }
 
         InternalCreateVectorStoreFileBatchRequest IJsonModel<InternalCreateVectorStoreFileBatchRequest>.Create(ref Utf8JsonReader reader, ModelReaderWriterOptions options) => JsonModelCreateCore(ref reader, options);
@@ -151,10 +210,10 @@ namespace OpenAI.VectorStores
                 throw new FormatException($"The model {nameof(InternalCreateVectorStoreFileBatchRequest)} does not support reading '{format}' format.");
             }
             using JsonDocument document = JsonDocument.ParseValue(ref reader);
-            return DeserializeInternalCreateVectorStoreFileBatchRequest(document.RootElement, options);
+            return DeserializeInternalCreateVectorStoreFileBatchRequest(document.RootElement, null, options);
         }
 
-        internal static InternalCreateVectorStoreFileBatchRequest DeserializeInternalCreateVectorStoreFileBatchRequest(JsonElement element, ModelReaderWriterOptions options)
+        internal static InternalCreateVectorStoreFileBatchRequest DeserializeInternalCreateVectorStoreFileBatchRequest(JsonElement element, BinaryData data, ModelReaderWriterOptions options)
         {
             if (element.ValueKind == JsonValueKind.Null)
             {
@@ -164,7 +223,9 @@ namespace OpenAI.VectorStores
             IList<InternalCreateVectorStoreFileRequest> files = default;
             InternalChunkingStrategyRequestParam chunkingStrategy = default;
             IDictionary<string, BinaryData> attributes = new ChangeTrackingDictionary<string, BinaryData>();
-            IDictionary<string, BinaryData> additionalBinaryDataProperties = new ChangeTrackingDictionary<string, BinaryData>();
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+            JsonPatch patch = new JsonPatch(data is null ? ReadOnlyMemory<byte>.Empty : data.ToMemory());
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
             foreach (var prop in element.EnumerateObject())
             {
                 if (prop.NameEquals("file_ids"u8))
@@ -197,7 +258,7 @@ namespace OpenAI.VectorStores
                     List<InternalCreateVectorStoreFileRequest> array = new List<InternalCreateVectorStoreFileRequest>();
                     foreach (var item in prop.Value.EnumerateArray())
                     {
-                        array.Add(InternalCreateVectorStoreFileRequest.DeserializeInternalCreateVectorStoreFileRequest(item, options));
+                        array.Add(InternalCreateVectorStoreFileRequest.DeserializeInternalCreateVectorStoreFileRequest(item, item.GetUtf8Bytes(), options));
                     }
                     files = array;
                     continue;
@@ -208,7 +269,7 @@ namespace OpenAI.VectorStores
                     {
                         continue;
                     }
-                    chunkingStrategy = InternalChunkingStrategyRequestParam.DeserializeInternalChunkingStrategyRequestParam(prop.Value, options);
+                    chunkingStrategy = InternalChunkingStrategyRequestParam.DeserializeInternalChunkingStrategyRequestParam(prop.Value, prop.Value.GetUtf8Bytes(), options);
                     continue;
                 }
                 if (prop.NameEquals("attributes"u8))
@@ -233,10 +294,115 @@ namespace OpenAI.VectorStores
                     attributes = dictionary;
                     continue;
                 }
-                // Plugin customization: remove options.Format != "W" check
-                additionalBinaryDataProperties.Add(prop.Name, prop.Value.GetUtf8Bytes());
+                patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
             }
-            return new InternalCreateVectorStoreFileBatchRequest(fileIds ?? new ChangeTrackingList<string>(), files ?? new ChangeTrackingList<InternalCreateVectorStoreFileRequest>(), chunkingStrategy, attributes, additionalBinaryDataProperties);
+            return new InternalCreateVectorStoreFileBatchRequest(fileIds ?? new ChangeTrackingList<string>(), files ?? new ChangeTrackingList<InternalCreateVectorStoreFileRequest>(), chunkingStrategy, attributes, patch);
         }
+
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        private bool PropagateGet(ReadOnlySpan<byte> jsonPath, out JsonPatch.EncodedValue value)
+        {
+            ReadOnlySpan<byte> local = jsonPath.SliceToStartOfPropertyName();
+            value = default;
+
+            if (local.StartsWith("chunking_strategy"u8))
+            {
+                if (ChunkingStrategy == null)
+                {
+                    return false;
+                }
+                return ChunkingStrategy.Patch.TryGetEncodedValue([.. "$"u8, .. local.Slice("chunking_strategy"u8.Length)], out value);
+            }
+            if (local.StartsWith("files"u8))
+            {
+                int propertyLength = "files"u8.Length;
+                ReadOnlySpan<byte> currentSlice = local.Slice(propertyLength);
+                if (Files == null)
+                {
+                    return false;
+                }
+                if (currentSlice.IsEmpty)
+                {
+                    return TryResolveFilesArray(out value);
+                }
+                if (!currentSlice.TryGetIndex(out int index, out int bytesConsumed) || index >= Files.Count)
+                {
+                    return false;
+                }
+                if (Files[index] == null)
+                {
+                    return false;
+                }
+                return Files[index].Patch.TryGetEncodedValue([.. "$"u8, .. currentSlice.Slice(bytesConsumed)], out value);
+            }
+            return false;
+        }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        private bool PropagateSet(ReadOnlySpan<byte> jsonPath, JsonPatch.EncodedValue value)
+        {
+            ReadOnlySpan<byte> local = jsonPath.SliceToStartOfPropertyName();
+
+            if (local.StartsWith("chunking_strategy"u8))
+            {
+                if (ChunkingStrategy == null)
+                {
+                    return false;
+                }
+                ChunkingStrategy.Patch.Set([.. "$"u8, .. local.Slice("chunking_strategy"u8.Length)], value);
+                return true;
+            }
+            if (local.StartsWith("files"u8))
+            {
+                int propertyLength = "files"u8.Length;
+                ReadOnlySpan<byte> currentSlice = local.Slice(propertyLength);
+                if (Files == null)
+                {
+                    return false;
+                }
+                if (!currentSlice.TryGetIndex(out int index, out int bytesConsumed) || index >= Files.Count)
+                {
+                    return false;
+                }
+                if (Files[index] == null)
+                {
+                    return false;
+                }
+                Files[index].Patch.Set([.. "$"u8, .. currentSlice.Slice(bytesConsumed)], value);
+                return true;
+            }
+            return false;
+        }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        private bool TryResolveFilesArray(out JsonPatch.EncodedValue value)
+        {
+            value = default;
+            BinaryData data = ModelReaderWriter.Write(ActiveFiles(), ModelReaderWriterOptions.Json, OpenAIContext.Default);
+            JsonPatch tempPatch = new JsonPatch();
+            tempPatch.Set("$"u8, data.ToMemory().Span);
+            return tempPatch.TryGetEncodedValue("$"u8, out value);
+        }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        private IEnumerable<InternalCreateVectorStoreFileRequest> ActiveFiles()
+        {
+            if (!Optional.IsCollectionDefined(Files))
+            {
+                yield break;
+            }
+            bool hasPatch = Patch.Contains("$"u8, "files"u8);
+            for (int i = 0; i < Files.Count; i++)
+            {
+                if ((!hasPatch || !Patch.IsRemoved(Encoding.UTF8.GetBytes($"$.files[{i}]"))) && (Files[i] == null || !Files[i].Patch.IsRemoved("$"u8)))
+                {
+                    yield return Files[i];
+                }
+            }
+        }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
     }
 }

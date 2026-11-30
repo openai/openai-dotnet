@@ -2,15 +2,16 @@
 
 #nullable disable
 
-using System;
-using System.Collections.Generic;
+using System.ClientModel.Primitives;
 
 namespace OpenAI.VectorStores
 {
     internal partial class InternalUnknownChunkingStrategyResponseParam : InternalChunkingStrategyResponseParam
     {
-        internal InternalUnknownChunkingStrategyResponseParam(InternalChunkingStrategyResponseParamType kind, IDictionary<string, BinaryData> additionalBinaryDataProperties) : base(kind != default ? kind : "unknown", additionalBinaryDataProperties)
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        internal InternalUnknownChunkingStrategyResponseParam(InternalChunkingStrategyResponseParamType kind, in JsonPatch patch) : base(kind != default ? kind : "unknown", patch)
         {
         }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
     }
 }

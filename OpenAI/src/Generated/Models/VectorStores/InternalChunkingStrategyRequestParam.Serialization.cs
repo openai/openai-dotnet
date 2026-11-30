@@ -24,7 +24,7 @@ namespace OpenAI.VectorStores
                 case "J":
                     using (JsonDocument document = JsonDocument.Parse(data, ModelSerializationExtensions.JsonDocumentOptions))
                     {
-                        return DeserializeInternalChunkingStrategyRequestParam(document.RootElement, options);
+                        return DeserializeInternalChunkingStrategyRequestParam(document.RootElement, data, options);
                     }
                 default:
                     throw new FormatException($"The model {nameof(InternalChunkingStrategyRequestParam)} does not support reading '{options.Format}' format.");
@@ -51,6 +51,14 @@ namespace OpenAI.VectorStores
 
         void IJsonModel<InternalChunkingStrategyRequestParam>.Write(Utf8JsonWriter writer, ModelReaderWriterOptions options)
         {
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+            if (Patch.Contains("$"u8))
+            {
+                writer.WriteRawValue(Patch.GetJson("$"u8));
+                return;
+            }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+
             writer.WriteStartObject();
             JsonModelWriteCore(writer, options);
             writer.WriteEndObject();
@@ -63,31 +71,13 @@ namespace OpenAI.VectorStores
             {
                 throw new FormatException($"The model {nameof(InternalChunkingStrategyRequestParam)} does not support writing '{format}' format.");
             }
-            if (_additionalBinaryDataProperties?.ContainsKey("type") != true)
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+            if (!Patch.Contains("$.type"u8))
             {
                 writer.WritePropertyName("type"u8);
                 writer.WriteStringValue(Kind.ToString());
             }
-            // Plugin customization: remove options.Format != "W" check
-            if (_additionalBinaryDataProperties != null)
-            {
-                foreach (var item in _additionalBinaryDataProperties)
-                {
-                    if (ModelSerializationExtensions.IsSentinelValue(item.Value))
-                    {
-                        continue;
-                    }
-                    writer.WritePropertyName(item.Key);
-#if NET6_0_OR_GREATER
-                    writer.WriteRawValue(item.Value);
-#else
-                    using (JsonDocument document = JsonDocument.Parse(item.Value))
-                    {
-                        JsonSerializer.Serialize(writer, document.RootElement);
-                    }
-#endif
-                }
-            }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
         }
 
         InternalChunkingStrategyRequestParam IJsonModel<InternalChunkingStrategyRequestParam>.Create(ref Utf8JsonReader reader, ModelReaderWriterOptions options) => JsonModelCreateCore(ref reader, options);
@@ -100,10 +90,10 @@ namespace OpenAI.VectorStores
                 throw new FormatException($"The model {nameof(InternalChunkingStrategyRequestParam)} does not support reading '{format}' format.");
             }
             using JsonDocument document = JsonDocument.ParseValue(ref reader);
-            return DeserializeInternalChunkingStrategyRequestParam(document.RootElement, options);
+            return DeserializeInternalChunkingStrategyRequestParam(document.RootElement, null, options);
         }
 
-        internal static InternalChunkingStrategyRequestParam DeserializeInternalChunkingStrategyRequestParam(JsonElement element, ModelReaderWriterOptions options)
+        internal static InternalChunkingStrategyRequestParam DeserializeInternalChunkingStrategyRequestParam(JsonElement element, BinaryData data, ModelReaderWriterOptions options)
         {
             if (element.ValueKind == JsonValueKind.Null)
             {
@@ -114,12 +104,12 @@ namespace OpenAI.VectorStores
                 switch (discriminator.GetString())
                 {
                     case "auto":
-                        return InternalAutoChunkingStrategyRequestParam.DeserializeInternalAutoChunkingStrategyRequestParam(element, options);
+                        return InternalAutoChunkingStrategyRequestParam.DeserializeInternalAutoChunkingStrategyRequestParam(element, data, options);
                     case "static":
-                        return InternalStaticChunkingStrategyRequestParam.DeserializeInternalStaticChunkingStrategyRequestParam(element, options);
+                        return InternalStaticChunkingStrategyRequestParam.DeserializeInternalStaticChunkingStrategyRequestParam(element, data, options);
                 }
             }
-            return InternalUnknownChunkingStrategyRequestParamProxy.DeserializeInternalUnknownChunkingStrategyRequestParamProxy(element, options);
+            return InternalUnknownChunkingStrategyRequestParamProxy.DeserializeInternalUnknownChunkingStrategyRequestParamProxy(element, data, options);
         }
     }
 }

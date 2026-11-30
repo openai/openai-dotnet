@@ -4,7 +4,7 @@
 
 using System;
 using System.ClientModel.Primitives;
-using System.Collections.Generic;
+using System.Text;
 using System.Text.Json;
 using OpenAI;
 
@@ -24,7 +24,7 @@ namespace OpenAI.VectorStores
                 case "J":
                     using (JsonDocument document = JsonDocument.Parse(data, ModelSerializationExtensions.JsonDocumentOptions))
                     {
-                        return DeserializeInternalVectorStoreSearchRequest(document.RootElement, options);
+                        return DeserializeInternalVectorStoreSearchRequest(document.RootElement, data, options);
                     }
                 default:
                     throw new FormatException($"The model {nameof(InternalVectorStoreSearchRequest)} does not support reading '{options.Format}' format.");
@@ -51,6 +51,14 @@ namespace OpenAI.VectorStores
 
         void IJsonModel<InternalVectorStoreSearchRequest>.Write(Utf8JsonWriter writer, ModelReaderWriterOptions options)
         {
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+            if (Patch.Contains("$"u8))
+            {
+                writer.WriteRawValue(Patch.GetJson("$"u8));
+                return;
+            }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+
             writer.WriteStartObject();
             JsonModelWriteCore(writer, options);
             writer.WriteEndObject();
@@ -63,7 +71,8 @@ namespace OpenAI.VectorStores
             {
                 throw new FormatException($"The model {nameof(InternalVectorStoreSearchRequest)} does not support writing '{format}' format.");
             }
-            if (_additionalBinaryDataProperties?.ContainsKey("query") != true)
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+            if (!Patch.Contains("$.query"u8))
             {
                 writer.WritePropertyName("query"u8);
 #if NET6_0_OR_GREATER
@@ -75,17 +84,17 @@ namespace OpenAI.VectorStores
                 }
 #endif
             }
-            if (Optional.IsDefined(RewriteQuery) && _additionalBinaryDataProperties?.ContainsKey("rewrite_query") != true)
+            if (Optional.IsDefined(RewriteQuery) && !Patch.Contains("$.rewrite_query"u8))
             {
                 writer.WritePropertyName("rewrite_query"u8);
                 writer.WriteBooleanValue(RewriteQuery.Value);
             }
-            if (Optional.IsDefined(MaxNumResults) && _additionalBinaryDataProperties?.ContainsKey("max_num_results") != true)
+            if (Optional.IsDefined(MaxNumResults) && !Patch.Contains("$.max_num_results"u8))
             {
                 writer.WritePropertyName("max_num_results"u8);
                 writer.WriteNumberValue(MaxNumResults.Value);
             }
-            if (Optional.IsDefined(Filters) && _additionalBinaryDataProperties?.ContainsKey("filters") != true)
+            if (Optional.IsDefined(Filters) && !Patch.Contains("$.filters"u8))
             {
                 writer.WritePropertyName("filters"u8);
 #if NET6_0_OR_GREATER
@@ -97,31 +106,14 @@ namespace OpenAI.VectorStores
                 }
 #endif
             }
-            if (Optional.IsDefined(RankingOptions) && _additionalBinaryDataProperties?.ContainsKey("ranking_options") != true)
+            if (Optional.IsDefined(RankingOptions) && !Patch.Contains("$.ranking_options"u8))
             {
                 writer.WritePropertyName("ranking_options"u8);
                 writer.WriteObjectValue(RankingOptions, options);
             }
-            // Plugin customization: remove options.Format != "W" check
-            if (_additionalBinaryDataProperties != null)
-            {
-                foreach (var item in _additionalBinaryDataProperties)
-                {
-                    if (ModelSerializationExtensions.IsSentinelValue(item.Value))
-                    {
-                        continue;
-                    }
-                    writer.WritePropertyName(item.Key);
-#if NET6_0_OR_GREATER
-                    writer.WriteRawValue(item.Value);
-#else
-                    using (JsonDocument document = JsonDocument.Parse(item.Value))
-                    {
-                        JsonSerializer.Serialize(writer, document.RootElement);
-                    }
-#endif
-                }
-            }
+
+            Patch.WriteTo(writer);
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
         }
 
         InternalVectorStoreSearchRequest IJsonModel<InternalVectorStoreSearchRequest>.Create(ref Utf8JsonReader reader, ModelReaderWriterOptions options) => JsonModelCreateCore(ref reader, options);
@@ -134,10 +126,10 @@ namespace OpenAI.VectorStores
                 throw new FormatException($"The model {nameof(InternalVectorStoreSearchRequest)} does not support reading '{format}' format.");
             }
             using JsonDocument document = JsonDocument.ParseValue(ref reader);
-            return DeserializeInternalVectorStoreSearchRequest(document.RootElement, options);
+            return DeserializeInternalVectorStoreSearchRequest(document.RootElement, null, options);
         }
 
-        internal static InternalVectorStoreSearchRequest DeserializeInternalVectorStoreSearchRequest(JsonElement element, ModelReaderWriterOptions options)
+        internal static InternalVectorStoreSearchRequest DeserializeInternalVectorStoreSearchRequest(JsonElement element, BinaryData data, ModelReaderWriterOptions options)
         {
             if (element.ValueKind == JsonValueKind.Null)
             {
@@ -148,7 +140,9 @@ namespace OpenAI.VectorStores
             int? maxNumResults = default;
             BinaryData filters = default;
             InternalVectorStoreSearchRequestRankingOptions rankingOptions = default;
-            IDictionary<string, BinaryData> additionalBinaryDataProperties = new ChangeTrackingDictionary<string, BinaryData>();
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+            JsonPatch patch = new JsonPatch(data is null ? ReadOnlyMemory<byte>.Empty : data.ToMemory());
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
             foreach (var prop in element.EnumerateObject())
             {
                 if (prop.NameEquals("query"u8))
@@ -189,11 +183,10 @@ namespace OpenAI.VectorStores
                     {
                         continue;
                     }
-                    rankingOptions = InternalVectorStoreSearchRequestRankingOptions.DeserializeInternalVectorStoreSearchRequestRankingOptions(prop.Value, options);
+                    rankingOptions = InternalVectorStoreSearchRequestRankingOptions.DeserializeInternalVectorStoreSearchRequestRankingOptions(prop.Value, prop.Value.GetUtf8Bytes(), options);
                     continue;
                 }
-                // Plugin customization: remove options.Format != "W" check
-                additionalBinaryDataProperties.Add(prop.Name, prop.Value.GetUtf8Bytes());
+                patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
             }
             return new InternalVectorStoreSearchRequest(
                 query,
@@ -201,7 +194,43 @@ namespace OpenAI.VectorStores
                 maxNumResults,
                 filters,
                 rankingOptions,
-                additionalBinaryDataProperties);
+                patch);
         }
+
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        private bool PropagateGet(ReadOnlySpan<byte> jsonPath, out JsonPatch.EncodedValue value)
+        {
+            ReadOnlySpan<byte> local = jsonPath.SliceToStartOfPropertyName();
+            value = default;
+
+            if (local.StartsWith("ranking_options"u8))
+            {
+                if (RankingOptions == null)
+                {
+                    return false;
+                }
+                return RankingOptions.Patch.TryGetEncodedValue([.. "$"u8, .. local.Slice("ranking_options"u8.Length)], out value);
+            }
+            return false;
+        }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        private bool PropagateSet(ReadOnlySpan<byte> jsonPath, JsonPatch.EncodedValue value)
+        {
+            ReadOnlySpan<byte> local = jsonPath.SliceToStartOfPropertyName();
+
+            if (local.StartsWith("ranking_options"u8))
+            {
+                if (RankingOptions == null)
+                {
+                    return false;
+                }
+                RankingOptions.Patch.Set([.. "$"u8, .. local.Slice("ranking_options"u8.Length)], value);
+                return true;
+            }
+            return false;
+        }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
     }
 }

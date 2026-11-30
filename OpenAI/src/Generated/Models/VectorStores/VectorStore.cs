@@ -3,8 +3,11 @@
 #nullable disable
 
 using System;
+using System.ClientModel.Primitives;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 using OpenAI;
 
 namespace OpenAI.VectorStores
@@ -12,10 +15,12 @@ namespace OpenAI.VectorStores
     [Experimental("OPENAI001")]
     public partial class VectorStore
     {
-        private protected IDictionary<string, BinaryData> _additionalBinaryDataProperties;
+        [Experimental("SCME0001")]
+        private JsonPatch _patch;
         private DateTimeOffset? _expiresOn;
         private bool _expiresOnIsDefined;
 
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
         internal VectorStore(string id, DateTimeOffset createdOn, string name, long usageBytes, VectorStoreFileCounts fileCounts, VectorStoreStatus status, DateTimeOffset? lastActiveOn)
         {
             Id = id;
@@ -26,9 +31,12 @@ namespace OpenAI.VectorStores
             Status = status;
             LastActiveOn = lastActiveOn;
             Metadata = new ChangeTrackingDictionary<string, string>();
+            _patch.SetPropagators(PropagateSet, PropagateGet);
         }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 
-        internal VectorStore(string id, string @object, DateTimeOffset createdOn, string name, long usageBytes, VectorStoreFileCounts fileCounts, VectorStoreStatus status, VectorStoreExpirationPolicy expirationPolicy, DateTimeOffset? expiresOn, DateTimeOffset? lastActiveOn, IReadOnlyDictionary<string, string> metadata, IDictionary<string, BinaryData> additionalBinaryDataProperties)
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        internal VectorStore(string id, string @object, DateTimeOffset createdOn, string name, long usageBytes, VectorStoreFileCounts fileCounts, VectorStoreStatus status, VectorStoreExpirationPolicy expirationPolicy, DateTimeOffset? expiresOn, DateTimeOffset? lastActiveOn, IReadOnlyDictionary<string, string> metadata, in JsonPatch patch)
         {
             // Plugin customization: ensure initialization of collections
             Id = id;
@@ -42,8 +50,15 @@ namespace OpenAI.VectorStores
             _expiresOn = expiresOn;
             LastActiveOn = lastActiveOn;
             Metadata = metadata ?? new ChangeTrackingDictionary<string, string>();
-            _additionalBinaryDataProperties = additionalBinaryDataProperties;
+            _patch = patch;
+            _patch.SetPropagators(PropagateSet, PropagateGet);
         }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+
+        [JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Experimental("SCME0001")]
+        public ref JsonPatch Patch => ref _patch;
 
         public string Id { get; }
 
@@ -66,11 +81,5 @@ namespace OpenAI.VectorStores
         public DateTimeOffset? LastActiveOn { get; }
 
         public IReadOnlyDictionary<string, string> Metadata { get; }
-
-        internal IDictionary<string, BinaryData> SerializedAdditionalRawData
-        {
-            get => _additionalBinaryDataProperties;
-            set => _additionalBinaryDataProperties = value;
-        }
     }
 }

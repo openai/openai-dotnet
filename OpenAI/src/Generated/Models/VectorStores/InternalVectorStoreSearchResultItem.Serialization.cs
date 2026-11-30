@@ -5,6 +5,7 @@
 using System;
 using System.ClientModel.Primitives;
 using System.Collections.Generic;
+using System.Text;
 using System.Text.Json;
 using OpenAI;
 
@@ -12,7 +13,7 @@ namespace OpenAI.VectorStores
 {
     internal partial class InternalVectorStoreSearchResultItem : IJsonModel<InternalVectorStoreSearchResultItem>
     {
-        internal InternalVectorStoreSearchResultItem() : this(null, null, default, null, null, null)
+        internal InternalVectorStoreSearchResultItem() : this(null, null, default, null, null, default)
         {
         }
 
@@ -24,7 +25,7 @@ namespace OpenAI.VectorStores
                 case "J":
                     using (JsonDocument document = JsonDocument.Parse(data, ModelSerializationExtensions.JsonDocumentOptions))
                     {
-                        return DeserializeInternalVectorStoreSearchResultItem(document.RootElement, options);
+                        return DeserializeInternalVectorStoreSearchResultItem(document.RootElement, data, options);
                     }
                 default:
                     throw new FormatException($"The model {nameof(InternalVectorStoreSearchResultItem)} does not support reading '{options.Format}' format.");
@@ -51,6 +52,14 @@ namespace OpenAI.VectorStores
 
         void IJsonModel<InternalVectorStoreSearchResultItem>.Write(Utf8JsonWriter writer, ModelReaderWriterOptions options)
         {
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+            if (Patch.Contains("$"u8))
+            {
+                writer.WriteRawValue(Patch.GetJson("$"u8));
+                return;
+            }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+
             writer.WriteStartObject();
             JsonModelWriteCore(writer, options);
             writer.WriteEndObject();
@@ -63,27 +72,63 @@ namespace OpenAI.VectorStores
             {
                 throw new FormatException($"The model {nameof(InternalVectorStoreSearchResultItem)} does not support writing '{format}' format.");
             }
-            if (_additionalBinaryDataProperties?.ContainsKey("file_id") != true)
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+            if (!Patch.Contains("$.file_id"u8))
             {
                 writer.WritePropertyName("file_id"u8);
                 writer.WriteStringValue(FileId);
             }
-            if (_additionalBinaryDataProperties?.ContainsKey("filename") != true)
+            if (!Patch.Contains("$.filename"u8))
             {
                 writer.WritePropertyName("filename"u8);
                 writer.WriteStringValue(Filename);
             }
-            if (_additionalBinaryDataProperties?.ContainsKey("score") != true)
+            if (!Patch.Contains("$.score"u8))
             {
                 writer.WritePropertyName("score"u8);
                 writer.WriteNumberValue(Score);
             }
-            if (_additionalBinaryDataProperties?.ContainsKey("attributes") != true)
+            if (Optional.IsCollectionDefined(Attributes) && !Patch.Contains("$.attributes"u8))
             {
-                if (Optional.IsCollectionDefined(Attributes))
+                writer.WritePropertyName("attributes"u8);
+                writer.WriteStartObject();
+                bool hasPatch = Patch.Contains("$"u8, "attributes"u8);
+                if (hasPatch)
                 {
-                    writer.WritePropertyName("attributes"u8);
-                    writer.WriteStartObject();
+#if NET8_0_OR_GREATER
+                    global::System.Span<byte> buffer = stackalloc byte[256];
+#endif
+                    foreach (var item in Attributes)
+                    {
+#if NET8_0_OR_GREATER
+                        int bytesWritten = global::System.Text.Encoding.UTF8.GetBytes(item.Key.AsSpan(), buffer);
+                        bool patchContains = (bytesWritten == 256) ? Patch.Contains("$.attributes"u8, global::System.Text.Encoding.UTF8.GetBytes(item.Key)) : Patch.Contains("$.attributes"u8, buffer.Slice(0, bytesWritten));
+#else
+                        bool patchContains = Patch.Contains("$.attributes"u8, Encoding.UTF8.GetBytes(item.Key));
+#endif
+                        if (!patchContains)
+                        {
+                            writer.WritePropertyName(item.Key);
+                            if (item.Value == null)
+                            {
+                                writer.WriteNullValue();
+                                continue;
+                            }
+#if NET6_0_OR_GREATER
+                            writer.WriteRawValue(item.Value);
+#else
+                            using (JsonDocument document = JsonDocument.Parse(item.Value))
+                            {
+                                JsonSerializer.Serialize(writer, document.RootElement);
+                            }
+#endif
+                        }
+                    }
+
+                    Patch.WriteTo(writer, "$.attributes"u8);
+                }
+                else
+                {
                     foreach (var item in Attributes)
                     {
                         writer.WritePropertyName(item.Key);
@@ -101,43 +146,40 @@ namespace OpenAI.VectorStores
                         }
 #endif
                     }
-                    writer.WriteEndObject();
                 }
-                else
+                writer.WriteEndObject();
+            }
+            else if (!Patch.Contains("$.attributes"u8))
+            {
+                writer.WriteNull("attributes"u8);
+            }
+            if (Patch.Contains("$.content"u8))
+            {
+                if (!Patch.IsRemoved("$.content"u8))
                 {
-                    writer.WriteNull("attributes"u8);
+                    writer.WritePropertyName("content"u8);
+                    Patch.WriteTo(writer, "$.content"u8);
                 }
             }
-            if (_additionalBinaryDataProperties?.ContainsKey("content") != true)
+            else
             {
                 writer.WritePropertyName("content"u8);
                 writer.WriteStartArray();
-                foreach (InternalVectorStoreSearchResultContentObject item in Content)
+                bool hasPatch = Patch.Contains("$"u8, "content"u8);
+                for (int i = 0; i < Content.Count; i++)
                 {
-                    writer.WriteObjectValue(item, options);
-                }
-                writer.WriteEndArray();
-            }
-            // Plugin customization: remove options.Format != "W" check
-            if (_additionalBinaryDataProperties != null)
-            {
-                foreach (var item in _additionalBinaryDataProperties)
-                {
-                    if (ModelSerializationExtensions.IsSentinelValue(item.Value))
+                    if (hasPatch && Patch.IsRemoved(Encoding.UTF8.GetBytes($"$.content[{i}]")) || Content[i] != null && Content[i].Patch.IsRemoved("$"u8))
                     {
                         continue;
                     }
-                    writer.WritePropertyName(item.Key);
-#if NET6_0_OR_GREATER
-                    writer.WriteRawValue(item.Value);
-#else
-                    using (JsonDocument document = JsonDocument.Parse(item.Value))
-                    {
-                        JsonSerializer.Serialize(writer, document.RootElement);
-                    }
-#endif
+                    writer.WriteObjectValue(Content[i], options);
                 }
+                Patch.WriteTo(writer, "$.content"u8);
+                writer.WriteEndArray();
             }
+
+            Patch.WriteTo(writer);
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
         }
 
         InternalVectorStoreSearchResultItem IJsonModel<InternalVectorStoreSearchResultItem>.Create(ref Utf8JsonReader reader, ModelReaderWriterOptions options) => JsonModelCreateCore(ref reader, options);
@@ -150,10 +192,10 @@ namespace OpenAI.VectorStores
                 throw new FormatException($"The model {nameof(InternalVectorStoreSearchResultItem)} does not support reading '{format}' format.");
             }
             using JsonDocument document = JsonDocument.ParseValue(ref reader);
-            return DeserializeInternalVectorStoreSearchResultItem(document.RootElement, options);
+            return DeserializeInternalVectorStoreSearchResultItem(document.RootElement, null, options);
         }
 
-        internal static InternalVectorStoreSearchResultItem DeserializeInternalVectorStoreSearchResultItem(JsonElement element, ModelReaderWriterOptions options)
+        internal static InternalVectorStoreSearchResultItem DeserializeInternalVectorStoreSearchResultItem(JsonElement element, BinaryData data, ModelReaderWriterOptions options)
         {
             if (element.ValueKind == JsonValueKind.Null)
             {
@@ -164,7 +206,9 @@ namespace OpenAI.VectorStores
             float score = default;
             IDictionary<string, BinaryData> attributes = default;
             IList<InternalVectorStoreSearchResultContentObject> content = default;
-            IDictionary<string, BinaryData> additionalBinaryDataProperties = new ChangeTrackingDictionary<string, BinaryData>();
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+            JsonPatch patch = new JsonPatch(data is null ? ReadOnlyMemory<byte>.Empty : data.ToMemory());
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
             foreach (var prop in element.EnumerateObject())
             {
                 if (prop.NameEquals("file_id"u8))
@@ -209,13 +253,12 @@ namespace OpenAI.VectorStores
                     List<InternalVectorStoreSearchResultContentObject> array = new List<InternalVectorStoreSearchResultContentObject>();
                     foreach (var item in prop.Value.EnumerateArray())
                     {
-                        array.Add(InternalVectorStoreSearchResultContentObject.DeserializeInternalVectorStoreSearchResultContentObject(item, options));
+                        array.Add(InternalVectorStoreSearchResultContentObject.DeserializeInternalVectorStoreSearchResultContentObject(item, item.GetUtf8Bytes(), options));
                     }
                     content = array;
                     continue;
                 }
-                // Plugin customization: remove options.Format != "W" check
-                additionalBinaryDataProperties.Add(prop.Name, prop.Value.GetUtf8Bytes());
+                patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
             }
             return new InternalVectorStoreSearchResultItem(
                 fileId,
@@ -223,7 +266,96 @@ namespace OpenAI.VectorStores
                 score,
                 attributes,
                 content ?? new ChangeTrackingList<InternalVectorStoreSearchResultContentObject>(),
-                additionalBinaryDataProperties);
+                patch);
         }
+
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        private bool PropagateGet(ReadOnlySpan<byte> jsonPath, out JsonPatch.EncodedValue value)
+        {
+            ReadOnlySpan<byte> local = jsonPath.SliceToStartOfPropertyName();
+            value = default;
+
+            if (local.StartsWith("content"u8))
+            {
+                int propertyLength = "content"u8.Length;
+                ReadOnlySpan<byte> currentSlice = local.Slice(propertyLength);
+                if (Content == null)
+                {
+                    return false;
+                }
+                if (currentSlice.IsEmpty)
+                {
+                    return TryResolveContentArray(out value);
+                }
+                if (!currentSlice.TryGetIndex(out int index, out int bytesConsumed) || index >= Content.Count)
+                {
+                    return false;
+                }
+                if (Content[index] == null)
+                {
+                    return false;
+                }
+                return Content[index].Patch.TryGetEncodedValue([.. "$"u8, .. currentSlice.Slice(bytesConsumed)], out value);
+            }
+            return false;
+        }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        private bool PropagateSet(ReadOnlySpan<byte> jsonPath, JsonPatch.EncodedValue value)
+        {
+            ReadOnlySpan<byte> local = jsonPath.SliceToStartOfPropertyName();
+
+            if (local.StartsWith("content"u8))
+            {
+                int propertyLength = "content"u8.Length;
+                ReadOnlySpan<byte> currentSlice = local.Slice(propertyLength);
+                if (Content == null)
+                {
+                    return false;
+                }
+                if (!currentSlice.TryGetIndex(out int index, out int bytesConsumed) || index >= Content.Count)
+                {
+                    return false;
+                }
+                if (Content[index] == null)
+                {
+                    return false;
+                }
+                Content[index].Patch.Set([.. "$"u8, .. currentSlice.Slice(bytesConsumed)], value);
+                return true;
+            }
+            return false;
+        }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        private bool TryResolveContentArray(out JsonPatch.EncodedValue value)
+        {
+            value = default;
+            BinaryData data = ModelReaderWriter.Write(ActiveContent(), ModelReaderWriterOptions.Json, OpenAIContext.Default);
+            JsonPatch tempPatch = new JsonPatch();
+            tempPatch.Set("$"u8, data.ToMemory().Span);
+            return tempPatch.TryGetEncodedValue("$"u8, out value);
+        }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        private IEnumerable<InternalVectorStoreSearchResultContentObject> ActiveContent()
+        {
+            if (!Optional.IsCollectionDefined(Content))
+            {
+                yield break;
+            }
+            bool hasPatch = Patch.Contains("$"u8, "content"u8);
+            for (int i = 0; i < Content.Count; i++)
+            {
+                if ((!hasPatch || !Patch.IsRemoved(Encoding.UTF8.GetBytes($"$.content[{i}]"))) && (Content[i] == null || !Content[i].Patch.IsRemoved("$"u8)))
+                {
+                    yield return Content[i];
+                }
+            }
+        }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
     }
 }

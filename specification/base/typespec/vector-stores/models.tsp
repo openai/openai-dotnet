@@ -5,7 +5,8 @@ import "@azure-tools/typespec-client-generator-core";
 using TypeSpec.OpenAPI;
 using TypeSpec.Http;
 using Azure.ClientGenerator.Core;
-namespace OpenAI;
+
+namespace OpenAI.VectorStores;
 
 union VectorStoreCollectionOrder {
   string,

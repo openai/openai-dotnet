@@ -3,28 +3,43 @@
 #nullable disable
 
 using System;
-using System.Collections.Generic;
+using System.ClientModel.Primitives;
+using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 
 namespace OpenAI.VectorStores
 {
     internal partial class InternalVectorStoreSearchRequest
     {
-        private protected IDictionary<string, BinaryData> _additionalBinaryDataProperties;
+        [Experimental("SCME0001")]
+        private JsonPatch _patch;
 
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
         public InternalVectorStoreSearchRequest(BinaryData query)
         {
             Query = query;
+            _patch.SetPropagators(PropagateSet, PropagateGet);
         }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 
-        internal InternalVectorStoreSearchRequest(BinaryData query, bool? rewriteQuery, int? maxNumResults, BinaryData filters, InternalVectorStoreSearchRequestRankingOptions rankingOptions, IDictionary<string, BinaryData> additionalBinaryDataProperties)
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        internal InternalVectorStoreSearchRequest(BinaryData query, bool? rewriteQuery, int? maxNumResults, BinaryData filters, InternalVectorStoreSearchRequestRankingOptions rankingOptions, in JsonPatch patch)
         {
             Query = query;
             RewriteQuery = rewriteQuery;
             MaxNumResults = maxNumResults;
             Filters = filters;
             RankingOptions = rankingOptions;
-            _additionalBinaryDataProperties = additionalBinaryDataProperties;
+            _patch = patch;
+            _patch.SetPropagators(PropagateSet, PropagateGet);
         }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+
+        [JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Experimental("SCME0001")]
+        public ref JsonPatch Patch => ref _patch;
 
         public BinaryData Query { get; }
 
@@ -35,11 +50,5 @@ namespace OpenAI.VectorStores
         public BinaryData Filters { get; set; }
 
         internal InternalVectorStoreSearchRequestRankingOptions RankingOptions { get; set; }
-
-        internal IDictionary<string, BinaryData> SerializedAdditionalRawData
-        {
-            get => _additionalBinaryDataProperties;
-            set => _additionalBinaryDataProperties = value;
-        }
     }
 }

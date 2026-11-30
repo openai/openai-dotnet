@@ -2,22 +2,27 @@
 
 #nullable disable
 
-using System;
-using System.Collections.Generic;
+using System.ClientModel.Primitives;
 
 namespace OpenAI.VectorStores
 {
     internal partial class InternalStaticChunkingStrategyRequestParam : InternalChunkingStrategyRequestParam
     {
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
         internal InternalStaticChunkingStrategyRequestParam(InternalStaticChunkingStrategy @static) : base(InternalChunkingStrategyRequestParamType.Static)
         {
             Static = @static;
+            Patch.SetPropagators(PropagateSet, PropagateGet);
         }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 
-        internal InternalStaticChunkingStrategyRequestParam(InternalChunkingStrategyRequestParamType kind, IDictionary<string, BinaryData> additionalBinaryDataProperties, InternalStaticChunkingStrategy @static) : base(kind, additionalBinaryDataProperties)
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        internal InternalStaticChunkingStrategyRequestParam(InternalChunkingStrategyRequestParamType kind, in JsonPatch patch, InternalStaticChunkingStrategy @static) : base(kind, patch)
         {
             Static = @static;
+            Patch.SetPropagators(PropagateSet, PropagateGet);
         }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 
         internal InternalStaticChunkingStrategy Static { get; }
     }

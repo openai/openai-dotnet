@@ -3,14 +3,19 @@
 #nullable disable
 
 using System;
+using System.ClientModel.Primitives;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 using OpenAI;
 
 namespace OpenAI.VectorStores
 {
     internal partial class InternalUpdateVectorStoreFileAttributesRequest
     {
-        private protected IDictionary<string, BinaryData> _additionalBinaryDataProperties;
+        [Experimental("SCME0001")]
+        private JsonPatch _patch;
 
         public InternalUpdateVectorStoreFileAttributesRequest(IDictionary<string, BinaryData> attributes)
         {
@@ -18,19 +23,20 @@ namespace OpenAI.VectorStores
             Attributes = attributes ?? new ChangeTrackingDictionary<string, BinaryData>();
         }
 
-        internal InternalUpdateVectorStoreFileAttributesRequest(IDictionary<string, BinaryData> attributes, IDictionary<string, BinaryData> additionalBinaryDataProperties)
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        internal InternalUpdateVectorStoreFileAttributesRequest(IDictionary<string, BinaryData> attributes, in JsonPatch patch)
         {
             // Plugin customization: ensure initialization of collections
             Attributes = attributes ?? new ChangeTrackingDictionary<string, BinaryData>();
-            _additionalBinaryDataProperties = additionalBinaryDataProperties;
+            _patch = patch;
         }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+
+        [JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Experimental("SCME0001")]
+        public ref JsonPatch Patch => ref _patch;
 
         public IDictionary<string, BinaryData> Attributes { get; }
-
-        internal IDictionary<string, BinaryData> SerializedAdditionalRawData
-        {
-            get => _additionalBinaryDataProperties;
-            set => _additionalBinaryDataProperties = value;
-        }
     }
 }

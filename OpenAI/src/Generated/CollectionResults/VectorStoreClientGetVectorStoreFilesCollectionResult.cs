@@ -36,6 +36,7 @@ namespace OpenAI.VectorStores
         }
 #pragma warning restore OPENAI001 // This generated code depends on experimental functionality.
 
+#pragma warning disable SCME0001 // This generated code depends on experimental functionality.
         public override IEnumerable<ClientResult> GetRawPages()
         {
             PipelineMessage message = _client.CreateGetVectorStoreFilesRequest(_vectorStoreId, _pageSizeLimit, _order, _afterId, _beforeId, _filter, _options);
@@ -56,7 +57,9 @@ namespace OpenAI.VectorStores
                 message = _client.CreateGetVectorStoreFilesRequest(_vectorStoreId, _pageSizeLimit, _order, nextToken, _beforeId, _filter, _options);
             }
         }
+#pragma warning restore SCME0001 // This generated code depends on experimental functionality.
 
+#pragma warning disable SCME0001 // This generated code depends on experimental functionality.
         public override ContinuationToken GetContinuationToken(ClientResult page)
         {
             string nextPage = ((InternalListVectorStoreFilesResponse)page).LastId;
@@ -69,10 +72,13 @@ namespace OpenAI.VectorStores
                 return null;
             }
         }
+#pragma warning restore SCME0001 // This generated code depends on experimental functionality.
 
+#pragma warning disable SCME0001 // This generated code depends on experimental functionality.
         private ClientResult GetNextResponse(PipelineMessage message)
         {
             return ClientResult.FromResponse(_client.Pipeline.ProcessMessage(message, _options));
         }
+#pragma warning restore SCME0001 // This generated code depends on experimental functionality.
     }
 }

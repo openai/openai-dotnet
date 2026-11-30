@@ -9,12 +9,20 @@ namespace OpenAI.VectorStores {
     [Experimental("OPENAI001")]
     public abstract class FileChunkingStrategy : IJsonModel<FileChunkingStrategy>, IPersistableModel<FileChunkingStrategy> {
         public static FileChunkingStrategy Auto { get; }
+        [Serialization.JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Experimental("SCME0001")]
+        public ref JsonPatch Patch { get; }
         public static FileChunkingStrategy Unknown { get; }
         public static FileChunkingStrategy CreateStaticStrategy(int maxTokensPerChunk, int overlappingTokenCount);
     }
     [Experimental("OPENAI001")]
     public class FileFromStoreRemovalResult : IJsonModel<FileFromStoreRemovalResult>, IPersistableModel<FileFromStoreRemovalResult> {
         public string FileId { get; }
+        [Serialization.JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Experimental("SCME0001")]
+        public ref JsonPatch Patch { get; }
         public bool Removed { get; }
         public static explicit operator FileFromStoreRemovalResult(ClientResult result);
     }
@@ -34,6 +42,10 @@ namespace OpenAI.VectorStores {
         public DateTimeOffset? LastActiveOn { get; }
         public IReadOnlyDictionary<string, string> Metadata { get; }
         public string Name { get; }
+        [Serialization.JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Experimental("SCME0001")]
+        public ref JsonPatch Patch { get; }
         public VectorStoreStatus Status { get; }
         public long UsageBytes { get; }
         public static explicit operator VectorStore(ClientResult result);
@@ -131,6 +143,10 @@ namespace OpenAI.VectorStores {
         public string BeforeId { get; set; }
         public VectorStoreCollectionOrder? Order { get; set; }
         public int? PageSizeLimit { get; set; }
+        [Serialization.JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Experimental("SCME0001")]
+        public ref JsonPatch Patch { get; }
     }
     [Experimental("OPENAI001")]
     public readonly partial struct VectorStoreCollectionOrder : IEquatable<VectorStoreCollectionOrder> {
@@ -156,10 +172,18 @@ namespace OpenAI.VectorStores {
         public IList<string> FileIds { get; }
         public IDictionary<string, string> Metadata { get; }
         public string Name { get; set; }
+        [Serialization.JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Experimental("SCME0001")]
+        public ref JsonPatch Patch { get; }
     }
     [Experimental("OPENAI001")]
     public class VectorStoreDeletionResult : IJsonModel<VectorStoreDeletionResult>, IPersistableModel<VectorStoreDeletionResult> {
         public bool Deleted { get; }
+        [Serialization.JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Experimental("SCME0001")]
+        public ref JsonPatch Patch { get; }
         public string VectorStoreId { get; }
         public static explicit operator VectorStoreDeletionResult(ClientResult result);
     }
@@ -183,6 +207,10 @@ namespace OpenAI.VectorStores {
         public VectorStoreExpirationPolicy(VectorStoreExpirationAnchor anchor, int days);
         public VectorStoreExpirationAnchor Anchor { get; set; }
         public int Days { get; set; }
+        [Serialization.JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Experimental("SCME0001")]
+        public ref JsonPatch Patch { get; }
     }
     [Experimental("OPENAI001")]
     public class VectorStoreFile : IJsonModel<VectorStoreFile>, IPersistableModel<VectorStoreFile> {
@@ -191,6 +219,10 @@ namespace OpenAI.VectorStores {
         public DateTimeOffset CreatedOn { get; }
         public string FileId { get; }
         public VectorStoreFileError LastError { get; }
+        [Serialization.JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Experimental("SCME0001")]
+        public ref JsonPatch Patch { get; }
         public VectorStoreFileStatus Status { get; }
         public long? UsageInBytes { get; }
         public string VectorStoreId { get; }
@@ -201,6 +233,10 @@ namespace OpenAI.VectorStores {
         public string BatchId { get; }
         public DateTimeOffset CreatedOn { get; }
         public VectorStoreFileCounts FileCounts { get; }
+        [Serialization.JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Experimental("SCME0001")]
+        public ref JsonPatch Patch { get; }
         public VectorStoreFileBatchStatus Status { get; }
         public string VectorStoreId { get; }
         public static explicit operator VectorStoreFileBatch(ClientResult result);
@@ -230,6 +266,10 @@ namespace OpenAI.VectorStores {
         public VectorStoreFileStatusFilter? Filter { get; set; }
         public VectorStoreFileCollectionOrder? Order { get; set; }
         public int? PageSizeLimit { get; set; }
+        [Serialization.JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Experimental("SCME0001")]
+        public ref JsonPatch Patch { get; }
     }
     [Experimental("OPENAI001")]
     public readonly partial struct VectorStoreFileCollectionOrder : IEquatable<VectorStoreFileCollectionOrder> {
@@ -253,12 +293,20 @@ namespace OpenAI.VectorStores {
         public int Completed { get; }
         public int Failed { get; }
         public int InProgress { get; }
+        [Serialization.JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Experimental("SCME0001")]
+        public ref JsonPatch Patch { get; }
         public int Total { get; }
     }
     [Experimental("OPENAI001")]
     public class VectorStoreFileError : IJsonModel<VectorStoreFileError>, IPersistableModel<VectorStoreFileError> {
         public VectorStoreFileErrorCode Code { get; }
         public string Message { get; }
+        [Serialization.JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Experimental("SCME0001")]
+        public ref JsonPatch Patch { get; }
     }
     [Experimental("OPENAI001")]
     public readonly partial struct VectorStoreFileErrorCode : IEquatable<VectorStoreFileErrorCode> {
@@ -318,6 +366,10 @@ namespace OpenAI.VectorStores {
         public VectorStoreExpirationPolicy ExpirationPolicy { get; set; }
         public IDictionary<string, string> Metadata { get; }
         public string Name { get; set; }
+        [Serialization.JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Experimental("SCME0001")]
+        public ref JsonPatch Patch { get; }
     }
     [Experimental("OPENAI001")]
     public readonly partial struct VectorStoreStatus : IEquatable<VectorStoreStatus> {

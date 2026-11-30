@@ -1,8 +1,13 @@
 import "../base/typespec/vector-stores/main.tsp";
 import "@azure-tools/typespec-client-generator-core";
 
-using OpenAI;
 using Azure.ClientGenerator.Core;
+
+namespace OpenAI.VectorStores;
+
+@@clientName(OpenAI.VectorStores, "VectorStoresClient", "csharp");
+@@clientNamespace(OpenAI.VectorStores, "OpenAI.VectorStores", "csharp");
+@@dynamicModel(OpenAI.VectorStores, "csharp");
 
 @@alternateType(StaticChunkingStrategy.max_chunk_size_tokens, int32);
 @@alternateType(StaticChunkingStrategy.chunk_overlap_tokens, int32);
@@ -74,6 +79,3 @@ using Azure.ClientGenerator.Core;
 @@clientLocation(updateVectorStoreFileAttributes, "VectorStores");
 @@clientLocation(retrieveVectorStoreFileContent, "VectorStores");
 @@clientLocation(searchVectorStore, "VectorStores");
-
-@@dynamicModel(VectorStoreStatus, "csharp");
-@@dynamicModel(VectorStoreFileStatus, "csharp");
