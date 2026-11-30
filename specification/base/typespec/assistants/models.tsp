@@ -6,6 +6,7 @@ import "@azure-tools/typespec-client-generator-core";
 using Http;
 using TypeSpec.OpenAPI;
 using Azure.ClientGenerator.Core;
+using OpenAI.VectorStores;
 
 namespace OpenAI;
 

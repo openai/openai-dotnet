@@ -2,16 +2,18 @@
 
 #nullable disable
 
-using System;
-using System.Collections.Generic;
+using System.ClientModel.Primitives;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 
 namespace OpenAI.VectorStores
 {
     [Experimental("OPENAI001")]
     public partial class FileFromStoreRemovalResult
     {
-        private protected IDictionary<string, BinaryData> _additionalBinaryDataProperties;
+        [Experimental("SCME0001")]
+        private JsonPatch _patch;
 
         internal FileFromStoreRemovalResult(string fileId, bool removed)
         {
@@ -19,18 +21,19 @@ namespace OpenAI.VectorStores
             Removed = removed;
         }
 
-        internal FileFromStoreRemovalResult(string fileId, bool removed, string @object, IDictionary<string, BinaryData> additionalBinaryDataProperties)
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        internal FileFromStoreRemovalResult(string fileId, bool removed, string @object, in JsonPatch patch)
         {
             FileId = fileId;
             Removed = removed;
             Object = @object;
-            _additionalBinaryDataProperties = additionalBinaryDataProperties;
+            _patch = patch;
         }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 
-        internal IDictionary<string, BinaryData> SerializedAdditionalRawData
-        {
-            get => _additionalBinaryDataProperties;
-            set => _additionalBinaryDataProperties = value;
-        }
+        [JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Experimental("SCME0001")]
+        public ref JsonPatch Patch => ref _patch;
     }
 }

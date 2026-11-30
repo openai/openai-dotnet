@@ -9,11 +9,11 @@ namespace OpenAI.VectorStores;
 [CodeGenType("CreateVectorStoreFileBatchRequest")]
 internal partial class InternalCreateVectorStoreFileBatchRequest
 {
-    public InternalCreateVectorStoreFileBatchRequest(IEnumerable<string> fileIds) : this(fileIds.ToList(), null, null, null, null)
+    public InternalCreateVectorStoreFileBatchRequest(IEnumerable<string> fileIds) : this(fileIds.ToList(), null, null, null, default)
     {
     }
 
-    public InternalCreateVectorStoreFileBatchRequest(IEnumerable<InternalCreateVectorStoreFileRequest> files) : this(null, files.ToList(), null, null, null)
+    public InternalCreateVectorStoreFileBatchRequest(IEnumerable<InternalCreateVectorStoreFileRequest> files) : this(null, files.ToList(), null, null, default)
     {
     }
 

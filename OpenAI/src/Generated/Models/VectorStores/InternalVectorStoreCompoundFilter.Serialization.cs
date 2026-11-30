@@ -5,6 +5,7 @@
 using System;
 using System.ClientModel.Primitives;
 using System.Collections.Generic;
+using System.Text;
 using System.Text.Json;
 using OpenAI;
 
@@ -12,7 +13,7 @@ namespace OpenAI.VectorStores
 {
     internal partial class InternalVectorStoreCompoundFilter : IJsonModel<InternalVectorStoreCompoundFilter>
     {
-        internal InternalVectorStoreCompoundFilter() : this(default, null, null)
+        internal InternalVectorStoreCompoundFilter() : this(default, null, default)
         {
         }
 
@@ -24,7 +25,7 @@ namespace OpenAI.VectorStores
                 case "J":
                     using (JsonDocument document = JsonDocument.Parse(data, ModelSerializationExtensions.JsonDocumentOptions))
                     {
-                        return DeserializeInternalVectorStoreCompoundFilter(document.RootElement, options);
+                        return DeserializeInternalVectorStoreCompoundFilter(document.RootElement, data, options);
                     }
                 default:
                     throw new FormatException($"The model {nameof(InternalVectorStoreCompoundFilter)} does not support reading '{options.Format}' format.");
@@ -51,6 +52,14 @@ namespace OpenAI.VectorStores
 
         void IJsonModel<InternalVectorStoreCompoundFilter>.Write(Utf8JsonWriter writer, ModelReaderWriterOptions options)
         {
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+            if (Patch.Contains("$"u8))
+            {
+                writer.WriteRawValue(Patch.GetJson("$"u8));
+                return;
+            }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+
             writer.WriteStartObject();
             JsonModelWriteCore(writer, options);
             writer.WriteEndObject();
@@ -63,53 +72,51 @@ namespace OpenAI.VectorStores
             {
                 throw new FormatException($"The model {nameof(InternalVectorStoreCompoundFilter)} does not support writing '{format}' format.");
             }
-            if (_additionalBinaryDataProperties?.ContainsKey("type") != true)
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+            if (!Patch.Contains("$.type"u8))
             {
                 writer.WritePropertyName("type"u8);
                 writer.WriteStringValue(Kind.ToString());
             }
-            if (_additionalBinaryDataProperties?.ContainsKey("filters") != true)
+            if (Patch.Contains("$.filters"u8))
+            {
+                if (!Patch.IsRemoved("$.filters"u8))
+                {
+                    writer.WritePropertyName("filters"u8);
+                    Patch.WriteTo(writer, "$.filters"u8);
+                }
+            }
+            else
             {
                 writer.WritePropertyName("filters"u8);
                 writer.WriteStartArray();
-                foreach (BinaryData item in Filters)
+                bool hasPatch = Patch.Contains("$"u8, "filters"u8);
+                for (int i = 0; i < Filters.Count; i++)
                 {
-                    if (item == null)
+                    if (hasPatch && Patch.IsRemoved(Encoding.UTF8.GetBytes($"$.filters[{i}]")))
+                    {
+                        continue;
+                    }
+                    if (Filters[i] == null)
                     {
                         writer.WriteNullValue();
                         continue;
                     }
 #if NET6_0_OR_GREATER
-                    writer.WriteRawValue(item);
+                    writer.WriteRawValue(Filters[i]);
 #else
-                    using (JsonDocument document = JsonDocument.Parse(item))
+                    using (JsonDocument document = JsonDocument.Parse(Filters[i]))
                     {
                         JsonSerializer.Serialize(writer, document.RootElement);
                     }
 #endif
                 }
+                Patch.WriteTo(writer, "$.filters"u8);
                 writer.WriteEndArray();
             }
-            // Plugin customization: remove options.Format != "W" check
-            if (_additionalBinaryDataProperties != null)
-            {
-                foreach (var item in _additionalBinaryDataProperties)
-                {
-                    if (ModelSerializationExtensions.IsSentinelValue(item.Value))
-                    {
-                        continue;
-                    }
-                    writer.WritePropertyName(item.Key);
-#if NET6_0_OR_GREATER
-                    writer.WriteRawValue(item.Value);
-#else
-                    using (JsonDocument document = JsonDocument.Parse(item.Value))
-                    {
-                        JsonSerializer.Serialize(writer, document.RootElement);
-                    }
-#endif
-                }
-            }
+
+            Patch.WriteTo(writer);
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
         }
 
         InternalVectorStoreCompoundFilter IJsonModel<InternalVectorStoreCompoundFilter>.Create(ref Utf8JsonReader reader, ModelReaderWriterOptions options) => JsonModelCreateCore(ref reader, options);
@@ -122,10 +129,10 @@ namespace OpenAI.VectorStores
                 throw new FormatException($"The model {nameof(InternalVectorStoreCompoundFilter)} does not support reading '{format}' format.");
             }
             using JsonDocument document = JsonDocument.ParseValue(ref reader);
-            return DeserializeInternalVectorStoreCompoundFilter(document.RootElement, options);
+            return DeserializeInternalVectorStoreCompoundFilter(document.RootElement, null, options);
         }
 
-        internal static InternalVectorStoreCompoundFilter DeserializeInternalVectorStoreCompoundFilter(JsonElement element, ModelReaderWriterOptions options)
+        internal static InternalVectorStoreCompoundFilter DeserializeInternalVectorStoreCompoundFilter(JsonElement element, BinaryData data, ModelReaderWriterOptions options)
         {
             if (element.ValueKind == JsonValueKind.Null)
             {
@@ -133,7 +140,9 @@ namespace OpenAI.VectorStores
             }
             InternalVectorStoreSearchRequestFiltersType1 kind = default;
             IList<BinaryData> filters = default;
-            IDictionary<string, BinaryData> additionalBinaryDataProperties = new ChangeTrackingDictionary<string, BinaryData>();
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+            JsonPatch patch = new JsonPatch(data is null ? ReadOnlyMemory<byte>.Empty : data.ToMemory());
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
             foreach (var prop in element.EnumerateObject())
             {
                 if (prop.NameEquals("type"u8))
@@ -158,10 +167,9 @@ namespace OpenAI.VectorStores
                     filters = array;
                     continue;
                 }
-                // Plugin customization: remove options.Format != "W" check
-                additionalBinaryDataProperties.Add(prop.Name, prop.Value.GetUtf8Bytes());
+                patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
             }
-            return new InternalVectorStoreCompoundFilter(kind, filters ?? new ChangeTrackingList<BinaryData>(), additionalBinaryDataProperties);
+            return new InternalVectorStoreCompoundFilter(kind, filters ?? new ChangeTrackingList<BinaryData>(), patch);
         }
     }
 }

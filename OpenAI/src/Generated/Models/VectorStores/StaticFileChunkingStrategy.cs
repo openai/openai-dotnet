@@ -2,8 +2,7 @@
 
 #nullable disable
 
-using System;
-using System.Collections.Generic;
+using System.ClientModel.Primitives;
 using System.Diagnostics.CodeAnalysis;
 using OpenAI;
 
@@ -19,9 +18,11 @@ namespace OpenAI.VectorStores
             _internalDetails = internalDetails;
         }
 
-        internal StaticFileChunkingStrategy(InternalDotNetCombinedChunkingStrategyParamType kind, IDictionary<string, BinaryData> additionalBinaryDataProperties, InternalStaticChunkingStrategy internalDetails) : base(kind, additionalBinaryDataProperties)
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        internal StaticFileChunkingStrategy(InternalDotNetCombinedChunkingStrategyParamType kind, in JsonPatch patch, InternalStaticChunkingStrategy internalDetails) : base(kind, patch)
         {
             _internalDetails = internalDetails;
         }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
     }
 }

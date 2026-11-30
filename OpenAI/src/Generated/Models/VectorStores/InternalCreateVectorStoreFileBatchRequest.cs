@@ -3,28 +3,43 @@
 #nullable disable
 
 using System;
+using System.ClientModel.Primitives;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 using OpenAI;
 
 namespace OpenAI.VectorStores
 {
     internal partial class InternalCreateVectorStoreFileBatchRequest
     {
-        private protected IDictionary<string, BinaryData> _additionalBinaryDataProperties;
+        [Experimental("SCME0001")]
+        private JsonPatch _patch;
 
-        public InternalCreateVectorStoreFileBatchRequest() : this(null, null, null, null, null)
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        public InternalCreateVectorStoreFileBatchRequest() : this(null, null, null, null, default)
         {
         }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 
-        internal InternalCreateVectorStoreFileBatchRequest(IList<string> fileIds, IList<InternalCreateVectorStoreFileRequest> files, InternalChunkingStrategyRequestParam chunkingStrategy, IDictionary<string, BinaryData> attributes, IDictionary<string, BinaryData> additionalBinaryDataProperties)
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        internal InternalCreateVectorStoreFileBatchRequest(IList<string> fileIds, IList<InternalCreateVectorStoreFileRequest> files, InternalChunkingStrategyRequestParam chunkingStrategy, IDictionary<string, BinaryData> attributes, in JsonPatch patch)
         {
             // Plugin customization: ensure initialization of collections
             FileIds = fileIds ?? new ChangeTrackingList<string>();
             Files = files ?? new ChangeTrackingList<InternalCreateVectorStoreFileRequest>();
             ChunkingStrategy = chunkingStrategy;
             Attributes = attributes ?? new ChangeTrackingDictionary<string, BinaryData>();
-            _additionalBinaryDataProperties = additionalBinaryDataProperties;
+            _patch = patch;
+            _patch.SetPropagators(PropagateSet, PropagateGet);
         }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+
+        [JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Experimental("SCME0001")]
+        public ref JsonPatch Patch => ref _patch;
 
         public IList<string> FileIds { get; }
 
@@ -33,11 +48,5 @@ namespace OpenAI.VectorStores
         internal InternalChunkingStrategyRequestParam ChunkingStrategy { get; set; }
 
         public IDictionary<string, BinaryData> Attributes { get; set; }
-
-        internal IDictionary<string, BinaryData> SerializedAdditionalRawData
-        {
-            get => _additionalBinaryDataProperties;
-            set => _additionalBinaryDataProperties = value;
-        }
     }
 }

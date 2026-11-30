@@ -3,8 +3,11 @@
 #nullable disable
 
 using System;
+using System.ClientModel.Primitives;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 using OpenAI;
 
 namespace OpenAI.VectorStores
@@ -12,8 +15,10 @@ namespace OpenAI.VectorStores
     [Experimental("OPENAI001")]
     public partial class VectorStoreFile
     {
-        private protected IDictionary<string, BinaryData> _additionalBinaryDataProperties;
+        [Experimental("SCME0001")]
+        private JsonPatch _patch;
 
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
         internal VectorStoreFile(string fileId, long? usageInBytes, DateTimeOffset createdOn, string vectorStoreId, VectorStoreFileStatus status, VectorStoreFileError lastError)
         {
             FileId = fileId;
@@ -23,9 +28,12 @@ namespace OpenAI.VectorStores
             Status = status;
             LastError = lastError;
             Attributes = new ChangeTrackingDictionary<string, BinaryData>();
+            _patch.SetPropagators(PropagateSet, PropagateGet);
         }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 
-        internal VectorStoreFile(string fileId, string @object, long? usageInBytes, DateTimeOffset createdOn, string vectorStoreId, VectorStoreFileStatus status, VectorStoreFileError lastError, FileChunkingStrategy chunkingStrategy, IDictionary<string, BinaryData> attributes, IDictionary<string, BinaryData> additionalBinaryDataProperties)
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        internal VectorStoreFile(string fileId, string @object, long? usageInBytes, DateTimeOffset createdOn, string vectorStoreId, VectorStoreFileStatus status, VectorStoreFileError lastError, FileChunkingStrategy chunkingStrategy, IDictionary<string, BinaryData> attributes, in JsonPatch patch)
         {
             // Plugin customization: ensure initialization of collections
             FileId = fileId;
@@ -37,8 +45,15 @@ namespace OpenAI.VectorStores
             LastError = lastError;
             ChunkingStrategy = chunkingStrategy;
             Attributes = attributes ?? new ChangeTrackingDictionary<string, BinaryData>();
-            _additionalBinaryDataProperties = additionalBinaryDataProperties;
+            _patch = patch;
+            _patch.SetPropagators(PropagateSet, PropagateGet);
         }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+
+        [JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Experimental("SCME0001")]
+        public ref JsonPatch Patch => ref _patch;
 
         public long? UsageInBytes { get; }
 
@@ -49,11 +64,5 @@ namespace OpenAI.VectorStores
         public VectorStoreFileStatus Status { get; }
 
         public VectorStoreFileError LastError { get; }
-
-        internal IDictionary<string, BinaryData> SerializedAdditionalRawData
-        {
-            get => _additionalBinaryDataProperties;
-            set => _additionalBinaryDataProperties = value;
-        }
     }
 }

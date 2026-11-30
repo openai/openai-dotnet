@@ -2,33 +2,48 @@
 
 #nullable disable
 
-using System;
+using System.ClientModel.Primitives;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using System.Text.Json.Serialization;
 using OpenAI;
 
 namespace OpenAI.VectorStores
 {
     internal partial class InternalVectorStoreFileContentResponse
     {
-        private protected IDictionary<string, BinaryData> _additionalBinaryDataProperties;
+        [Experimental("SCME0001")]
+        private JsonPatch _patch;
 
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
         internal InternalVectorStoreFileContentResponse(IEnumerable<InternalVectorStoreFileContentResponseDatum> data, bool hasMore, string nextPage)
         {
             Data = data.ToList();
             HasMore = hasMore;
             NextPage = nextPage;
+            _patch.SetPropagators(PropagateSet, PropagateGet);
         }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 
-        internal InternalVectorStoreFileContentResponse(string @object, IList<InternalVectorStoreFileContentResponseDatum> data, bool hasMore, string nextPage, IDictionary<string, BinaryData> additionalBinaryDataProperties)
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        internal InternalVectorStoreFileContentResponse(string @object, IList<InternalVectorStoreFileContentResponseDatum> data, bool hasMore, string nextPage, in JsonPatch patch)
         {
             // Plugin customization: ensure initialization of collections
             Object = @object;
             Data = data ?? new ChangeTrackingList<InternalVectorStoreFileContentResponseDatum>();
             HasMore = hasMore;
             NextPage = nextPage;
-            _additionalBinaryDataProperties = additionalBinaryDataProperties;
+            _patch = patch;
+            _patch.SetPropagators(PropagateSet, PropagateGet);
         }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+
+        [JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Experimental("SCME0001")]
+        public ref JsonPatch Patch => ref _patch;
 
         public string Object { get; } = "vector_store.file_content.page";
 
@@ -37,11 +52,5 @@ namespace OpenAI.VectorStores
         public bool HasMore { get; }
 
         public string NextPage { get; }
-
-        internal IDictionary<string, BinaryData> SerializedAdditionalRawData
-        {
-            get => _additionalBinaryDataProperties;
-            set => _additionalBinaryDataProperties = value;
-        }
     }
 }

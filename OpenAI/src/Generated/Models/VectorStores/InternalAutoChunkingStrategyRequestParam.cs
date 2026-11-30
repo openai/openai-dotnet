@@ -2,19 +2,20 @@
 
 #nullable disable
 
-using System;
-using System.Collections.Generic;
+using System.ClientModel.Primitives;
 
 namespace OpenAI.VectorStores
 {
     internal partial class InternalAutoChunkingStrategyRequestParam : InternalChunkingStrategyRequestParam
     {
-        public InternalAutoChunkingStrategyRequestParam() : this(InternalChunkingStrategyRequestParamType.Auto, null)
+        public InternalAutoChunkingStrategyRequestParam() : this(InternalChunkingStrategyRequestParamType.Auto, default)
         {
         }
 
-        internal InternalAutoChunkingStrategyRequestParam(InternalChunkingStrategyRequestParamType kind, IDictionary<string, BinaryData> additionalBinaryDataProperties) : base(kind, additionalBinaryDataProperties)
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        internal InternalAutoChunkingStrategyRequestParam(InternalChunkingStrategyRequestParamType kind, in JsonPatch patch) : base(kind, patch)
         {
         }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
     }
 }

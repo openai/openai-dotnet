@@ -4,7 +4,7 @@
 
 using System;
 using System.ClientModel.Primitives;
-using System.Collections.Generic;
+using System.Text;
 using System.Text.Json;
 using OpenAI;
 
@@ -12,7 +12,7 @@ namespace OpenAI.VectorStores
 {
     internal partial class InternalStaticChunkingStrategyResponseParam : InternalChunkingStrategyResponseParam, IJsonModel<InternalStaticChunkingStrategyResponseParam>
     {
-        internal InternalStaticChunkingStrategyResponseParam() : this(InternalChunkingStrategyResponseParamType.Static, null, null)
+        internal InternalStaticChunkingStrategyResponseParam() : this(InternalChunkingStrategyResponseParamType.Static, default, null)
         {
         }
 
@@ -24,7 +24,7 @@ namespace OpenAI.VectorStores
                 case "J":
                     using (JsonDocument document = JsonDocument.Parse(data, ModelSerializationExtensions.JsonDocumentOptions))
                     {
-                        return DeserializeInternalStaticChunkingStrategyResponseParam(document.RootElement, options);
+                        return DeserializeInternalStaticChunkingStrategyResponseParam(document.RootElement, data, options);
                     }
                 default:
                     throw new FormatException($"The model {nameof(InternalStaticChunkingStrategyResponseParam)} does not support reading '{options.Format}' format.");
@@ -51,6 +51,14 @@ namespace OpenAI.VectorStores
 
         void IJsonModel<InternalStaticChunkingStrategyResponseParam>.Write(Utf8JsonWriter writer, ModelReaderWriterOptions options)
         {
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+            if (Patch.Contains("$"u8))
+            {
+                writer.WriteRawValue(Patch.GetJson("$"u8));
+                return;
+            }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+
             writer.WriteStartObject();
             JsonModelWriteCore(writer, options);
             writer.WriteEndObject();
@@ -64,11 +72,15 @@ namespace OpenAI.VectorStores
                 throw new FormatException($"The model {nameof(InternalStaticChunkingStrategyResponseParam)} does not support writing '{format}' format.");
             }
             base.JsonModelWriteCore(writer, options);
-            if (_additionalBinaryDataProperties?.ContainsKey("static") != true)
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+            if (!Patch.Contains("$.static"u8))
             {
                 writer.WritePropertyName("static"u8);
                 writer.WriteObjectValue(Static, options);
             }
+
+            Patch.WriteTo(writer);
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
         }
 
         InternalStaticChunkingStrategyResponseParam IJsonModel<InternalStaticChunkingStrategyResponseParam>.Create(ref Utf8JsonReader reader, ModelReaderWriterOptions options) => (InternalStaticChunkingStrategyResponseParam)JsonModelCreateCore(ref reader, options);
@@ -81,17 +93,19 @@ namespace OpenAI.VectorStores
                 throw new FormatException($"The model {nameof(InternalStaticChunkingStrategyResponseParam)} does not support reading '{format}' format.");
             }
             using JsonDocument document = JsonDocument.ParseValue(ref reader);
-            return DeserializeInternalStaticChunkingStrategyResponseParam(document.RootElement, options);
+            return DeserializeInternalStaticChunkingStrategyResponseParam(document.RootElement, null, options);
         }
 
-        internal static InternalStaticChunkingStrategyResponseParam DeserializeInternalStaticChunkingStrategyResponseParam(JsonElement element, ModelReaderWriterOptions options)
+        internal static InternalStaticChunkingStrategyResponseParam DeserializeInternalStaticChunkingStrategyResponseParam(JsonElement element, BinaryData data, ModelReaderWriterOptions options)
         {
             if (element.ValueKind == JsonValueKind.Null)
             {
                 return null;
             }
             InternalChunkingStrategyResponseParamType kind = default;
-            IDictionary<string, BinaryData> additionalBinaryDataProperties = new ChangeTrackingDictionary<string, BinaryData>();
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+            JsonPatch patch = new JsonPatch(data is null ? ReadOnlyMemory<byte>.Empty : data.ToMemory());
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
             InternalStaticChunkingStrategy @static = default;
             foreach (var prop in element.EnumerateObject())
             {
@@ -102,13 +116,48 @@ namespace OpenAI.VectorStores
                 }
                 if (prop.NameEquals("static"u8))
                 {
-                    @static = InternalStaticChunkingStrategy.DeserializeInternalStaticChunkingStrategy(prop.Value, options);
+                    @static = InternalStaticChunkingStrategy.DeserializeInternalStaticChunkingStrategy(prop.Value, prop.Value.GetUtf8Bytes(), options);
                     continue;
                 }
-                // Plugin customization: remove options.Format != "W" check
-                additionalBinaryDataProperties.Add(prop.Name, prop.Value.GetUtf8Bytes());
+                patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
             }
-            return new InternalStaticChunkingStrategyResponseParam(kind, additionalBinaryDataProperties, @static);
+            return new InternalStaticChunkingStrategyResponseParam(kind, patch, @static);
         }
+
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        private bool PropagateGet(ReadOnlySpan<byte> jsonPath, out JsonPatch.EncodedValue value)
+        {
+            ReadOnlySpan<byte> local = jsonPath.SliceToStartOfPropertyName();
+            value = default;
+
+            if (local.StartsWith("static"u8))
+            {
+                if (Static == null)
+                {
+                    return false;
+                }
+                return Static.Patch.TryGetEncodedValue([.. "$"u8, .. local.Slice("static"u8.Length)], out value);
+            }
+            return false;
+        }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        private bool PropagateSet(ReadOnlySpan<byte> jsonPath, JsonPatch.EncodedValue value)
+        {
+            ReadOnlySpan<byte> local = jsonPath.SliceToStartOfPropertyName();
+
+            if (local.StartsWith("static"u8))
+            {
+                if (Static == null)
+                {
+                    return false;
+                }
+                Static.Patch.Set([.. "$"u8, .. local.Slice("static"u8.Length)], value);
+                return true;
+            }
+            return false;
+        }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
     }
 }

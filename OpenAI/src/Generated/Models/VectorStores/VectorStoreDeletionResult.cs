@@ -2,16 +2,18 @@
 
 #nullable disable
 
-using System;
-using System.Collections.Generic;
+using System.ClientModel.Primitives;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 
 namespace OpenAI.VectorStores
 {
     [Experimental("OPENAI001")]
     public partial class VectorStoreDeletionResult
     {
-        private protected IDictionary<string, BinaryData> _additionalBinaryDataProperties;
+        [Experimental("SCME0001")]
+        private JsonPatch _patch;
 
         internal VectorStoreDeletionResult(string vectorStoreId, bool deleted)
         {
@@ -19,20 +21,21 @@ namespace OpenAI.VectorStores
             Deleted = deleted;
         }
 
-        internal VectorStoreDeletionResult(string vectorStoreId, bool deleted, string @object, IDictionary<string, BinaryData> additionalBinaryDataProperties)
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        internal VectorStoreDeletionResult(string vectorStoreId, bool deleted, string @object, in JsonPatch patch)
         {
             VectorStoreId = vectorStoreId;
             Deleted = deleted;
             Object = @object;
-            _additionalBinaryDataProperties = additionalBinaryDataProperties;
+            _patch = patch;
         }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+
+        [JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Experimental("SCME0001")]
+        public ref JsonPatch Patch => ref _patch;
 
         public bool Deleted { get; }
-
-        internal IDictionary<string, BinaryData> SerializedAdditionalRawData
-        {
-            get => _additionalBinaryDataProperties;
-            set => _additionalBinaryDataProperties = value;
-        }
     }
 }

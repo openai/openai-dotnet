@@ -6,6 +6,7 @@ using System;
 using System.ClientModel;
 using System.ClientModel.Primitives;
 using System.Collections.Generic;
+using System.Text;
 using System.Text.Json;
 using OpenAI;
 
@@ -13,7 +14,7 @@ namespace OpenAI.VectorStores
 {
     public partial class VectorStoreFile : IJsonModel<VectorStoreFile>
     {
-        internal VectorStoreFile() : this(null, null, default, default, null, default, null, null, null, null)
+        internal VectorStoreFile() : this(null, null, default, default, null, default, null, null, null, default)
         {
         }
 
@@ -25,7 +26,7 @@ namespace OpenAI.VectorStores
                 case "J":
                     using (JsonDocument document = JsonDocument.Parse(data, ModelSerializationExtensions.JsonDocumentOptions))
                     {
-                        return DeserializeVectorStoreFile(document.RootElement, options);
+                        return DeserializeVectorStoreFile(document.RootElement, data, options);
                     }
                 default:
                     throw new FormatException($"The model {nameof(VectorStoreFile)} does not support reading '{options.Format}' format.");
@@ -53,12 +54,21 @@ namespace OpenAI.VectorStores
         public static explicit operator VectorStoreFile(ClientResult result)
         {
             PipelineResponse response = result.GetRawResponse();
-            using JsonDocument document = JsonDocument.Parse(response.Content, ModelSerializationExtensions.JsonDocumentOptions);
-            return DeserializeVectorStoreFile(document.RootElement, ModelSerializationExtensions.WireOptions);
+            BinaryData data = response.Content;
+            using JsonDocument document = JsonDocument.Parse(data, ModelSerializationExtensions.JsonDocumentOptions);
+            return DeserializeVectorStoreFile(document.RootElement, data, ModelSerializationExtensions.WireOptions);
         }
 
         void IJsonModel<VectorStoreFile>.Write(Utf8JsonWriter writer, ModelReaderWriterOptions options)
         {
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+            if (Patch.Contains("$"u8))
+            {
+                writer.WriteRawValue(Patch.GetJson("$"u8));
+                return;
+            }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+
             writer.WriteStartObject();
             JsonModelWriteCore(writer, options);
             writer.WriteEndObject();
@@ -71,82 +81,115 @@ namespace OpenAI.VectorStores
             {
                 throw new FormatException($"The model {nameof(VectorStoreFile)} does not support writing '{format}' format.");
             }
-            if (_additionalBinaryDataProperties?.ContainsKey("id") != true)
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+            if (!Patch.Contains("$.id"u8))
             {
                 writer.WritePropertyName("id"u8);
                 writer.WriteStringValue(FileId);
             }
-            if (_additionalBinaryDataProperties?.ContainsKey("object") != true)
+            if (!Patch.Contains("$.object"u8))
             {
                 writer.WritePropertyName("object"u8);
                 writer.WriteStringValue(Object);
             }
-            if (_additionalBinaryDataProperties?.ContainsKey("usage_bytes") != true)
+            if (Optional.IsDefined(UsageInBytes) && !Patch.Contains("$.usage_bytes"u8))
             {
-                if (Optional.IsDefined(UsageInBytes))
-                {
-                    writer.WritePropertyName("usage_bytes"u8);
-                    writer.WriteNumberValue(UsageInBytes.Value);
-                }
-                else
-                {
-                    writer.WriteNull("usage_bytes"u8);
-                }
+                writer.WritePropertyName("usage_bytes"u8);
+                writer.WriteNumberValue(UsageInBytes.Value);
             }
-            if (_additionalBinaryDataProperties?.ContainsKey("created_at") != true)
+            else if (!Patch.Contains("$.usage_bytes"u8))
+            {
+                writer.WriteNull("usage_bytes"u8);
+            }
+            if (!Patch.Contains("$.created_at"u8))
             {
                 writer.WritePropertyName("created_at"u8);
                 writer.WriteNumberValue(CreatedOn, "U");
             }
-            if (_additionalBinaryDataProperties?.ContainsKey("vector_store_id") != true)
+            if (!Patch.Contains("$.vector_store_id"u8))
             {
                 writer.WritePropertyName("vector_store_id"u8);
                 writer.WriteStringValue(VectorStoreId);
             }
-            if (_additionalBinaryDataProperties?.ContainsKey("status") != true)
+            if (!Patch.Contains("$.status"u8))
             {
                 writer.WritePropertyName("status"u8);
                 writer.WriteStringValue(Status.ToString());
             }
-            if (_additionalBinaryDataProperties?.ContainsKey("last_error") != true)
+            if (Optional.IsDefined(LastError) && !Patch.Contains("$.last_error"u8))
             {
-                if (Optional.IsDefined(LastError))
-                {
-                    writer.WritePropertyName("last_error"u8);
-                    writer.WriteObjectValue(LastError, options);
-                }
-                else
-                {
-                    writer.WriteNull("last_error"u8);
-                }
+                writer.WritePropertyName("last_error"u8);
+                writer.WriteObjectValue(LastError, options);
             }
-            if (Optional.IsDefined(ChunkingStrategy) && _additionalBinaryDataProperties?.ContainsKey("chunking_strategy") != true)
+            else if (!Patch.Contains("$.last_error"u8))
+            {
+                writer.WriteNull("last_error"u8);
+            }
+            if (Optional.IsDefined(ChunkingStrategy) && !Patch.Contains("$.chunking_strategy"u8))
             {
                 writer.WritePropertyName("chunking_strategy"u8);
                 writer.WriteObjectValue(ChunkingStrategy, options);
             }
-            if (Optional.IsCollectionDefined(Attributes) && _additionalBinaryDataProperties?.ContainsKey("attributes") != true)
+            if (Optional.IsCollectionDefined(Attributes) && !Patch.Contains("$.attributes"u8))
             {
                 if (Attributes != null)
                 {
                     writer.WritePropertyName("attributes"u8);
                     writer.WriteStartObject();
-                    foreach (var item in Attributes)
+                    bool hasPatch = Patch.Contains("$"u8, "attributes"u8);
+                    if (hasPatch)
                     {
-                        writer.WritePropertyName(item.Key);
-                        if (item.Value == null)
-                        {
-                            writer.WriteNullValue();
-                            continue;
-                        }
-#if NET6_0_OR_GREATER
-                        writer.WriteRawValue(item.Value);
-#else
-                        using (JsonDocument document = JsonDocument.Parse(item.Value))
-                        {
-                            JsonSerializer.Serialize(writer, document.RootElement);
-                        }
+#if NET8_0_OR_GREATER
+                        global::System.Span<byte> buffer = stackalloc byte[256];
 #endif
+                        foreach (var item in Attributes)
+                        {
+#if NET8_0_OR_GREATER
+                            int bytesWritten = global::System.Text.Encoding.UTF8.GetBytes(item.Key.AsSpan(), buffer);
+                            bool patchContains = (bytesWritten == 256) ? Patch.Contains("$.attributes"u8, global::System.Text.Encoding.UTF8.GetBytes(item.Key)) : Patch.Contains("$.attributes"u8, buffer.Slice(0, bytesWritten));
+#else
+                            bool patchContains = Patch.Contains("$.attributes"u8, Encoding.UTF8.GetBytes(item.Key));
+#endif
+                            if (!patchContains)
+                            {
+                                writer.WritePropertyName(item.Key);
+                                if (item.Value == null)
+                                {
+                                    writer.WriteNullValue();
+                                    continue;
+                                }
+#if NET6_0_OR_GREATER
+                                writer.WriteRawValue(item.Value);
+#else
+                                using (JsonDocument document = JsonDocument.Parse(item.Value))
+                                {
+                                    JsonSerializer.Serialize(writer, document.RootElement);
+                                }
+#endif
+                            }
+                        }
+
+                        Patch.WriteTo(writer, "$.attributes"u8);
+                    }
+                    else
+                    {
+                        foreach (var item in Attributes)
+                        {
+                            writer.WritePropertyName(item.Key);
+                            if (item.Value == null)
+                            {
+                                writer.WriteNullValue();
+                                continue;
+                            }
+#if NET6_0_OR_GREATER
+                            writer.WriteRawValue(item.Value);
+#else
+                            using (JsonDocument document = JsonDocument.Parse(item.Value))
+                            {
+                                JsonSerializer.Serialize(writer, document.RootElement);
+                            }
+#endif
+                        }
                     }
                     writer.WriteEndObject();
                 }
@@ -155,26 +198,9 @@ namespace OpenAI.VectorStores
                     writer.WriteNull("attributes"u8);
                 }
             }
-            // Plugin customization: remove options.Format != "W" check
-            if (_additionalBinaryDataProperties != null)
-            {
-                foreach (var item in _additionalBinaryDataProperties)
-                {
-                    if (ModelSerializationExtensions.IsSentinelValue(item.Value))
-                    {
-                        continue;
-                    }
-                    writer.WritePropertyName(item.Key);
-#if NET6_0_OR_GREATER
-                    writer.WriteRawValue(item.Value);
-#else
-                    using (JsonDocument document = JsonDocument.Parse(item.Value))
-                    {
-                        JsonSerializer.Serialize(writer, document.RootElement);
-                    }
-#endif
-                }
-            }
+
+            Patch.WriteTo(writer);
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
         }
 
         VectorStoreFile IJsonModel<VectorStoreFile>.Create(ref Utf8JsonReader reader, ModelReaderWriterOptions options) => JsonModelCreateCore(ref reader, options);
@@ -187,10 +213,10 @@ namespace OpenAI.VectorStores
                 throw new FormatException($"The model {nameof(VectorStoreFile)} does not support reading '{format}' format.");
             }
             using JsonDocument document = JsonDocument.ParseValue(ref reader);
-            return DeserializeVectorStoreFile(document.RootElement, options);
+            return DeserializeVectorStoreFile(document.RootElement, null, options);
         }
 
-        internal static VectorStoreFile DeserializeVectorStoreFile(JsonElement element, ModelReaderWriterOptions options)
+        internal static VectorStoreFile DeserializeVectorStoreFile(JsonElement element, BinaryData data, ModelReaderWriterOptions options)
         {
             if (element.ValueKind == JsonValueKind.Null)
             {
@@ -205,7 +231,9 @@ namespace OpenAI.VectorStores
             VectorStoreFileError lastError = default;
             FileChunkingStrategy chunkingStrategy = default;
             IDictionary<string, BinaryData> attributes = new ChangeTrackingDictionary<string, BinaryData>();
-            IDictionary<string, BinaryData> additionalBinaryDataProperties = new ChangeTrackingDictionary<string, BinaryData>();
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+            JsonPatch patch = new JsonPatch(data is null ? ReadOnlyMemory<byte>.Empty : data.ToMemory());
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
             foreach (var prop in element.EnumerateObject())
             {
                 if (prop.NameEquals("id"u8))
@@ -250,7 +278,7 @@ namespace OpenAI.VectorStores
                         lastError = null;
                         continue;
                     }
-                    lastError = VectorStoreFileError.DeserializeVectorStoreFileError(prop.Value, options);
+                    lastError = VectorStoreFileError.DeserializeVectorStoreFileError(prop.Value, prop.Value.GetUtf8Bytes(), options);
                     continue;
                 }
                 if (prop.NameEquals("chunking_strategy"u8))
@@ -259,7 +287,7 @@ namespace OpenAI.VectorStores
                     {
                         continue;
                     }
-                    chunkingStrategy = FileChunkingStrategy.DeserializeFileChunkingStrategy(prop.Value, options);
+                    chunkingStrategy = FileChunkingStrategy.DeserializeFileChunkingStrategy(prop.Value, prop.Value.GetUtf8Bytes(), options);
                     continue;
                 }
                 if (prop.NameEquals("attributes"u8))
@@ -284,8 +312,7 @@ namespace OpenAI.VectorStores
                     attributes = dictionary;
                     continue;
                 }
-                // Plugin customization: remove options.Format != "W" check
-                additionalBinaryDataProperties.Add(prop.Name, prop.Value.GetUtf8Bytes());
+                patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
             }
             return new VectorStoreFile(
                 fileId,
@@ -297,7 +324,60 @@ namespace OpenAI.VectorStores
                 lastError,
                 chunkingStrategy,
                 attributes,
-                additionalBinaryDataProperties);
+                patch);
         }
+
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        private bool PropagateGet(ReadOnlySpan<byte> jsonPath, out JsonPatch.EncodedValue value)
+        {
+            ReadOnlySpan<byte> local = jsonPath.SliceToStartOfPropertyName();
+            value = default;
+
+            if (local.StartsWith("last_error"u8))
+            {
+                if (LastError == null)
+                {
+                    return false;
+                }
+                return LastError.Patch.TryGetEncodedValue([.. "$"u8, .. local.Slice("last_error"u8.Length)], out value);
+            }
+            if (local.StartsWith("chunking_strategy"u8))
+            {
+                if (ChunkingStrategy == null)
+                {
+                    return false;
+                }
+                return ChunkingStrategy.Patch.TryGetEncodedValue([.. "$"u8, .. local.Slice("chunking_strategy"u8.Length)], out value);
+            }
+            return false;
+        }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+
+#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+        private bool PropagateSet(ReadOnlySpan<byte> jsonPath, JsonPatch.EncodedValue value)
+        {
+            ReadOnlySpan<byte> local = jsonPath.SliceToStartOfPropertyName();
+
+            if (local.StartsWith("last_error"u8))
+            {
+                if (LastError == null)
+                {
+                    return false;
+                }
+                LastError.Patch.Set([.. "$"u8, .. local.Slice("last_error"u8.Length)], value);
+                return true;
+            }
+            if (local.StartsWith("chunking_strategy"u8))
+            {
+                if (ChunkingStrategy == null)
+                {
+                    return false;
+                }
+                ChunkingStrategy.Patch.Set([.. "$"u8, .. local.Slice("chunking_strategy"u8.Length)], value);
+                return true;
+            }
+            return false;
+        }
+#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
     }
 }
