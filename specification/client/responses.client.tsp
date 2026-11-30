@@ -38,15 +38,28 @@ namespace OpenAI.Responses;
 @@usage(ItemResource, Usage.input | Usage.output);
 @@visibility(ItemResource.id, Lifecycle.Read);
 
+@@visibility(CodeInterpreterToolCallItemResource.status, Lifecycle.Read);
 @@clientName(CodeInterpreterToolImageOutput.url, "ImageUri");
 
+@@visibility(ComputerToolCallItemResource.status, Lifecycle.Read);
+
+@@visibility(ComputerToolCallOutputItemResource.status, Lifecycle.Read);
+
+@@visibility(FileSearchToolCallItemResource.status, Lifecycle.Read);
+
+@@visibility(FunctionToolCallItemResource.status, Lifecycle.Read);
 @@alternateType(FunctionToolCallItemResource.arguments, unknown);
 @@clientName(FunctionToolCallItemResource.name, "FunctionName");
 @@clientName(FunctionToolCallItemResource.arguments, "FunctionArguments");
 
-@@clientName(FunctionToolCallOutputItemResource.output, "FunctionOutput");
+@@clientName(FunctionToolCallOutputItem.output, "FunctionOutput");
 
+@@visibility(ReasoningItemResource.status, Lifecycle.Read);
 @@clientName(ReasoningItemResource.summary, "SummaryParts");
+
+@@visibility(WebSearchToolCallItemResource.status, Lifecycle.Read);
+
+@@visibility(ResponsesMessageItemResource.status, Lifecycle.Read);
 
 @@alternateType(MCPApprovalRequestItemResource.arguments, unknown);
 @@clientName(MCPApprovalRequestItemResource.name, "ToolName");
@@ -63,7 +76,14 @@ namespace OpenAI.Responses;
 @@alternateType(MCPListToolsItemResource.error, unknown | null);
 @@clientName(MCPListToolsItemResource.tools, "ToolDefinitions");
 
+@@visibility(ImageGenToolCallItemResource.status, Lifecycle.Read);
 @@clientName(ImageGenToolCallItemResource.result, "ImageResultBytes");
+
+@@visibility(ApplyPatchToolCallItemResource.status, Lifecycle.Read);
+
+// NOTE: Contrary to other tools, the "status" property of `ApplyPatchToolCallOutputItemResource`
+// is set by the client instead of being set by the server, and it is also required. The "status"
+// property is used to indicate if the client successfully applied the patch or not.
 
 // This is a data URL. Treat it as a string internally to avoid Uri limits.
 @@alternateType(ItemContentInputImage.image_url, string | null); 
@@ -81,6 +101,8 @@ namespace OpenAI.Responses;
 
 @@clientName(CustomToolCallItem.name, "ToolName");
 @@alternateType(CustomToolCallOutputItem.output, ItemContent[]);
+
+@@alternateType(FunctionToolCallOutputItem.output, ItemContent[]);
 
 @@clientName(ResponseCustomToolCallInputDeltaEvent.delta, "InputDelta");
 
@@ -101,6 +123,12 @@ namespace OpenAI.Responses;
 // This is a data URL. Treat it as a string internally to avoid Uri limits.
 @@alternateType(ImageGenToolInputImageMask.image_url, string);
 @@clientName(ImageGenToolInputImageMask.image_url, "ImageUri");
+
+// ------------ Tool Choice Objects ------------
+@@clientName(ToolChoiceObjectCustom.name, "ToolName");
+@@clientName(ToolChoiceObjectMCP.name, "ToolName");
+@@clientName(ToolChoiceObjectFunction.name, "FunctionName");
+
 
 // ------------ Streaming ------------
 

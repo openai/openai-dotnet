@@ -158,12 +158,23 @@ namespace OpenAI.Responses {
         public CodeInterpreterCallStatus? Status { get; set; }
     }
     [Experimental("OPENAI001")]
-    public enum CodeInterpreterCallStatus {
-        InProgress = 0,
-        Interpreting = 1,
-        Completed = 2,
-        Incomplete = 3,
-        Failed = 4
+    public readonly partial struct CodeInterpreterCallStatus : IEquatable<CodeInterpreterCallStatus> {
+        public CodeInterpreterCallStatus(string value);
+        public static CodeInterpreterCallStatus Completed { get; }
+        public static CodeInterpreterCallStatus Failed { get; }
+        public static CodeInterpreterCallStatus Incomplete { get; }
+        public static CodeInterpreterCallStatus InProgress { get; }
+        public static CodeInterpreterCallStatus Interpreting { get; }
+        public readonly bool Equals(CodeInterpreterCallStatus other);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(CodeInterpreterCallStatus left, CodeInterpreterCallStatus right);
+        public static implicit operator CodeInterpreterCallStatus(string value);
+        public static implicit operator CodeInterpreterCallStatus?(string value);
+        public static bool operator !=(CodeInterpreterCallStatus left, CodeInterpreterCallStatus right);
+        public override readonly string ToString();
     }
     [Experimental("OPENAI001")]
     public class CodeInterpreterTool : ResponseTool, IJsonModel<CodeInterpreterTool>, IPersistableModel<CodeInterpreterTool> {
@@ -233,24 +244,46 @@ namespace OpenAI.Responses {
         public static ComputerCallAction CreateWaitAction();
     }
     [Experimental("OPENAI001")]
-    public enum ComputerCallActionKind {
-        Click = 0,
-        DoubleClick = 1,
-        Drag = 2,
-        KeyPress = 3,
-        Move = 4,
-        Screenshot = 5,
-        Scroll = 6,
-        Type = 7,
-        Wait = 8
+    public readonly partial struct ComputerCallActionKind : IEquatable<ComputerCallActionKind> {
+        public ComputerCallActionKind(string value);
+        public static ComputerCallActionKind Click { get; }
+        public static ComputerCallActionKind DoubleClick { get; }
+        public static ComputerCallActionKind Drag { get; }
+        public static ComputerCallActionKind KeyPress { get; }
+        public static ComputerCallActionKind Move { get; }
+        public static ComputerCallActionKind Screenshot { get; }
+        public static ComputerCallActionKind Scroll { get; }
+        public static ComputerCallActionKind Type { get; }
+        public static ComputerCallActionKind Wait { get; }
+        public readonly bool Equals(ComputerCallActionKind other);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(ComputerCallActionKind left, ComputerCallActionKind right);
+        public static implicit operator ComputerCallActionKind(string value);
+        public static implicit operator ComputerCallActionKind?(string value);
+        public static bool operator !=(ComputerCallActionKind left, ComputerCallActionKind right);
+        public override readonly string ToString();
     }
     [Experimental("OPENAI001")]
-    public enum ComputerCallActionMouseButton {
-        Left = 0,
-        Right = 1,
-        Wheel = 2,
-        Back = 3,
-        Forward = 4
+    public readonly partial struct ComputerCallActionMouseButton : IEquatable<ComputerCallActionMouseButton> {
+        public ComputerCallActionMouseButton(string value);
+        public static ComputerCallActionMouseButton Back { get; }
+        public static ComputerCallActionMouseButton Forward { get; }
+        public static ComputerCallActionMouseButton Left { get; }
+        public static ComputerCallActionMouseButton Right { get; }
+        public static ComputerCallActionMouseButton Wheel { get; }
+        public readonly bool Equals(ComputerCallActionMouseButton other);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(ComputerCallActionMouseButton left, ComputerCallActionMouseButton right);
+        public static implicit operator ComputerCallActionMouseButton(string value);
+        public static implicit operator ComputerCallActionMouseButton?(string value);
+        public static bool operator !=(ComputerCallActionMouseButton left, ComputerCallActionMouseButton right);
+        public override readonly string ToString();
     }
     [Experimental("OPENAI001")]
     public class ComputerCallComputerScreenshotOutput : ComputerCallOutput, IJsonModel<ComputerCallComputerScreenshotOutput>, IPersistableModel<ComputerCallComputerScreenshotOutput> {
@@ -295,10 +328,21 @@ namespace OpenAI.Responses {
         public ComputerCallOutputStatus? Status { get; set; }
     }
     [Experimental("OPENAI001")]
-    public enum ComputerCallOutputStatus {
-        InProgress = 0,
-        Completed = 1,
-        Incomplete = 2
+    public readonly partial struct ComputerCallOutputStatus : IEquatable<ComputerCallOutputStatus> {
+        public ComputerCallOutputStatus(string value);
+        public static ComputerCallOutputStatus Completed { get; }
+        public static ComputerCallOutputStatus Incomplete { get; }
+        public static ComputerCallOutputStatus InProgress { get; }
+        public readonly bool Equals(ComputerCallOutputStatus other);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(ComputerCallOutputStatus left, ComputerCallOutputStatus right);
+        public static implicit operator ComputerCallOutputStatus(string value);
+        public static implicit operator ComputerCallOutputStatus?(string value);
+        public static bool operator !=(ComputerCallOutputStatus left, ComputerCallOutputStatus right);
+        public override readonly string ToString();
     }
     [Experimental("OPENAI001")]
     public class ComputerCallResponseItem : ResponseItem, IJsonModel<ComputerCallResponseItem>, IPersistableModel<ComputerCallResponseItem> {
@@ -322,10 +366,21 @@ namespace OpenAI.Responses {
         public ref JsonPatch Patch { get; }
     }
     [Experimental("OPENAI001")]
-    public enum ComputerCallStatus {
-        InProgress = 0,
-        Completed = 1,
-        Incomplete = 2
+    public readonly partial struct ComputerCallStatus : IEquatable<ComputerCallStatus> {
+        public ComputerCallStatus(string value);
+        public static ComputerCallStatus Completed { get; }
+        public static ComputerCallStatus Incomplete { get; }
+        public static ComputerCallStatus InProgress { get; }
+        public readonly bool Equals(ComputerCallStatus other);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(ComputerCallStatus left, ComputerCallStatus right);
+        public static implicit operator ComputerCallStatus(string value);
+        public static implicit operator ComputerCallStatus?(string value);
+        public static bool operator !=(ComputerCallStatus left, ComputerCallStatus right);
+        public override readonly string ToString();
     }
     [Experimental("OPENAI001")]
     public class ComputerTool : ResponseTool, IJsonModel<ComputerTool>, IPersistableModel<ComputerTool> {
@@ -572,12 +627,23 @@ namespace OpenAI.Responses {
         public string Text { get; set; }
     }
     [Experimental("OPENAI001")]
-    public enum FileSearchCallStatus {
-        InProgress = 0,
-        Searching = 1,
-        Completed = 2,
-        Incomplete = 3,
-        Failed = 4
+    public readonly partial struct FileSearchCallStatus : IEquatable<FileSearchCallStatus> {
+        public FileSearchCallStatus(string value);
+        public static FileSearchCallStatus Completed { get; }
+        public static FileSearchCallStatus Failed { get; }
+        public static FileSearchCallStatus Incomplete { get; }
+        public static FileSearchCallStatus InProgress { get; }
+        public static FileSearchCallStatus Searching { get; }
+        public readonly bool Equals(FileSearchCallStatus other);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(FileSearchCallStatus left, FileSearchCallStatus right);
+        public static implicit operator FileSearchCallStatus(string value);
+        public static implicit operator FileSearchCallStatus?(string value);
+        public static bool operator !=(FileSearchCallStatus left, FileSearchCallStatus right);
+        public override readonly string ToString();
     }
     [Experimental("OPENAI001")]
     public class FileSearchTool : ResponseTool, IJsonModel<FileSearchTool>, IPersistableModel<FileSearchTool> {
@@ -616,16 +682,27 @@ namespace OpenAI.Responses {
     [Experimental("OPENAI001")]
     public class FunctionCallOutputResponseItem : ResponseItem, IJsonModel<FunctionCallOutputResponseItem>, IPersistableModel<FunctionCallOutputResponseItem> {
         public FunctionCallOutputResponseItem() : base(default);
-        public FunctionCallOutputResponseItem(string callId, string functionOutput) : base(default);
+        public FunctionCallOutputResponseItem(string callId, IEnumerable<ResponseContentPart> functionOutput) : base(default);
         public string CallId { get; set; }
-        public string FunctionOutput { get; set; }
+        public IList<ResponseContentPart> FunctionOutput { get; }
         public FunctionCallOutputStatus? Status { get; set; }
     }
     [Experimental("OPENAI001")]
-    public enum FunctionCallOutputStatus {
-        InProgress = 0,
-        Completed = 1,
-        Incomplete = 2
+    public readonly partial struct FunctionCallOutputStatus : IEquatable<FunctionCallOutputStatus> {
+        public FunctionCallOutputStatus(string value);
+        public static FunctionCallOutputStatus Completed { get; }
+        public static FunctionCallOutputStatus Incomplete { get; }
+        public static FunctionCallOutputStatus InProgress { get; }
+        public readonly bool Equals(FunctionCallOutputStatus other);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(FunctionCallOutputStatus left, FunctionCallOutputStatus right);
+        public static implicit operator FunctionCallOutputStatus(string value);
+        public static implicit operator FunctionCallOutputStatus?(string value);
+        public static bool operator !=(FunctionCallOutputStatus left, FunctionCallOutputStatus right);
+        public override readonly string ToString();
     }
     [Experimental("OPENAI001")]
     public class FunctionCallResponseItem : ResponseItem, IJsonModel<FunctionCallResponseItem>, IPersistableModel<FunctionCallResponseItem> {
@@ -637,10 +714,21 @@ namespace OpenAI.Responses {
         public FunctionCallStatus? Status { get; set; }
     }
     [Experimental("OPENAI001")]
-    public enum FunctionCallStatus {
-        InProgress = 0,
-        Completed = 1,
-        Incomplete = 2
+    public readonly partial struct FunctionCallStatus : IEquatable<FunctionCallStatus> {
+        public FunctionCallStatus(string value);
+        public static FunctionCallStatus Completed { get; }
+        public static FunctionCallStatus Incomplete { get; }
+        public static FunctionCallStatus InProgress { get; }
+        public readonly bool Equals(FunctionCallStatus other);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(FunctionCallStatus left, FunctionCallStatus right);
+        public static implicit operator FunctionCallStatus(string value);
+        public static implicit operator FunctionCallStatus?(string value);
+        public static bool operator !=(FunctionCallStatus left, FunctionCallStatus right);
+        public override readonly string ToString();
     }
     [Experimental("OPENAI001")]
     public class FunctionTool : ResponseTool, IJsonModel<FunctionTool>, IPersistableModel<FunctionTool> {
@@ -679,11 +767,22 @@ namespace OpenAI.Responses {
         public ImageGenerationCallStatus? Status { get; set; }
     }
     [Experimental("OPENAI001")]
-    public enum ImageGenerationCallStatus {
-        InProgress = 0,
-        Completed = 1,
-        Generating = 2,
-        Failed = 3
+    public readonly partial struct ImageGenerationCallStatus : IEquatable<ImageGenerationCallStatus> {
+        public ImageGenerationCallStatus(string value);
+        public static ImageGenerationCallStatus Completed { get; }
+        public static ImageGenerationCallStatus Failed { get; }
+        public static ImageGenerationCallStatus Generating { get; }
+        public static ImageGenerationCallStatus InProgress { get; }
+        public readonly bool Equals(ImageGenerationCallStatus other);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(ImageGenerationCallStatus left, ImageGenerationCallStatus right);
+        public static implicit operator ImageGenerationCallStatus(string value);
+        public static implicit operator ImageGenerationCallStatus?(string value);
+        public static bool operator !=(ImageGenerationCallStatus left, ImageGenerationCallStatus right);
+        public override readonly string ToString();
     }
     [Experimental("OPENAI001")]
     public class ImageGenerationTool : ResponseTool, IJsonModel<ImageGenerationTool>, IPersistableModel<ImageGenerationTool> {
@@ -959,18 +1058,39 @@ namespace OpenAI.Responses {
         public MessageStatus? Status { get; set; }
     }
     [Experimental("OPENAI001")]
-    public enum MessageRole {
-        Unknown = 0,
-        Assistant = 1,
-        Developer = 2,
-        System = 3,
-        User = 4
+    public readonly partial struct MessageRole : IEquatable<MessageRole> {
+        public MessageRole(string value);
+        public static MessageRole Assistant { get; }
+        public static MessageRole Developer { get; }
+        public static MessageRole System { get; }
+        public static MessageRole User { get; }
+        public readonly bool Equals(MessageRole other);
+        [EditorBrowsable(global::EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(global::EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(MessageRole left, MessageRole right);
+        public static implicit operator MessageRole(string value);
+        public static implicit operator MessageRole?(string value);
+        public static bool operator !=(MessageRole left, MessageRole right);
+        public override readonly string ToString();
     }
     [Experimental("OPENAI001")]
-    public enum MessageStatus {
-        InProgress = 0,
-        Completed = 1,
-        Incomplete = 2
+    public readonly partial struct MessageStatus : IEquatable<MessageStatus> {
+        public MessageStatus(string value);
+        public static MessageStatus Completed { get; }
+        public static MessageStatus Incomplete { get; }
+        public static MessageStatus InProgress { get; }
+        public readonly bool Equals(MessageStatus other);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(MessageStatus left, MessageStatus right);
+        public static implicit operator MessageStatus(string value);
+        public static implicit operator MessageStatus?(string value);
+        public static bool operator !=(MessageStatus left, MessageStatus right);
+        public override readonly string ToString();
     }
     [Experimental("SCME0002")]
     public static class OpenAIResponsesHostBuilderExtensions {
@@ -988,10 +1108,21 @@ namespace OpenAI.Responses {
         public string GetSummaryText();
     }
     [Experimental("OPENAI001")]
-    public enum ReasoningStatus {
-        InProgress = 0,
-        Completed = 1,
-        Incomplete = 2
+    public readonly partial struct ReasoningStatus : IEquatable<ReasoningStatus> {
+        public ReasoningStatus(string value);
+        public static ReasoningStatus Completed { get; }
+        public static ReasoningStatus Incomplete { get; }
+        public static ReasoningStatus InProgress { get; }
+        public readonly bool Equals(ReasoningStatus other);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(ReasoningStatus left, ReasoningStatus right);
+        public static implicit operator ReasoningStatus(string value);
+        public static implicit operator ReasoningStatus?(string value);
+        public static bool operator !=(ReasoningStatus left, ReasoningStatus right);
+        public override readonly string ToString();
     }
     [Experimental("OPENAI001")]
     public class ReasoningSummaryPart : IJsonModel<ReasoningSummaryPart>, IPersistableModel<ReasoningSummaryPart> {
@@ -1029,6 +1160,45 @@ namespace OpenAI.Responses {
         public ReferenceResponseItem(string id) : base(default);
     }
     [Experimental("OPENAI001")]
+    public class ResponseAllowedToolsChoice : ResponseToolChoiceObject, IJsonModel<ResponseAllowedToolsChoice>, IPersistableModel<ResponseAllowedToolsChoice> {
+        public ResponseAllowedToolsChoice() : base(default);
+        public ResponseAllowedToolsChoice(ResponseAllowedToolsChoiceMode mode, IEnumerable<ResponseToolChoiceObject> tools) : base(default);
+        public ResponseAllowedToolsChoiceMode Mode { get; set; }
+        public IList<ResponseToolChoiceObject> Tools { get; }
+    }
+    [Experimental("OPENAI001")]
+    public readonly partial struct ResponseAllowedToolsChoiceMode : IEquatable<ResponseAllowedToolsChoiceMode> {
+        public ResponseAllowedToolsChoiceMode(string value);
+        public static ResponseAllowedToolsChoiceMode Auto { get; }
+        public static ResponseAllowedToolsChoiceMode Required { get; }
+        public readonly bool Equals(ResponseAllowedToolsChoiceMode other);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(ResponseAllowedToolsChoiceMode left, ResponseAllowedToolsChoiceMode right);
+        public static implicit operator ResponseAllowedToolsChoiceMode(string value);
+        public static implicit operator ResponseAllowedToolsChoiceMode?(string value);
+        public static bool operator !=(ResponseAllowedToolsChoiceMode left, ResponseAllowedToolsChoiceMode right);
+        public override readonly string ToString();
+    }
+    [Experimental("OPENAI001")]
+    public class ResponseApplyPatchToolChoice : ResponseToolChoiceObject, IJsonModel<ResponseApplyPatchToolChoice>, IPersistableModel<ResponseApplyPatchToolChoice> {
+        public ResponseApplyPatchToolChoice() : base(default);
+    }
+    [Experimental("OPENAI001")]
+    public class ResponseCodeInterpreterToolChoice : ResponseToolChoiceObject, IJsonModel<ResponseCodeInterpreterToolChoice>, IPersistableModel<ResponseCodeInterpreterToolChoice> {
+        public ResponseCodeInterpreterToolChoice() : base(default);
+    }
+    [Experimental("OPENAI001")]
+    public class ResponseComputerToolChoice : ResponseToolChoiceObject, IJsonModel<ResponseComputerToolChoice>, IPersistableModel<ResponseComputerToolChoice> {
+        public ResponseComputerToolChoice() : base(default);
+    }
+    [Experimental("OPENAI001")]
+    public class ResponseComputerUsePreviewToolChoice : ResponseToolChoiceObject, IJsonModel<ResponseComputerUsePreviewToolChoice>, IPersistableModel<ResponseComputerUsePreviewToolChoice> {
+        public ResponseComputerUsePreviewToolChoice() : base(default);
+    }
+    [Experimental("OPENAI001")]
     public class ResponseContentPart : IJsonModel<ResponseContentPart>, IPersistableModel<ResponseContentPart> {
         public BinaryData InputFileBytes { get; }
         public string InputFileBytesMediaType { get; }
@@ -1058,13 +1228,25 @@ namespace OpenAI.Responses {
         public static ResponseContentPart CreateRefusalPart(string refusal);
     }
     [Experimental("OPENAI001")]
-    public enum ResponseContentPartKind {
-        Unknown = 0,
-        InputText = 1,
-        InputImage = 2,
-        InputFile = 3,
-        OutputText = 4,
-        Refusal = 5
+    public readonly partial struct ResponseContentPartKind : IEquatable<ResponseContentPartKind> {
+        public ResponseContentPartKind(string value);
+        public static ResponseContentPartKind InputAudio { get; }
+        public static ResponseContentPartKind InputFile { get; }
+        public static ResponseContentPartKind InputImage { get; }
+        public static ResponseContentPartKind InputText { get; }
+        public static ResponseContentPartKind OutputAudio { get; }
+        public static ResponseContentPartKind OutputText { get; }
+        public static ResponseContentPartKind Refusal { get; }
+        public readonly bool Equals(ResponseContentPartKind other);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(ResponseContentPartKind left, ResponseContentPartKind right);
+        public static implicit operator ResponseContentPartKind(string value);
+        public static implicit operator ResponseContentPartKind?(string value);
+        public static bool operator !=(ResponseContentPartKind left, ResponseContentPartKind right);
+        public override readonly string ToString();
     }
     [Experimental("OPENAI001")]
     public class ResponseConversationOptions : IJsonModel<ResponseConversationOptions>, IPersistableModel<ResponseConversationOptions> {
@@ -1075,6 +1257,12 @@ namespace OpenAI.Responses {
         [EditorBrowsable(EditorBrowsableState.Never)]
         [Experimental("SCME0001")]
         public ref JsonPatch Patch { get; }
+    }
+    [Experimental("OPENAI001")]
+    public class ResponseCustomToolChoice : ResponseToolChoiceObject, IJsonModel<ResponseCustomToolChoice>, IPersistableModel<ResponseCustomToolChoice> {
+        public ResponseCustomToolChoice() : base(default);
+        public ResponseCustomToolChoice(string toolName) : base(default);
+        public string ToolName { get; set; }
     }
     [Experimental("OPENAI001")]
     public class ResponseDeletionResult : IJsonModel<ResponseDeletionResult>, IPersistableModel<ResponseDeletionResult> {
@@ -1132,6 +1320,16 @@ namespace OpenAI.Responses {
         public override readonly string ToString();
     }
     [Experimental("OPENAI001")]
+    public class ResponseFileSearchToolChoice : ResponseToolChoiceObject, IJsonModel<ResponseFileSearchToolChoice>, IPersistableModel<ResponseFileSearchToolChoice> {
+        public ResponseFileSearchToolChoice() : base(default);
+    }
+    [Experimental("OPENAI001")]
+    public class ResponseFunctionToolChoice : ResponseToolChoiceObject, IJsonModel<ResponseFunctionToolChoice>, IPersistableModel<ResponseFunctionToolChoice> {
+        public ResponseFunctionToolChoice() : base(default);
+        public ResponseFunctionToolChoice(string functionName) : base(default);
+        public string FunctionName { get; set; }
+    }
+    [Experimental("OPENAI001")]
     public readonly partial struct ResponseImageDetailLevel : IEquatable<ResponseImageDetailLevel> {
         public ResponseImageDetailLevel(string value);
         public static ResponseImageDetailLevel Auto { get; }
@@ -1147,6 +1345,10 @@ namespace OpenAI.Responses {
         public static implicit operator ResponseImageDetailLevel?(string value);
         public static bool operator !=(ResponseImageDetailLevel left, ResponseImageDetailLevel right);
         public override readonly string ToString();
+    }
+    [Experimental("OPENAI001")]
+    public class ResponseImageGenerationToolChoice : ResponseToolChoiceObject, IJsonModel<ResponseImageGenerationToolChoice>, IPersistableModel<ResponseImageGenerationToolChoice> {
+        public ResponseImageGenerationToolChoice() : base(default);
     }
     [Experimental("OPENAI001")]
     public class ResponseIncompleteStatusDetails : IJsonModel<ResponseIncompleteStatusDetails>, IPersistableModel<ResponseIncompleteStatusDetails> {
@@ -1206,7 +1408,7 @@ namespace OpenAI.Responses {
         public static MessageResponseItem CreateDeveloperMessageItem(string inputTextContent);
         public static FileSearchCallResponseItem CreateFileSearchCallItem(IEnumerable<string> queries);
         public static FunctionCallResponseItem CreateFunctionCallItem(string callId, string functionName, BinaryData functionArguments);
-        public static FunctionCallOutputResponseItem CreateFunctionCallOutputItem(string callId, string functionOutput);
+        public static FunctionCallOutputResponseItem CreateFunctionCallOutputItem(string callId, IEnumerable<ResponseContentPart> functionOutput);
         public static McpToolCallApprovalRequestItem CreateMcpApprovalRequestItem(string id, string serverLabel, string name, BinaryData arguments);
         public static McpToolCallApprovalResponseItem CreateMcpApprovalResponseItem(string approvalRequestId, bool approved);
         public static McpToolCallItem CreateMcpToolCallItem(string serverLabel, string name, BinaryData arguments);
@@ -1297,6 +1499,13 @@ namespace OpenAI.Responses {
         public override readonly string ToString();
     }
     [Experimental("OPENAI001")]
+    public class ResponseMcpToolChoice : ResponseToolChoiceObject, IJsonModel<ResponseMcpToolChoice>, IPersistableModel<ResponseMcpToolChoice> {
+        public ResponseMcpToolChoice() : base(default);
+        public ResponseMcpToolChoice(string serverLabel) : base(default);
+        public string ServerLabel { get; set; }
+        public string ToolName { get; set; }
+    }
+    [Experimental("OPENAI001")]
     public class ResponseMessageAnnotation : IJsonModel<ResponseMessageAnnotation>, IPersistableModel<ResponseMessageAnnotation> {
         protected internal ResponseMessageAnnotation(ResponseMessageAnnotationKind kind);
         public ResponseMessageAnnotationKind Kind { get; }
@@ -1306,11 +1515,22 @@ namespace OpenAI.Responses {
         public ref JsonPatch Patch { get; }
     }
     [Experimental("OPENAI001")]
-    public enum ResponseMessageAnnotationKind {
-        FileCitation = 0,
-        UriCitation = 1,
-        FilePath = 2,
-        ContainerFileCitation = 3
+    public readonly partial struct ResponseMessageAnnotationKind : IEquatable<ResponseMessageAnnotationKind> {
+        public ResponseMessageAnnotationKind(string value);
+        public static ResponseMessageAnnotationKind ContainerFileCitation { get; }
+        public static ResponseMessageAnnotationKind FileCitation { get; }
+        public static ResponseMessageAnnotationKind FilePath { get; }
+        public static ResponseMessageAnnotationKind UriCitation { get; }
+        public readonly bool Equals(ResponseMessageAnnotationKind other);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(ResponseMessageAnnotationKind left, ResponseMessageAnnotationKind right);
+        public static implicit operator ResponseMessageAnnotationKind(string value);
+        public static implicit operator ResponseMessageAnnotationKind?(string value);
+        public static bool operator !=(ResponseMessageAnnotationKind left, ResponseMessageAnnotationKind right);
+        public override readonly string ToString();
     }
     [Experimental("OPENAI001")]
     public class ResponseOutputTokenUsageDetails : IJsonModel<ResponseOutputTokenUsageDetails>, IPersistableModel<ResponseOutputTokenUsageDetails> {
@@ -1319,6 +1539,10 @@ namespace OpenAI.Responses {
         [Experimental("SCME0001")]
         public ref JsonPatch Patch { get; }
         public int ReasoningTokenCount { get; set; }
+    }
+    [Experimental("OPENAI001")]
+    public class ResponseProgrammaticToolCallingToolChoice : ResponseToolChoiceObject, IJsonModel<ResponseProgrammaticToolCallingToolChoice>, IPersistableModel<ResponseProgrammaticToolCallingToolChoice> {
+        public ResponseProgrammaticToolCallingToolChoice() : base(default);
     }
     [Experimental("OPENAI001")]
     public readonly partial struct ResponsePromptCacheRetentionPolicy : IEquatable<ResponsePromptCacheRetentionPolicy> {
@@ -1527,13 +1751,28 @@ namespace OpenAI.Responses {
         public override readonly string ToString();
     }
     [Experimental("OPENAI001")]
-    public enum ResponseStatus {
-        InProgress = 0,
-        Completed = 1,
-        Cancelled = 2,
-        Queued = 3,
-        Incomplete = 4,
-        Failed = 5
+    public class ResponseShellToolChoice : ResponseToolChoiceObject, IJsonModel<ResponseShellToolChoice>, IPersistableModel<ResponseShellToolChoice> {
+        public ResponseShellToolChoice() : base(default);
+    }
+    [Experimental("OPENAI001")]
+    public readonly partial struct ResponseStatus : IEquatable<ResponseStatus> {
+        public ResponseStatus(string value);
+        public static ResponseStatus Cancelled { get; }
+        public static ResponseStatus Completed { get; }
+        public static ResponseStatus Failed { get; }
+        public static ResponseStatus Incomplete { get; }
+        public static ResponseStatus InProgress { get; }
+        public static ResponseStatus Queued { get; }
+        public readonly bool Equals(ResponseStatus other);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(ResponseStatus left, ResponseStatus right);
+        public static implicit operator ResponseStatus(string value);
+        public static implicit operator ResponseStatus?(string value);
+        public static bool operator !=(ResponseStatus left, ResponseStatus right);
+        public override readonly string ToString();
     }
     [Experimental("OPENAI001")]
     public class ResponseTextFormat : IJsonModel<ResponseTextFormat>, IPersistableModel<ResponseTextFormat> {
@@ -1547,11 +1786,21 @@ namespace OpenAI.Responses {
         public static ResponseTextFormat CreateTextFormat();
     }
     [Experimental("OPENAI001")]
-    public enum ResponseTextFormatKind {
-        Unknown = 0,
-        Text = 1,
-        JsonObject = 2,
-        JsonSchema = 3
+    public readonly partial struct ResponseTextFormatKind : IEquatable<ResponseTextFormatKind> {
+        public ResponseTextFormatKind(string value);
+        public static ResponseTextFormatKind JsonObject { get; }
+        public static ResponseTextFormatKind JsonSchema { get; }
+        public static ResponseTextFormatKind Text { get; }
+        public readonly bool Equals(ResponseTextFormatKind other);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(ResponseTextFormatKind left, ResponseTextFormatKind right);
+        public static implicit operator ResponseTextFormatKind(string value);
+        public static implicit operator ResponseTextFormatKind?(string value);
+        public static bool operator !=(ResponseTextFormatKind left, ResponseTextFormatKind right);
+        public override readonly string ToString();
     }
     [Experimental("OPENAI001")]
     public class ResponseTextOptions : IJsonModel<ResponseTextOptions>, IPersistableModel<ResponseTextOptions> {
@@ -1622,27 +1871,66 @@ namespace OpenAI.Responses {
     }
     [Experimental("OPENAI001")]
     public class ResponseToolChoice : IJsonModel<ResponseToolChoice>, IPersistableModel<ResponseToolChoice> {
-        public string FunctionName { get; }
-        public ResponseToolChoiceKind Kind { get; }
-        public static ResponseToolChoice CreateAutoChoice();
-        [Experimental("OPENAI001")]
-        public static ResponseToolChoice CreateComputerChoice();
-        public static ResponseToolChoice CreateFileSearchChoice();
-        public static ResponseToolChoice CreateFunctionChoice(string functionName);
-        public static ResponseToolChoice CreateNoneChoice();
-        public static ResponseToolChoice CreateRequiredChoice();
-        public static ResponseToolChoice CreateWebSearchChoice();
+        public ResponseToolChoice(ResponseToolChoiceEnum defaultToolChoice);
+        public ResponseToolChoice(ResponseToolChoiceObject customToolChoice);
+        public ResponseToolChoiceObject CustomToolChoice { get; }
+        public ResponseToolChoiceEnum? DefaultToolChoice { get; }
+        public static implicit operator ResponseToolChoice(ResponseToolChoiceEnum defaultToolChoice);
+        public static implicit operator ResponseToolChoice(ResponseToolChoiceObject customToolChoice);
     }
     [Experimental("OPENAI001")]
-    public enum ResponseToolChoiceKind {
-        Unknown = 0,
-        Auto = 1,
-        None = 2,
-        Required = 3,
-        Function = 4,
-        FileSearch = 5,
-        WebSearch = 6,
-        Computer = 7
+    public readonly partial struct ResponseToolChoiceEnum : IEquatable<ResponseToolChoiceEnum> {
+        public ResponseToolChoiceEnum(string value);
+        public static ResponseToolChoiceEnum Auto { get; }
+        public static ResponseToolChoiceEnum None { get; }
+        public static ResponseToolChoiceEnum Required { get; }
+        public readonly bool Equals(ResponseToolChoiceEnum other);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(ResponseToolChoiceEnum left, ResponseToolChoiceEnum right);
+        public static implicit operator ResponseToolChoiceEnum(string value);
+        public static implicit operator ResponseToolChoiceEnum?(string value);
+        public static bool operator !=(ResponseToolChoiceEnum left, ResponseToolChoiceEnum right);
+        public override readonly string ToString();
+    }
+    [Experimental("OPENAI001")]
+    public readonly partial struct ResponseToolChoiceKind : IEquatable<ResponseToolChoiceKind> {
+        public ResponseToolChoiceKind(string value);
+        public static ResponseToolChoiceKind AllowedTools { get; }
+        public static ResponseToolChoiceKind ApplyPatch { get; }
+        public static ResponseToolChoiceKind CodeInterpreter { get; }
+        public static ResponseToolChoiceKind Computer { get; }
+        public static ResponseToolChoiceKind ComputerUsePreview { get; }
+        public static ResponseToolChoiceKind Custom { get; }
+        public static ResponseToolChoiceKind FileSearch { get; }
+        public static ResponseToolChoiceKind Function { get; }
+        public static ResponseToolChoiceKind ImageGeneration { get; }
+        public static ResponseToolChoiceKind Mcp { get; }
+        public static ResponseToolChoiceKind ProgrammaticToolCalling { get; }
+        public static ResponseToolChoiceKind Shell { get; }
+        public static ResponseToolChoiceKind WebSearch { get; }
+        public static ResponseToolChoiceKind WebSearchPreview { get; }
+        public readonly bool Equals(ResponseToolChoiceKind other);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(ResponseToolChoiceKind left, ResponseToolChoiceKind right);
+        public static implicit operator ResponseToolChoiceKind(string value);
+        public static implicit operator ResponseToolChoiceKind?(string value);
+        public static bool operator !=(ResponseToolChoiceKind left, ResponseToolChoiceKind right);
+        public override readonly string ToString();
+    }
+    [Experimental("OPENAI001")]
+    public class ResponseToolChoiceObject : IJsonModel<ResponseToolChoiceObject>, IPersistableModel<ResponseToolChoiceObject> {
+        protected internal ResponseToolChoiceObject(ResponseToolChoiceKind kind);
+        public ResponseToolChoiceKind Kind { get; }
+        [Serialization.JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Experimental("SCME0001")]
+        public ref JsonPatch Patch { get; }
     }
     [Experimental("OPENAI001")]
     public readonly partial struct ResponseToolKind : IEquatable<ResponseToolKind> {
@@ -1682,6 +1970,14 @@ namespace OpenAI.Responses {
         public static implicit operator ResponseTruncationMode?(string value);
         public static bool operator !=(ResponseTruncationMode left, ResponseTruncationMode right);
         public override readonly string ToString();
+    }
+    [Experimental("OPENAI001")]
+    public class ResponseWebSearchPreviewToolChoice : ResponseToolChoiceObject, IJsonModel<ResponseWebSearchPreviewToolChoice>, IPersistableModel<ResponseWebSearchPreviewToolChoice> {
+        public ResponseWebSearchPreviewToolChoice() : base(default);
+    }
+    [Experimental("OPENAI001")]
+    public class ResponseWebSearchToolChoice : ResponseToolChoiceObject, IJsonModel<ResponseWebSearchToolChoice>, IPersistableModel<ResponseWebSearchToolChoice> {
+        public ResponseWebSearchToolChoice() : base(default);
     }
     [Experimental("OPENAI001")]
     public class StreamingResponseCodeInterpreterCallCodeDeltaUpdate : StreamingResponseUpdate, IJsonModel<StreamingResponseCodeInterpreterCallCodeDeltaUpdate>, IPersistableModel<StreamingResponseCodeInterpreterCallCodeDeltaUpdate> {
@@ -2161,11 +2457,22 @@ namespace OpenAI.Responses {
         public WebSearchCallStatus? Status { get; set; }
     }
     [Experimental("OPENAI001")]
-    public enum WebSearchCallStatus {
-        InProgress = 0,
-        Searching = 1,
-        Completed = 2,
-        Failed = 3
+    public readonly partial struct WebSearchCallStatus : IEquatable<WebSearchCallStatus> {
+        public WebSearchCallStatus(string value);
+        public static WebSearchCallStatus Completed { get; }
+        public static WebSearchCallStatus Failed { get; }
+        public static WebSearchCallStatus InProgress { get; }
+        public static WebSearchCallStatus Searching { get; }
+        public readonly bool Equals(WebSearchCallStatus other);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(WebSearchCallStatus left, WebSearchCallStatus right);
+        public static implicit operator WebSearchCallStatus(string value);
+        public static implicit operator WebSearchCallStatus?(string value);
+        public static bool operator !=(WebSearchCallStatus left, WebSearchCallStatus right);
+        public override readonly string ToString();
     }
     [Experimental("OPENAI001")]
     public class WebSearchFindInPageAction : WebSearchAction, IJsonModel<WebSearchFindInPageAction>, IPersistableModel<WebSearchFindInPageAction> {
