@@ -80,7 +80,7 @@ public partial class ResponsesWebSocketExamples
                     $"Reply with exactly: pong {index}.",
                     cancellationToken: session.Token);
 
-                Task<ResponseResult> response = responses.Reader.ReadAsync(session.Token).AsTask();
+                Task<ResponseResult> response = ReadResponseAsync(responses.Reader, session.Token);
                 await WaitForResponseAsync(client, response, session.Token,
                     $"The WebSocket closed before the session finished (response {index}/{responseCount}).")
                     .WaitAsync(TimeSpan.FromMinutes(2), session.Token);
@@ -95,6 +95,21 @@ public partial class ResponsesWebSocketExamples
         finally
         {
             session.Cancel();
+        }
+    }
+
+    private static async Task<ResponseResult> ReadResponseAsync(
+        ChannelReader<ResponseResult> responses,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await responses.ReadAsync(cancellationToken);
+        }
+        catch (ChannelClosedException exception) when (exception.InnerException is not null)
+        {
+            await responses.Completion;
+            throw;
         }
     }
 }

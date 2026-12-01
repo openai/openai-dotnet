@@ -9,7 +9,6 @@ using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
-using System.Threading.Channels;
 using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Responses.WebSockets;
@@ -196,9 +195,9 @@ public class ResponsesWebSocketExampleTests
         if (failure == "protocol")
         {
             socket.Add("""{"type":"error","error":{"code":"rate_limit_exceeded","message":"Too many requests"}}""", true);
-            ChannelClosedException error = await Assert.ThrowsAsync<ChannelClosedException>(
+            InvalidOperationException error = await Assert.ThrowsAsync<InvalidOperationException>(
                 async () => await session.WaitAsync(timeout.Token));
-            Assert.That(error.InnerException?.Message, Does.Contain("Too many requests"));
+            Assert.That(error.Message, Does.Contain("Too many requests"));
         }
         else if (failure == "transport")
         {
@@ -216,6 +215,25 @@ public class ResponsesWebSocketExampleTests
 
         Assert.That(socket.Sent, Has.Count.EqualTo(4));
         Assert.That(client.Connections, Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task LongRunningExampleReportsChannelErrorBeforeConnectionEnds()
+    {
+        FakeSocket socket = new();
+        await using TestClient client = new(socket, new ResponsesWebSocketClientOptions { ShouldReconnect = false });
+        using CancellationTokenSource timeout = new(Timeout);
+        Task session = ResponsesWebSocketExamples.RunLongRunningSessionAsync(client, 1, TimeSpan.Zero, timeout.Token);
+        await WaitForSentAsync(socket, 1, timeout.Token);
+
+        WebSocketException failure = new("Connection lost");
+        client.MessageReceivedAsync += _ => Task.FromException(failure);
+        socket.Add("""{"type":"future.event"}""", true);
+
+        WebSocketException error = await Assert.ThrowsAsync<WebSocketException>(
+            async () => await session.WaitAsync(timeout.Token));
+        Assert.That(error, Is.SameAs(failure));
+        Assert.That(client.Completion.IsCompleted, Is.False);
     }
 
     [Test]
