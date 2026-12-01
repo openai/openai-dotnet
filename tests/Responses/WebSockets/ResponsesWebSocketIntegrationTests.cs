@@ -80,7 +80,7 @@ public class ResponsesWebSocketIntegrationTests : OpenAIRecordedTestBase
         {
             StoredOutputEnabled = false,
             ParallelToolCallsEnabled = false,
-            ToolChoice = ResponseToolChoice.CreateFunctionChoice("get_weather"),
+            ToolChoice = new ResponseFunctionToolChoice("get_weather"),
             Tools =
             {
                 ResponseTool.CreateFunctionTool(

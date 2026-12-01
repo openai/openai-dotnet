@@ -526,6 +526,39 @@ public class ResponsesWebSocketTransportTests
         Assert.That(client.State, Is.EqualTo(ResponsesWebSocketConnectionState.Connected));
     }
 
+    [Test]
+    public async Task FailedWriteReportsErrorAndReconnectsWithoutReplayingCommand()
+    {
+        FakeSocket first = new() { SendFailure = new WebSocketException("Write failed.") };
+        FakeSocket second = new();
+        TaskCompletionSource<bool> allowReconnect = Signal();
+        await using TestClient client = new(new[] { first, second }, secondConnectionGate: allowReconnect.Task);
+        TaskCompletionSource<ResponsesWebSocketErrorEventArgs> disconnected = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        TaskCompletionSource<bool> recovered = Signal();
+        client.MessageReceivedAsync += _ => { recovered.TrySetResult(true); return Task.CompletedTask; };
+        client.ErrorOccurredAsync += args =>
+        {
+            if (!args.IsTerminal) disconnected.TrySetResult(args);
+            return Task.CompletedTask;
+        };
+        await client.ConnectAsync();
+
+        await Assert.ThrowsAsync<WebSocketException>(
+            async () => await client.CreateResponseAsync(BinaryData.FromString("{\"type\":\"response.create\"}")));
+        ResponsesWebSocketErrorEventArgs error = await disconnected.Task.WaitAsync(Timeout);
+        Assert.That(error.Exception, Is.TypeOf<WebSocketException>());
+        Assert.That(error.IsTerminal, Is.False);
+        await client.SecondConnectionStarted.Task.WaitAsync(Timeout);
+        Assert.That(client.State, Is.EqualTo(ResponsesWebSocketConnectionState.Reconnecting));
+
+        allowReconnect.TrySetResult(true);
+        second.Add("{\"type\":\"future.event\"}", true);
+        await recovered.Task.WaitAsync(Timeout);
+        Assert.That(client.Connections, Is.EqualTo(2));
+        Assert.That(second.Sent, Is.Empty);
+        Assert.That(client.State, Is.EqualTo(ResponsesWebSocketConnectionState.Connected));
+    }
+
     [TestCase(false)]
     [TestCase(true)]
     public async Task FailedOrCanceledWriteCancelsBackpressuredReceive(bool cancelWrite)
@@ -673,6 +706,51 @@ public class ResponsesWebSocketTransportTests
         await client.RetryCanceled.Task.WaitAsync(Timeout);
         await client.Completion.WaitAsync(Timeout);
         Assert.That(client.State, Is.EqualTo(ResponsesWebSocketConnectionState.Closed));
+    }
+
+    [Test]
+    public async Task CloseDuringConnectionSetupDoesNotPublishLateSocket()
+    {
+        TaskCompletionSource<bool> started = Signal();
+        TaskCompletionSource<WebSocket> pendingSocket = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using IgnoringCancellationClient client = new(started, pendingSocket);
+        Subscribe(client);
+        Task connecting = client.ConnectAsync();
+        await started.Task.WaitAsync(Timeout);
+
+        await client.CloseAsync().WaitAsync(Timeout);
+        Assert.That(client.State, Is.EqualTo(ResponsesWebSocketConnectionState.Closed));
+        FakeSocket lateSocket = new();
+        pendingSocket.TrySetResult(lateSocket);
+
+        await Assert.CatchAsync<OperationCanceledException>(async () => await connecting.WaitAsync(Timeout));
+        Assert.That(client.State, Is.EqualTo(ResponsesWebSocketConnectionState.Closed));
+        Assert.That(lateSocket.State, Is.EqualTo(WebSocketState.Closed));
+    }
+
+    [Test]
+    public async Task CloseAndDisposeCanRace()
+    {
+        FakeSocket socket = new();
+        ResponsesWebSocketClient client = new TestClient(socket);
+        Subscribe(client);
+        await client.ConnectAsync();
+        TaskCompletionSource<bool> start = Signal();
+        Task closing = Task.Run(async () =>
+        {
+            await start.Task;
+            await client.CloseAsync();
+        });
+        Task disposing = Task.Run(async () =>
+        {
+            await start.Task;
+            await client.DisposeAsync();
+        });
+
+        start.TrySetResult(true);
+        await Task.WhenAll(closing, disposing).WaitAsync(Timeout);
+        await client.DisposeAsync().AsTask().WaitAsync(Timeout);
+        Assert.That(client.State, Is.EqualTo(ResponsesWebSocketConnectionState.Disposed));
     }
 
     [Test]
@@ -873,7 +951,7 @@ public class ResponsesWebSocketTransportTests
             args.CancellationToken.Register(() =>
             {
                 cancellationStarted.TrySetResult(true);
-                release.Wait(Timeout);
+                release.Wait();
                 throw failure;
             });
             registered.TrySetResult(true);
@@ -888,7 +966,6 @@ public class ResponsesWebSocketTransportTests
         try
         {
             await cancellationStarted.Task.WaitAsync(Timeout);
-            await socket.ReceiveCanceled.Task.WaitAsync(Timeout);
             Task finished = await Task.WhenAny(client.Completion, Task.Delay(250));
             Assert.That(finished, Is.Not.SameAs(client.Completion));
         }
@@ -897,6 +974,7 @@ public class ResponsesWebSocketTransportTests
             release.Set();
         }
 
+        await socket.ReceiveCanceled.Task.WaitAsync(Timeout);
         await disposal.WaitAsync(Timeout);
         AggregateException error = await Assert.ThrowsAsync<AggregateException>(
             async () => await client.Completion.WaitAsync(Timeout));
@@ -941,7 +1019,8 @@ public class ResponsesWebSocketTransportTests
         Assert.Throws<ArgumentException>(() => client.SteerResponseAsync("resp_parent",
             new[] { ResponseItem.CreateSystemMessageItem("Change direction") }));
         Assert.Throws<ArgumentException>(() => client.SteerResponseAsync("resp_parent",
-            new[] { ResponseItem.CreateFunctionCallOutputItem("call_test", "tool result") }));
+            new[] { ResponseItem.CreateFunctionCallOutputItem(
+                "call_test", [ResponseContentPart.CreateInputTextPart("tool result")]) }));
         Assert.That(socket.Sent, Is.Empty);
     }
 
