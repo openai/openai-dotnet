@@ -9,7 +9,7 @@ using OpenAI.Responses;
 string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
 ResponsesClient client = new(key);
 
-ResponseResult response = client.CreateResponse("gpt-5.2", [
+ResponseResult response = client.CreateResponse("gpt-6.2-sol", [
     ResponseItem.CreateDeveloperMessageItem("Talk like a pirate."),
     ResponseItem.CreateUserMessageItem("Are semicolons optional in JavaScript?")
 ]);

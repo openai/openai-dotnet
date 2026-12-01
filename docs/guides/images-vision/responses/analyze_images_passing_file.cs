@@ -21,7 +21,7 @@ using var stream = await http.GetStreamAsync(imageUrl);
 OpenAIFileClient files = new(key);
 OpenAIFile file = await files.UploadFileAsync(BinaryData.FromStream(stream), filename, FileUploadPurpose.Vision);
 
-ResponseResult response = client.CreateResponse("gpt-5.2", [
+ResponseResult response = client.CreateResponse("gpt-6.2-sol", [
     ResponseItem.CreateUserMessageItem([
         ResponseContentPart.CreateInputTextPart("what's in this image?"),
         ResponseContentPart.CreateInputImagePart(file.Id)

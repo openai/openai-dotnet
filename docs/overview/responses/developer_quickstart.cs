@@ -11,7 +11,7 @@ string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
 ResponsesClient client = new(key);
 
 ResponseResult response = client.CreateResponse(
-    "gpt-5.2",
+    "gpt-6.2-sol",
     "Write a short bedtime story about a unicorn."
 );
 

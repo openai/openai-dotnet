@@ -12,7 +12,7 @@ public partial class ChatExamples
     [Test]
     public async Task Example10_AdditionalPropertiesAsync()
     {
-        ChatClient client = new(model: "gpt-5", apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+        ChatClient client = new(model: "gpt-6.2-sol", apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 
         // Add extra request fields using Patch.
         // Patch lets you set fields that aren’t modeled on ChatCompletionOptions in the request payload.

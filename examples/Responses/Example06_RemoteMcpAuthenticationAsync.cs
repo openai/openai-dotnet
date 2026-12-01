@@ -21,7 +21,7 @@ public partial class ResponseExamples
             ResponseItem.CreateUserMessageItem("Roll 2d4+1"),
         ];
 
-        CreateResponseOptions options = new("gpt-5", inputItems)
+        CreateResponseOptions options = new("gpt-6.2-sol", inputItems)
         {
             Tools = {
                 new McpTool(serverLabel: "stripe", serverUri: new Uri("https://mcp.stripe.com"))

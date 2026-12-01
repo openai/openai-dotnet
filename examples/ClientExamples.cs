@@ -14,7 +14,7 @@ public partial class ClientExamples
     [Test]
     public void CreateChatClient()
     {
-        ChatClient client = new("gpt-4o", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+        ChatClient client = new("gpt-6.2-sol", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
     }
 
     [Test]

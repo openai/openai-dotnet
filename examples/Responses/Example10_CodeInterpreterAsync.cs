@@ -28,7 +28,7 @@ public partial class ResponseExamples
         CodeInterpreterToolContainer container = new(CodeInterpreterToolContainerConfiguration.CreateAutomaticContainerConfiguration());
         CodeInterpreterTool codeInterpreterTool = new(container);
 
-        CreateResponseOptions options = new("gpt-5", inputItems)
+        CreateResponseOptions options = new("gpt-6.2-sol", inputItems)
         {
             Tools = { codeInterpreterTool }
         };
