@@ -21,6 +21,7 @@ public partial class ResponsesWebSocketClient
     private int _lifetimeCancellationStarted;
     private readonly TaskCompletionSource<bool> _transportCompletion = new TaskCompletionSource<bool>(
         TaskCreationOptions.RunContinuationsAsynchronously);
+    private TaskCompletionSource<WebSocketException> _writeFailure = CreateWriteFailureSource();
     private WebSocket _webSocket;
     private Task _receiveTask;
     private int _connectionState;
@@ -43,10 +44,15 @@ public partial class ResponsesWebSocketClient
     {
         lock (_syncLock)
         {
-            ThrowIfDisposed();
-            Interlocked.Increment(ref _transportOperationCount);
-            return new TransportOperation(this);
+            return AcquireTransportOperationLocked();
         }
+    }
+
+    private TransportOperation AcquireTransportOperationLocked()
+    {
+        ThrowIfDisposed();
+        Interlocked.Increment(ref _transportOperationCount);
+        return new TransportOperation(this);
     }
 
     private void ReleaseTransportOperation()
@@ -184,7 +190,14 @@ public partial class ResponsesWebSocketClient
                     socket.Dispose();
                     linked.Token.ThrowIfCancellationRequested();
                 }
+                if (State != ResponsesWebSocketConnectionState.Connecting)
+                {
+                    socket.Dispose();
+                    throw new OperationCanceledException(
+                        "The connection was closed before setup completed.", linked.Token);
+                }
                 _webSocket = socket;
+                _writeFailure = CreateWriteFailureSource();
                 SetState(ResponsesWebSocketConnectionState.Connected);
                 var receiveOperation = AcquireTransportOperation();
                 _receiveTask = Task.Run(async () =>
@@ -200,7 +213,8 @@ public partial class ResponsesWebSocketClient
         {
             lock (_syncLock)
             {
-                if (opening && !_lifetimeSource.IsCancellationRequested && !_disposed)
+                if (opening && State == ResponsesWebSocketConnectionState.Connecting
+                    && !_lifetimeSource.IsCancellationRequested && !_disposed)
                 {
                     SetState(ResponsesWebSocketConnectionState.Created);
                 }
@@ -226,7 +240,8 @@ public partial class ResponsesWebSocketClient
             {
                 try
                 {
-                    var data = await ReceiveMessageAsync(_webSocket, token).ConfigureAwait(false);
+                    Task<WebSocketException> writeFailure = GetWriteFailureTask();
+                    var data = await ReceiveMessageOrWriteFailureAsync(_webSocket, token, writeFailure).ConfigureAwait(false);
                     if (data is null)
                     {
                         bool normalClose = _webSocket.CloseStatus == WebSocketCloseStatus.NormalClosure;
@@ -238,7 +253,8 @@ public partial class ResponsesWebSocketClient
                         return;
                     }
                     var message = ParseMessage(data);
-                    await DispatchMessageAsync(new ResponsesWebSocketMessageReceivedEventArgs(message, token), token)
+                    await DispatchMessageOrWriteFailureAsync(
+                        new ResponsesWebSocketMessageReceivedEventArgs(message, token), token, writeFailure)
                         .ConfigureAwait(false);
                 }
                 catch (OperationCanceledException) when (token.IsCancellationRequested)
@@ -307,6 +323,80 @@ public partial class ResponsesWebSocketClient
         }
     }
 
+    private async Task<BinaryData> ReceiveMessageOrWriteFailureAsync(
+        WebSocket socket,
+        CancellationToken cancellationToken,
+        Task<WebSocketException> writeFailure)
+    {
+        using var receiveCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        Task<BinaryData> receive = ReceiveMessageAsync(socket, receiveCancellation.Token);
+        Task completed = await Task.WhenAny(receive, writeFailure).ConfigureAwait(false);
+        if (completed != writeFailure && !writeFailure.IsCompleted)
+        {
+            return await receive.ConfigureAwait(false);
+        }
+
+        receiveCancellation.Cancel();
+        try
+        {
+            await receive.ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (receiveCancellation.IsCancellationRequested)
+        {
+        }
+        throw await writeFailure.ConfigureAwait(false);
+    }
+
+    private async Task DispatchMessageOrWriteFailureAsync(
+        ResponsesWebSocketMessageReceivedEventArgs message,
+        CancellationToken cancellationToken,
+        Task<WebSocketException> writeFailure)
+    {
+        using var enqueueCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        Task dispatch = DispatchMessageAsync(message, enqueueCancellation.Token);
+        Task completed = await Task.WhenAny(dispatch, writeFailure).ConfigureAwait(false);
+        if (completed != writeFailure && !writeFailure.IsCompleted)
+        {
+            await dispatch.ConfigureAwait(false);
+            return;
+        }
+
+        enqueueCancellation.Cancel();
+        try
+        {
+            await dispatch.ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (enqueueCancellation.IsCancellationRequested)
+        {
+        }
+        throw await writeFailure.ConfigureAwait(false);
+    }
+
+    private Task<WebSocketException> GetWriteFailureTask()
+    {
+        lock (_syncLock)
+        {
+            return _writeFailure.Task;
+        }
+    }
+
+    private static TaskCompletionSource<WebSocketException> CreateWriteFailureSource()
+        => new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    private void SignalWriteFailure(WebSocketException exception)
+    {
+        TaskCompletionSource<WebSocketException> writeFailure;
+        lock (_syncLock)
+        {
+            if (_lifetimeSource.IsCancellationRequested || State != ResponsesWebSocketConnectionState.Connected)
+            {
+                return;
+            }
+            writeFailure = _writeFailure;
+        }
+        writeFailure.TrySetResult(exception);
+    }
+
     /// <summary>Acknowledges an expected close or throws so an unexpected close follows transport failure handling.</summary>
     private async Task HandleCloseReceivedAsync(CancellationToken cancellationToken)
     {
@@ -367,6 +457,7 @@ public partial class ResponsesWebSocketClient
                         }
                         _webSocket.Dispose();
                         _webSocket = replacement;
+                        _writeFailure = CreateWriteFailureSource();
                         SetState(ResponsesWebSocketConnectionState.Connected);
                     }
                     return;
@@ -494,8 +585,7 @@ public partial class ResponsesWebSocketClient
         }
         catch (WebSocketException exception)
         {
-            _transportCompletion.TrySetException(exception);
-            CancelLifetime();
+            SignalWriteFailure(exception);
             _webSocket?.Abort();
             throw;
         }
@@ -627,68 +717,66 @@ public partial class ResponsesWebSocketClient
     /// <summary>Performs a bounded close handshake, then aborts the socket to ensure shutdown completes.</summary>
     private async Task CloseTransportAsync(CancellationToken cancellationToken)
     {
-        // Closed/disposed clients may be closed repeatedly without touching released resources.
-        lock (_syncLock)
-        {
-            if (_disposed || State == ResponsesWebSocketConnectionState.Closed)
-            {
-                return;
-            }
-        }
-        using var operation = AcquireTransportOperation();
+        TransportOperation operation;
         bool wasReconnecting;
+        bool wasConnecting;
         lock (_syncLock)
         {
             if (_disposed || State == ResponsesWebSocketConnectionState.Closed)
             {
                 return;
             }
+            operation = AcquireTransportOperationLocked();
             wasReconnecting = State == ResponsesWebSocketConnectionState.Reconnecting;
+            wasConnecting = State == ResponsesWebSocketConnectionState.Connecting;
             SetState(ResponsesWebSocketConnectionState.Closing);
         }
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(TimeSpan.FromSeconds(10));
-        try
+        using (operation)
         {
-            if (wasReconnecting)
-            {
-                CancelLifetime();
-            }
-            await _sendSemaphore.WaitAsync(timeout.Token).ConfigureAwait(false);
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(TimeSpan.FromSeconds(10));
             try
             {
-                if (_webSocket?.State == WebSocketState.Open || _webSocket?.State == WebSocketState.CloseReceived)
+                if (wasReconnecting || wasConnecting)
                 {
-                    await _webSocket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "Client closing", timeout.Token)
-                        .ConfigureAwait(false);
+                    CancelLifetime();
+                }
+                await _sendSemaphore.WaitAsync(timeout.Token).ConfigureAwait(false);
+                try
+                {
+                    if (_webSocket?.State == WebSocketState.Open || _webSocket?.State == WebSocketState.CloseReceived)
+                    {
+                        await _webSocket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "Client closing", timeout.Token)
+                            .ConfigureAwait(false);
+                    }
+                }
+                finally
+                {
+                    _sendSemaphore.Release();
+                }
+                if (_receiveTask != null)
+                {
+                    var deadline = Task.Delay(System.Threading.Timeout.Infinite, timeout.Token);
+                    var completed = await Task.WhenAny(_receiveTask, deadline).ConfigureAwait(false);
+                    if (completed != _receiveTask)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                        throw new TimeoutException("The Responses WebSocket close handshake timed out.");
+                    }
+                    await _receiveTask.ConfigureAwait(false);
                 }
             }
             finally
             {
-                _sendSemaphore.Release();
-            }
-            if (_receiveTask != null)
-            {
-                var deadline = Task.Delay(System.Threading.Timeout.Infinite, timeout.Token);
-                var completed = await Task.WhenAny(_receiveTask, deadline).ConfigureAwait(false);
-                if (completed != _receiveTask)
+                CancelLifetime();
+                _webSocket?.Abort();
+                lock (_syncLock)
                 {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    throw new TimeoutException("The Responses WebSocket close handshake timed out.");
+                    SetState(_disposed ? ResponsesWebSocketConnectionState.Disposed : ResponsesWebSocketConnectionState.Closed);
                 }
-                await _receiveTask.ConfigureAwait(false);
+                await _lifetimeCancellationFinished.Task.ConfigureAwait(false);
+                _transportCompletion.TrySetResult(true);
             }
-        }
-        finally
-        {
-            CancelLifetime();
-            _webSocket?.Abort();
-            lock (_syncLock)
-            {
-                SetState(_disposed ? ResponsesWebSocketConnectionState.Disposed : ResponsesWebSocketConnectionState.Closed);
-            }
-            await _lifetimeCancellationFinished.Task.ConfigureAwait(false);
-            _transportCompletion.TrySetResult(true);
         }
     }
 
