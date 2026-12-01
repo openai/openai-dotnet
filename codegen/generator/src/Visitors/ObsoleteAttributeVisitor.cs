@@ -12,7 +12,7 @@ namespace OpenAILibraryPlugin.Visitors;
 /// <summary>
 /// Adds <see cref="ObsoleteAttribute"/> to client methods for operations marked with TypeSpec <c>#deprecated</c>.
 /// </summary>
-public class DeprecatedOperationVisitor : ScmLibraryVisitor
+public class ObsoleteAttributeVisitor : ScmLibraryVisitor
 {
     protected override MethodProvider? VisitMethod(MethodProvider method)
     {
@@ -25,20 +25,12 @@ public class DeprecatedOperationVisitor : ScmLibraryVisitor
             return base.VisitMethod(method);
         }
 
-        if (method.Signature.Attributes.FirstOrDefault(IsObsolete) is { } existing)
-        {
-            // The generator can strip its original attribute when the last public contract was
-            // not obsolete. Replace it with an explicit SDK annotation, preserving its arguments.
-            method.Signature.Update(attributes: [.. method.Signature.Attributes.Select(attribute =>
-                ReferenceEquals(attribute, existing)
-                    ? new AttributeStatement(existing.Type, existing.Arguments, existing.PositionalArguments)
-                    : attribute)]);
-        }
-        else if (method.EnclosingType.CustomCodeView?.Methods.Any(customMethod =>
+        if (method.EnclosingType.CustomCodeView?.Methods.Any(customMethod =>
             MethodSignatureBase.SignatureComparer.Equals(customMethod.Signature, method.Signature) &&
             customMethod.Signature.Attributes.Any(IsObsolete)) != true)
         {
-            method.Signature.Update(attributes: [.. method.Signature.Attributes,
+            // Compatibility processing can remove the generator's own attribute on previously published methods.
+            method.Signature.Update(attributes: [.. method.Signature.Attributes.Where(attribute => !IsObsolete(attribute)),
                 new AttributeStatement(typeof(ObsoleteAttribute), Snippet.Literal(message))]);
         }
 

@@ -13,49 +13,28 @@ using OpenAILibraryPlugin.Visitors;
 namespace OpenAILibraryPlugin.Tests.Visitors;
 
 [Category("Visitor")]
-public class DeprecatedOperationVisitorTests
+public class ObsoleteAttributeVisitorTests
 {
-    [TestCase("Use the replacement operation.")]
-    [TestCase(null)]
-    [TestCase("")]
-    public void VisitMethod_UsesOperationDeprecationMessage(string? message)
+    [TestCase("Use the replacement operation.", false)]
+    [TestCase("Use the replacement operation.", true)]
+    [TestCase("", false)]
+    public void VisitMethod_EmitsExactlyOneObsoleteAttribute(string message, bool removeGeneratorAttribute)
     {
         var methods = CreateClientMethods("SampleClient", "Samples", "GetSample", message);
-        var visitor = new TestDeprecatedOperationVisitor();
+        var visitor = new TestObsoleteAttributeVisitor();
+        var expected = new AttributeStatement(typeof(ObsoleteAttribute), Snippet.Literal(message)).ToDisplayString();
 
         foreach (var method in methods)
         {
-            visitor.Apply(method);
-
-            var attributes = method.Signature.Attributes
-                .Where(attribute => attribute.Type.Equals(typeof(ObsoleteAttribute)))
-                .Select(attribute => attribute.ToDisplayString())
-                .ToArray();
-            if (message is null)
+            if (removeGeneratorAttribute)
             {
-                Assert.That(attributes, Is.Empty, method.Signature.Name);
+                method.Signature.Update(attributes: [.. method.Signature.Attributes.Where(attribute => !IsObsolete(attribute))]);
             }
-            else
-            {
-                Assert.That(attributes.Single(), Does.Contain($"\"{message}\""), method.Signature.Name);
-            }
-        }
-    }
-
-    [Test]
-    public void VisitMethod_PreservesExistingObsoleteAttribute()
-    {
-        var methods = CreateClientMethods("SampleClient", "Samples", "GetSample", "Use the replacement operation.");
-        var visitor = new TestDeprecatedOperationVisitor();
-        var existing = new AttributeStatement(typeof(ObsoleteAttribute), Snippet.Literal("Use the custom replacement."));
-
-        foreach (var method in methods)
-        {
-            method.Signature.Update(attributes: [existing]);
 
             visitor.Apply(method);
 
-            Assert.That(method.Signature.Attributes.Single().ToDisplayString(), Is.EqualTo(existing.ToDisplayString()), method.Signature.Name);
+            Assert.That(method.Signature.Attributes.Where(IsObsolete).Select(attribute => attribute.ToDisplayString()),
+                Is.EqualTo(new[] { expected }), method.Signature.Name);
         }
     }
 
@@ -63,15 +42,17 @@ public class DeprecatedOperationVisitorTests
     public void VisitMethod_DoesNotDeprecateImageVariationsByName()
     {
         var methods = CreateClientMethods("ImageClient", "OpenAI.Images", "GenerateImageVariations");
-        var visitor = new TestDeprecatedOperationVisitor();
+        var visitor = new TestObsoleteAttributeVisitor();
 
         foreach (var method in methods)
         {
             visitor.Apply(method);
 
-            Assert.That(method.Signature.Attributes.Any(attribute => attribute.Type.Equals(typeof(ObsoleteAttribute))), Is.False, method.Signature.Name);
+            Assert.That(method.Signature.Attributes.Where(IsObsolete), Is.Empty, method.Signature.Name);
         }
     }
+
+    private static bool IsObsolete(AttributeStatement attribute) => attribute.Type.Equals(typeof(ObsoleteAttribute));
 
     private static ScmMethodProvider[] CreateClientMethods(string clientName, string clientNamespace, string methodName, string? message = null)
     {
@@ -85,7 +66,7 @@ public class DeprecatedOperationVisitorTests
         return methods;
     }
 
-    private sealed class TestDeprecatedOperationVisitor : DeprecatedOperationVisitor
+    private sealed class TestObsoleteAttributeVisitor : ObsoleteAttributeVisitor
     {
         public MethodProvider? Apply(MethodProvider method) => base.VisitMethod(method);
     }
