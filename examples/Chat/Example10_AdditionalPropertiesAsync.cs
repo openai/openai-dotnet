@@ -18,7 +18,7 @@ public partial class ChatExamples
         // Patch lets you set fields that aren’t modeled on ChatCompletionOptions in the request payload.
         // See the API docs https://platform.openai.com/docs/api-reference/chat/create for supported additional fields.
         ChatCompletionOptions options = new();
-        options.Patch.Set("$.reasoning_effort"u8, "minimal");
+        options.Patch.Set("$.reasoning_effort"u8, "low");
 
         ChatCompletion completion = await client.CompleteChatAsync([new UserChatMessage("Say 'this is a test.'")], options);
 
