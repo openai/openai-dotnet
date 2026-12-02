@@ -353,6 +353,21 @@ public class ChatMockTests : ClientTestBase
         Assert.That(withPatch.RootElement.GetProperty("messages").GetRawText(), Is.EqualTo(plain.RootElement.GetProperty("messages").GetRawText()));
     }
 
+    [Test]
+    public async Task CompleteChatStreamingPatchedStreamOptionsAllowDeepJsonSchema()
+    {
+        const int SchemaDepth = 64;
+        string schema = string.Concat(Enumerable.Repeat("{\"a\":", SchemaDepth - 1)) + "{}" + new string('}', SchemaDepth - 1);
+        ChatCompletionOptions options = new()
+        {
+            ResponseFormat = ChatResponseFormat.CreateJsonSchemaFormat("deep", BinaryData.FromString(schema))
+        };
+        options.Patch.Set("$.stream_options.include_obfuscation"u8, false);
+
+        using JsonDocument document = JsonDocument.Parse(await CompleteChatStreamingAndGetRequestBodyAsync(options), new JsonDocumentOptions { MaxDepth = 256 });
+        Assert.That(document.RootElement.GetProperty("stream_options").GetProperty("include_usage").GetBoolean(), Is.True);
+    }
+
     private async Task<string> CompleteChatStreamingAndGetRequestBodyAsync(ChatCompletionOptions options, IEnumerable<ChatMessage> messages = null)
     {
         string requestBody = null;

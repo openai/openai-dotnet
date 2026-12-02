@@ -422,7 +422,7 @@ public partial class ChatClient
             return clonedOptions.ToBinaryContent();
         }
 
-        JsonNode body = JsonNode.Parse(ModelReaderWriter.Write(clonedOptions, ModelSerializationExtensions.WireOptions, OpenAIContext.Default).ToMemory().Span);
+        JsonNode body = JsonNode.Parse(ModelReaderWriter.Write(clonedOptions, ModelSerializationExtensions.WireOptions, OpenAIContext.Default).ToMemory().Span, documentOptions: ModelSerializationExtensions.JsonDocumentOptions);
         if (body["stream_options"] is JsonObject streamOptions && !streamOptions.ContainsKey("include_usage"))
         {
             streamOptions["include_usage"] = true;
