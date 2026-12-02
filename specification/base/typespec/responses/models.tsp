@@ -637,6 +637,11 @@ model FunctionTool extends Tool {
     Whether to enforce strict parameter validation. Default `true`.
     """)
   strict: boolean | null;
+
+  @doc("""
+    Whether the function call should be executed asynchronously.
+    """)
+  async?: boolean;
 }
 
 // Tool customization (apply_discriminator): Apply discriminated type base for tools

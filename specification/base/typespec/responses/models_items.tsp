@@ -369,6 +369,9 @@ alias FunctionToolCallItemBase = {
 
   /** A JSON string of the arguments to pass to the function. */
   arguments: string;
+
+  /** Whether the function call should be executed asynchronously. */
+  async: boolean;
 };
 
 @@doc(FunctionToolCallItemResource,

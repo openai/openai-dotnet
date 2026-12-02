@@ -13,6 +13,11 @@ public partial class ResponseTool
     // CUSTOM: Added factory method as a convenience.
     public static FunctionTool CreateFunctionTool(string functionName, BinaryData functionParameters, bool? strictModeEnabled, string functionDescription = null)
     {
+        return CreateFunctionTool(functionName, functionParameters, strictModeEnabled, functionDescription, @async: null);
+    }
+
+    public static FunctionTool CreateFunctionTool(string functionName, BinaryData functionParameters, bool? strictModeEnabled, string functionDescription, bool? @async)
+    {
         Argument.AssertNotNull(functionName, nameof(functionName));
 
         return new FunctionTool(
@@ -21,7 +26,8 @@ public partial class ResponseTool
             functionName: functionName,
             functionDescription: functionDescription,
             functionParameters: functionParameters,
-            strictModeEnabled: strictModeEnabled);
+            strictModeEnabled: strictModeEnabled,
+            @async: @async);
     }
 
     // CUSTOM: Added factory method as a convenience.

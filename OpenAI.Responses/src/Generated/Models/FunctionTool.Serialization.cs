@@ -12,7 +12,7 @@ namespace OpenAI.Responses
 {
     public partial class FunctionTool : ResponseTool, IJsonModel<FunctionTool>
     {
-        public FunctionTool() : this(ResponseToolKind.Function, default, null, null, null, default)
+        public FunctionTool() : this(ResponseToolKind.Function, default, null, null, null, default, default)
         {
         }
 
@@ -115,6 +115,11 @@ namespace OpenAI.Responses
             {
                 writer.WriteNull("strict"u8);
             }
+            if (Optional.IsDefined(Async) && !Patch.Contains("$.async"u8))
+            {
+                writer.WritePropertyName("async"u8);
+                writer.WriteBooleanValue(Async.Value);
+            }
 
             Patch.WriteTo(writer);
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
@@ -148,6 +153,7 @@ namespace OpenAI.Responses
             string functionDescription = default;
             BinaryData functionParameters = default;
             bool? strictModeEnabled = default;
+            bool? @async = default;
             foreach (var prop in element.EnumerateObject())
             {
                 if (prop.NameEquals("type"u8))
@@ -191,6 +197,15 @@ namespace OpenAI.Responses
                     strictModeEnabled = prop.Value.GetBoolean();
                     continue;
                 }
+                if (prop.NameEquals("async"u8))
+                {
+                    if (prop.Value.ValueKind == JsonValueKind.Null)
+                    {
+                        continue;
+                    }
+                    @async = prop.Value.GetBoolean();
+                    continue;
+                }
                 patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
             }
             return new FunctionTool(
@@ -199,7 +214,8 @@ namespace OpenAI.Responses
                 functionName,
                 functionDescription,
                 functionParameters,
-                strictModeEnabled)
+                strictModeEnabled,
+                @async)
             {
                 _functionDescriptionIsDefined = functionDescriptionIsDefined
             };

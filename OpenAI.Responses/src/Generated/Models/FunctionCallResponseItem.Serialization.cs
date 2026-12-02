@@ -12,7 +12,7 @@ namespace OpenAI.Responses
 {
     public partial class FunctionCallResponseItem : ResponseItem, IJsonModel<FunctionCallResponseItem>
     {
-        public FunctionCallResponseItem() : this(ResponseItemKind.FunctionCall, null, default, default, null, null, null)
+        public FunctionCallResponseItem() : this(ResponseItemKind.FunctionCall, null, default, default, null, null, null, default)
         {
         }
 
@@ -94,6 +94,11 @@ namespace OpenAI.Responses
                 writer.WritePropertyName("arguments"u8);
                 SerializeFunctionArgumentsValue(writer, options);
             }
+            if (!Patch.Contains("$.async"u8))
+            {
+                writer.WritePropertyName("async"u8);
+                writer.WriteBooleanValue(Async);
+            }
 
             Patch.WriteTo(writer);
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
@@ -127,6 +132,7 @@ namespace OpenAI.Responses
             string callId = default;
             string functionName = default;
             BinaryData functionArguments = default;
+            bool @async = default;
             foreach (var prop in element.EnumerateObject())
             {
                 if (prop.NameEquals("type"u8))
@@ -163,6 +169,11 @@ namespace OpenAI.Responses
                     DeserializeFunctionArgumentsValue(prop, ref functionArguments, options);
                     continue;
                 }
+                if (prop.NameEquals("async"u8))
+                {
+                    @async = prop.Value.GetBoolean();
+                    continue;
+                }
                 patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
             }
             return new FunctionCallResponseItem(
@@ -172,7 +183,8 @@ namespace OpenAI.Responses
                 status,
                 callId,
                 functionName,
-                functionArguments);
+                functionArguments,
+                @async);
         }
     }
 }

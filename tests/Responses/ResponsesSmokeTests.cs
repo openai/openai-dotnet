@@ -153,6 +153,35 @@ public partial class ResponsesSmokeTests
     }
 
     [Test]
+    public void FunctionFactoriesUseSynchronousDefaults()
+    {
+        BinaryData emptyObject = BinaryData.FromString("{}");
+        FunctionTool tool = ResponseTool.CreateFunctionTool("function_name", emptyObject, strictModeEnabled: false);
+        FunctionCallResponseItem item = ResponseItem.CreateFunctionCallItem("call_abcd", "function_name", emptyObject);
+
+        using JsonDocument toolJson = JsonDocument.Parse(ModelReaderWriter.Write(tool));
+        using JsonDocument itemJson = JsonDocument.Parse(ModelReaderWriter.Write(item));
+
+        Assert.That(toolJson.RootElement.TryGetProperty("async", out _), Is.False);
+        Assert.That(itemJson.RootElement.GetProperty("async").GetBoolean(), Is.False);
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void FunctionFactoriesSerializeExplicitAsyncSetting(bool asyncEnabled)
+    {
+        BinaryData emptyObject = BinaryData.FromString("{}");
+        FunctionTool tool = ResponseTool.CreateFunctionTool("function_name", emptyObject, strictModeEnabled: false, functionDescription: null, @async: asyncEnabled);
+        FunctionCallResponseItem item = ResponseItem.CreateFunctionCallItem("call_abcd", "function_name", emptyObject, @async: asyncEnabled);
+
+        using JsonDocument toolJson = JsonDocument.Parse(ModelReaderWriter.Write(tool));
+        using JsonDocument itemJson = JsonDocument.Parse(ModelReaderWriter.Write(item));
+
+        Assert.That(toolJson.RootElement.GetProperty("async").GetBoolean(), Is.EqualTo(asyncEnabled));
+        Assert.That(itemJson.RootElement.GetProperty("async").GetBoolean(), Is.EqualTo(asyncEnabled));
+    }
+
+    [Test]
     public void ReasoningResponseItemDeserializesNullStatus()
     {
         ReasoningResponseItem reasoningItem = ModelReaderWriter.Read<ReasoningResponseItem>(

@@ -97,6 +97,11 @@ public partial class ResponseItem
         return new FunctionCallResponseItem(callId, functionName, functionArguments);
     }
 
+    public static FunctionCallResponseItem CreateFunctionCallItem(string callId, string functionName, BinaryData functionArguments, bool @async)
+    {
+        return new FunctionCallResponseItem(callId, functionName, functionArguments, @async);
+    }
+
     public static FunctionCallOutputResponseItem CreateFunctionCallOutputItem(string callId, IEnumerable<ResponseContentPart> functionOutput)
     {
         return new FunctionCallOutputResponseItem(callId, functionOutput);

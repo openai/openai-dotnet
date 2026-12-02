@@ -25,12 +25,13 @@ namespace OpenAI.Responses
         }
 
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
-        internal FunctionTool(ResponseToolKind kind, in JsonPatch patch, string functionName, string functionDescription, BinaryData functionParameters, bool? strictModeEnabled) : base(kind, patch)
+        internal FunctionTool(ResponseToolKind kind, in JsonPatch patch, string functionName, string functionDescription, BinaryData functionParameters, bool? strictModeEnabled, bool? @async) : base(kind, patch)
         {
             FunctionName = functionName;
             _functionDescription = functionDescription;
             FunctionParameters = functionParameters;
             StrictModeEnabled = strictModeEnabled;
+            Async = @async;
         }
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 
@@ -52,5 +53,7 @@ namespace OpenAI.Responses
         public BinaryData FunctionParameters { get; set; }
 
         public bool? StrictModeEnabled { get; set; }
+
+        public bool? Async { get; set; }
     }
 }
