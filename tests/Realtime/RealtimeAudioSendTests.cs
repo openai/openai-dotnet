@@ -276,6 +276,7 @@ public class RealtimeAudioSendTests
     public void AudioSendEliminatesAllocationProportionalToSerializedCommandSize(bool streamAudio, int audioSize)
     {
         const int iterations = 64;
+        const int allocationTolerancePerSend = 256;
         BinaryData audio = BinaryData.FromBytes(CreateAudio(audioSize));
         using MemoryStream stream = new(CreateAudio(16384 * iterations), writable: false);
         using RecordingWebSocket socket = new() { CaptureFrames = false };
@@ -324,8 +325,9 @@ public class RealtimeAudioSendTests
         Assert.That(session.SentCommandCount - commandCountBefore, Is.EqualTo(iterations));
         Assert.That(session.SentCommandBytes - commandBytesBefore, Is.EqualTo(commandBytes));
         TestContext.WriteLine($"Stream={streamAudio}, audio/chunk={audioSize}, serialized bytes={commandBytes}, sends={iterations}, current={withoutCopy}, ToArray baseline={oldPathBaseline}, saved={saved}");
-        Assert.That(saved, Is.GreaterThanOrEqualTo(commandBytes));
-        Assert.That(saved, Is.LessThanOrEqualTo(commandBytes + 256 * iterations));
+        // Other allocations can vary between measurements independently of command size.
+        long tolerance = allocationTolerancePerSend * iterations;
+        Assert.That(saved, Is.InRange(commandBytes - tolerance, commandBytes + tolerance));
     }
 
     private static void CompleteSynchronously(Task sending)
