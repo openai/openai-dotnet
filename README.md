@@ -705,6 +705,11 @@ using FileStream stream = File.OpenWrite($"{Guid.NewGuid()}.png");
 bytes.ToStream().CopyTo(stream);
 ```
 
+If an image edit fails with `missing_file_mimetype` and the upload filename contains non-ASCII characters,
+try an ASCII filename with the extension that matches the file’s actual format (for example, `image.png`).
+If you need to preserve the original filename, use a [protocol method](#using-protocol-methods)
+and set the `Content-Type` of the image part explicitly when constructing the multipart request.
+
 ## How to transcribe audio
 
 In this example, an audio file is transcribed using the Whisper speech-to-text model, including both word- and audio-segment-level timestamp information.
