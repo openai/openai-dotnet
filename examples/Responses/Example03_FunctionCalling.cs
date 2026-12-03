@@ -129,7 +129,6 @@ public partial class ResponseExamples
                     }
 
                     requiresAction = true;
-                    break;
                 }
             }
 
