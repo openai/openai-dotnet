@@ -16,7 +16,7 @@ using Stream stream = await http.GetStreamAsync("https://www.berkshirehathaway.c
 OpenAIFileClient files = new(key);
 OpenAIFile file = files.UploadFile(stream, "2024ltr.pdf", FileUploadPurpose.UserData);
 
-ResponseResult response = client.CreateResponse("gpt-5.2", [
+ResponseResult response = client.CreateResponse("gpt-6.2-sol", [
     ResponseItem.CreateUserMessageItem([
         ResponseContentPart.CreateInputTextPart("Analyze the letter and provide a summary of the key points."),
         ResponseContentPart.CreateInputFilePart(file.Id)

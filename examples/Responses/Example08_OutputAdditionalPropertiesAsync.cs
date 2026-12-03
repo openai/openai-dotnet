@@ -3,6 +3,7 @@ using OpenAI.Responses;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace OpenAI.Examples;
@@ -24,7 +25,7 @@ public partial class ResponseExamples
             ResponseItem.CreateUserMessageItem("Generate an image of gray tabby cat hugging an otter with an orange scarf."),
         ];
 
-        CreateResponseOptions options = new("gpt-5", inputItems)
+        CreateResponseOptions options = new("gpt-6.2-sol", inputItems)
         {
             Tools =
             {
@@ -36,7 +37,7 @@ public partial class ResponseExamples
         };
 
         ResponseResult response = await client.CreateResponseAsync(options);
-        ImageGenerationCallResponseItem imageGenResponse = (ImageGenerationCallResponseItem)response.OutputItems[1];
+        ImageGenerationCallResponseItem imageGenResponse = response.OutputItems.OfType<ImageGenerationCallResponseItem>().Single();
         BinaryData bytes = imageGenResponse.ImageResultBytes;
 
         using FileStream stream = File.OpenWrite($"{Guid.NewGuid()}.png");

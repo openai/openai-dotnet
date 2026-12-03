@@ -11,7 +11,7 @@ ResponsesClient client = new(key);
 
 CreateResponseOptions options = new()
 {
-    Model = "gpt-5.2",
+    Model = "gpt-6.2-sol",
     Instructions = "Talk like a pirate.",
 };
 options.InputItems.Add(

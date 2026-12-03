@@ -12,13 +12,13 @@ public partial class ChatExamples
     [Test]
     public async Task Example10_AdditionalPropertiesAsync()
     {
-        ChatClient client = new(model: "gpt-5", apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+        ChatClient client = new(model: "gpt-6.2-sol", apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 
         // Add extra request fields using Patch.
         // Patch lets you set fields that aren’t modeled on ChatCompletionOptions in the request payload.
         // See the API docs https://platform.openai.com/docs/api-reference/chat/create for supported additional fields.
         ChatCompletionOptions options = new();
-        options.Patch.Set("$.reasoning_effort"u8, "minimal");
+        options.Patch.Set("$.reasoning_effort"u8, "low");
 
         ChatCompletion completion = await client.CompleteChatAsync([new UserChatMessage("Say 'this is a test.'")], options);
 

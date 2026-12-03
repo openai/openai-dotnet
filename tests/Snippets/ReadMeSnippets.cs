@@ -30,6 +30,7 @@ using OpenAI.Responses;
 #pragma warning disable OPENAI001
 #pragma warning disable OPENAI002
 #pragma warning disable SCME0001
+#pragma warning disable SCME0002
 
 namespace OpenAI.Tests.Snippets;
 
@@ -59,23 +60,23 @@ public class ReadMeSnippets
     }
 
     [Test]
-    public void ChatCompletion_Basic()
+    public void Responses_Basic()
     {
-        var clientMock = new Mock<ChatClient>();
+        var clientMock = new Mock<ResponsesClient>();
 
         clientMock
-            .Setup(c => c.CompleteChat(It.IsAny<ChatMessage[]>()))
-            .Returns(ClientResult.FromValue(CreateChatCompletionMock(), new MockPipelineResponse()));
+            .Setup(c => c.CreateResponse(It.IsAny<string>(), It.IsAny<string>(), null, It.IsAny<CancellationToken>()))
+            .Returns(ClientResult.FromValue(new ResponseResult(), new MockPipelineResponse()));
 
-        #region Snippet:ReadMe_ChatCompletion_Basic
+        #region Snippet:ReadMe_Responses_Basic
 #if SNIPPET
-        ChatClient client = new(model: "gpt-5.1", apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+        ResponsesClient client = new(apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 #else
-        ChatClient client = clientMock.Object;
+        ResponsesClient client = clientMock.Object;
 #endif
 
-        ChatCompletion completion = client.CompleteChat("Say 'this is a test.'");
-        Console.WriteLine($"[ASSISTANT]: {completion.Content[0].Text}");
+        ResponseResult response = client.CreateResponse("gpt-6.2-sol", "Say 'this is a test.'");
+        Console.WriteLine(response.GetOutputText());
         #endregion
     }
 
@@ -117,17 +118,17 @@ public class ReadMeSnippets
     }
 
     [Test]
-    public async Task ChatCompletion_Async()
+    public async Task Responses_Async()
     {
-        var clientMock = new Mock<ChatClient>();
+        var clientMock = new Mock<ResponsesClient>();
         var client = clientMock.Object;
 
         clientMock
-            .Setup(c => c.CompleteChatAsync(It.IsAny<ChatMessage[]>()))
-            .ReturnsAsync(ClientResult.FromValue(CreateChatCompletionMock(), new MockPipelineResponse()));
+            .Setup(c => c.CreateResponseAsync(It.IsAny<string>(), It.IsAny<string>(), null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ClientResult.FromValue(new ResponseResult(), new MockPipelineResponse()));
 
-        #region Snippet:ReadMe_ChatCompletion_Async
-        ChatCompletion completion = await client.CompleteChatAsync("Say 'this is a test.'");
+        #region Snippet:ReadMe_Responses_Async
+        ResponseResult response = await client.CreateResponseAsync("gpt-6.2-sol", "Say 'this is a test.'");
         #endregion
     }
 
@@ -135,10 +136,9 @@ public class ReadMeSnippets
     public void CustomUrl()
     {
         #region Snippet:ReadMe_CustomUrl
-        ChatClient client = new(
-            model: "MODEL_NAME",
+        ResponsesClient client = new(
             credential: new ApiKeyCredential(Environment.GetEnvironmentVariable("OPENAI_API_KEY")),
-            options: new OpenAIClientOptions()
+            options: new ResponsesClientOptions()
             {
                 Endpoint = new Uri("https://YOUR_BASE_URL")
             });
@@ -167,11 +167,11 @@ public class ReadMeSnippets
     [Test]
     public void DependencyInjection_Register()
     {
-        var builderMock = new Mock<IHostApplicationBuilder>();
-        var builder = builderMock.Object;
+        var builder = Host.CreateApplicationBuilder();
+        builder.Configuration["Clients:ResponsesClient:Credential:Key"] = nameof(ReadMeSnippets);
 
         #region Snippet:ReadMe_DependencyInjection_Register
-        builder.AddChatClient("Clients:ChatClient");
+        builder.AddResponsesClient("Clients:ResponsesClient");
         #endregion
     }
 
@@ -201,7 +201,7 @@ public class ReadMeSnippets
             .Returns(resultMock.Object);
 
 #if SNIPPET
-        ChatClient client = new(model: "gpt-5.1", apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+        ChatClient client = new(model: "gpt-6.2-sol", apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 #else
         ChatClient client = clientMock.Object;
 #endif
@@ -235,7 +235,7 @@ public class ReadMeSnippets
             .Returns(resultMock.Object);
 
 #if SNIPPET
-        ChatClient client = new(model: "gpt-5.1", apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+        ChatClient client = new(model: "gpt-6.2-sol", apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 #else
         ChatClient client = clientMock.Object;
 #endif
@@ -411,70 +411,42 @@ public class ReadMeSnippets
     [Test]
     public void StructuredOutputs()
     {
-        var clientMock = new Mock<ChatClient>();
-
+        var clientMock = new Mock<ResponsesClient>();
         clientMock
-            .Setup(c => c.CompleteChat(
-                It.IsAny<IEnumerable<ChatMessage>>(),
-                It.IsAny<ChatCompletionOptions>(),
-                It.IsAny<CancellationToken>()))
-            .Returns(ClientResult.FromValue(
-                OpenAIChatModelFactory.ChatCompletion(content: new ChatMessageContent("""{"steps":[],"final_answer":"x = -3.75"}""")),
-                new MockPipelineResponse()));
-
-#if SNIPPET
-        ChatClient client = new(model: "gpt-5.1", apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
-#else
-        ChatClient client = clientMock.Object;
-#endif
+            .Setup(c => c.CreateResponse(It.IsAny<CreateResponseOptions>(), It.IsAny<CancellationToken>()))
+            .Returns(ClientResult.FromValue(new ResponseResult(), new MockPipelineResponse()));
 
         #region Snippet:ReadMe_StructuredOutputs
-        List<ChatMessage> messages =
-        [
-            new UserChatMessage("How can I solve 8x + 7 = -23?"),
-        ];
+#if SNIPPET
+        ResponsesClient client = new(apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+#else
+        ResponsesClient client = clientMock.Object;
+#endif
 
-        ChatCompletionOptions options = new()
+        CreateResponseOptions options = new()
         {
-            ResponseFormat = ChatResponseFormat.CreateJsonSchemaFormat(
-                jsonSchemaFormatName: "math_reasoning",
-                jsonSchema: BinaryData.FromBytes("""
-                    {
-                        "type": "object",
-                        "properties": {
-                            "steps": {
-                                "type": "array",
-                                "items": {
-                                    "type": "object",
-                                    "properties": {
-                                        "explanation": { "type": "string" },
-                                        "output": { "type": "string" }
-                                    },
-                                    "required": ["explanation", "output"],
-                                    "additionalProperties": false
-                                }
+            Model = "gpt-6.2-sol",
+            TextOptions = new ResponseTextOptions
+            {
+                TextFormat = ResponseTextFormat.CreateJsonSchemaFormat(
+                    jsonSchemaFormatName: "location",
+                    jsonSchema: BinaryData.FromString("""
+                        {
+                            "type": "object",
+                            "properties": {
+                                "city": { "type": "string" }
                             },
-                            "final_answer": { "type": "string" }
-                        },
-                        "required": ["steps", "final_answer"],
-                        "additionalProperties": false
-                    }
-                    """u8.ToArray()),
-                jsonSchemaIsStrict: true)
+                            "required": ["city"],
+                            "additionalProperties": false
+                        }
+                        """),
+                    jsonSchemaIsStrict: true),
+            },
         };
+        options.InputItems.Add(ResponseItem.CreateUserMessageItem("Extract the city: The meeting is in Lisbon."));
 
-        ChatCompletion completion = client.CompleteChat(messages, options);
-
-        using JsonDocument structuredJson = JsonDocument.Parse(completion.Content[0].Text);
-
-        Console.WriteLine($"Final answer: {structuredJson.RootElement.GetProperty("final_answer")}");
-        Console.WriteLine("Reasoning steps:");
-
-        foreach (JsonElement stepElement in structuredJson.RootElement.GetProperty("steps").EnumerateArray())
-        {
-            Console.WriteLine($"  - Explanation: {stepElement.GetProperty("explanation")}");
-            Console.WriteLine($"    Output: {stepElement.GetProperty("output")}");
-        }
+        ResponseResult response = client.CreateResponse(options);
+        Console.WriteLine(response.GetOutputText());
         #endregion
     }
 
@@ -590,7 +562,7 @@ public class ReadMeSnippets
 
         CreateResponseOptions options = new()
         {
-            Model = "gpt-5.1",
+            Model = "gpt-6.2-sol",
             ReasoningOptions = new ResponseReasoningOptions()
             {
                 ReasoningEffortLevel = ResponseReasoningEffortLevel.High,
@@ -602,7 +574,7 @@ public class ReadMeSnippets
 
         CreateResponseOptions streamingOptions = new()
         {
-            Model = "gpt-5.1",
+            Model = "gpt-6.2-sol",
             ReasoningOptions = new ResponseReasoningOptions()
             {
                 ReasoningEffortLevel = ResponseReasoningEffortLevel.High,
@@ -620,7 +592,7 @@ public class ReadMeSnippets
             {
                 Console.WriteLine($"[Reasoning] ({reasoningItem.Status})");
             }
-            else if (update is StreamingResponseOutputItemAddedUpdate itemDone
+            else if (update is StreamingResponseOutputItemDoneUpdate itemDone
                 && itemDone.Item is ReasoningResponseItem reasoningDone)
             {
                 Console.WriteLine($"[Reasoning DONE] ({reasoningDone.Status})");
@@ -658,7 +630,7 @@ public class ReadMeSnippets
 
         CreateResponseOptions options = new()
         {
-            Model = "gpt-5.1",
+            Model = "gpt-6.2-sol",
             Tools = { fileSearchTool }
         };
 
@@ -703,7 +675,7 @@ public class ReadMeSnippets
 
         CreateResponseOptions options = new()
         {
-            Model = "gpt-5.1",
+            Model = "gpt-6.2-sol",
             Tools = { ResponseTool.CreateWebSearchTool() },
         };
 
@@ -1215,44 +1187,32 @@ public class ReadMeSnippets
     [Test]
     public void ProtocolMethods()
     {
-        var clientMock = new Mock<ChatClient>();
-        var responseMock = new MockPipelineResponse(200).WithContent("""{"choices":[{"message":{"content":"this is a test."}}]}""");
+        var clientMock = new Mock<ResponsesClient>();
+        var responseMock = new MockPipelineResponse(200).WithContent("""{"id":"resp_123","object":"response"}""");
 
         clientMock
-            .Setup(c => c.CompleteChat(It.IsAny<BinaryContent>(), It.IsAny<RequestOptions>()))
+            .Setup(c => c.CreateResponse(It.IsAny<BinaryContent>(), It.IsAny<RequestOptions>()))
             .Returns(ClientResult.FromResponse(responseMock));
 
+        #region Snippet:ReadMe_ProtocolMethods
 #if SNIPPET
-        ChatClient client = new("gpt-5.1", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+        ResponsesClient client = new(apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 #else
-        ChatClient client = clientMock.Object;
+        ResponsesClient client = clientMock.Object;
 #endif
 
-        #region Snippet:ReadMe_ProtocolMethods
         BinaryData input = BinaryData.FromBytes("""
             {
-               "model": "gpt-5.1",
-               "messages": [
-                   {
-                       "role": "user",
-                       "content": "Say 'this is a test.'"
-                   }
-               ]
+                "model": "gpt-6.2-sol",
+                "input": "Say 'this is a test.'"
             }
             """u8.ToArray());
 
         using BinaryContent content = BinaryContent.Create(input);
-        ClientResult result = client.CompleteChat(content);
+        ClientResult result = client.CreateResponse(content);
         BinaryData output = result.GetRawResponse().Content;
 
-        using JsonDocument outputAsJson = JsonDocument.Parse(output.ToString());
-        string message = outputAsJson.RootElement
-            .GetProperty("choices")[0]
-            .GetProperty("message")
-            .GetProperty("content")
-            .GetString();
-
-        Console.WriteLine($"[ASSISTANT]: {message}");
+        Console.WriteLine(output.ToString());
         #endregion
     }
 
@@ -1314,20 +1274,20 @@ public class ReadMeSnippets
     #region Snippet:ReadMe_DependencyInjection_Controller
     [ApiController]
     [Route("api/[controller]")]
-    public class ChatController : ControllerBase
+    public class ResponsesController : ControllerBase
     {
-        private readonly ChatClient _chatClient;
+        private readonly ResponsesClient _client;
 
-        public ChatController(ChatClient chatClient)
+        public ResponsesController(ResponsesClient client)
         {
-            _chatClient = chatClient;
+            _client = client;
         }
 
-        [HttpPost("complete")]
-        public async Task<IActionResult> CompleteChat([FromBody] string message)
+        [HttpPost("create")]
+        public async Task<IActionResult> CreateResponse([FromBody] string message)
         {
-            ChatCompletion completion = await _chatClient.CompleteChatAsync(message);
-            return Ok(new { response = completion.Content[0].Text });
+            ResponseResult response = await _client.CreateResponseAsync("gpt-6.2-sol", message);
+            return Ok(new { response = response.GetOutputText() });
         }
     }
     #endregion

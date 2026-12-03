@@ -16,7 +16,7 @@ public partial class ResponseExamples
     {
         ResponsesClient client = new(apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 
-        ResponseResult response = await client.CreateResponseAsync("gpt-5", "Say 'this is a test.'");
+        ResponseResult response = await client.CreateResponseAsync("gpt-6.2-sol", "Say 'this is a test.'");
 
         Console.WriteLine($"[ASSISTANT]: {response.GetOutputText()}");
     }

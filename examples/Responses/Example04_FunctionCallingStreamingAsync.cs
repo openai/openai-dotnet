@@ -22,7 +22,7 @@ public partial class ResponseExamples
     {
         ResponsesClient client = new(apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 
-        CreateResponseOptions options = new("gpt-5", [ResponseItem.CreateUserMessageItem("What's the weather like today for my current location?")])
+        CreateResponseOptions options = new("gpt-6.2-sol", [ResponseItem.CreateUserMessageItem("What's the weather like today for my current location?")])
         {
             Tools = { getCurrentLocationTool, getCurrentWeatherTool },
             StreamingEnabled = true,

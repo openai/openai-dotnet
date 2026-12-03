@@ -19,7 +19,7 @@ OpenAIFile file = files.UploadFile("draconomicon.pdf", FileUploadPurpose.UserDat
 ResponseResult response = (ResponseResult)client.CreateResponse(
     BinaryContent.Create(BinaryData.FromObjectAsJson(
     new {
-        model = "gpt-5.2",
+        model = "gpt-6.2-sol",
         prompt = new {
             id = "pmpt_abc123",
             variables = new {

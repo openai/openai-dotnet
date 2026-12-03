@@ -16,7 +16,7 @@ using HttpClient http = new();
 // Download an image as stream
 using var stream = await http.GetStreamAsync(imageUrl);
 
-ResponseResult response1 = client.CreateResponse("gpt-5.2", [
+ResponseResult response1 = client.CreateResponse("gpt-6.2-sol", [
     ResponseItem.CreateUserMessageItem([
         ResponseContentPart.CreateInputTextPart("What is in this image?"),
         ResponseContentPart.CreateInputImagePart(BinaryData.FromStream(stream), "image/png")
@@ -28,7 +28,7 @@ Console.WriteLine($"From image stream: {response1.GetOutputText()}");
 // Download an image as byte array
 byte[] bytes = await http.GetByteArrayAsync(imageUrl);
 
-ResponseResult response2 = client.CreateResponse("gpt-5.2", [
+ResponseResult response2 = client.CreateResponse("gpt-6.2-sol", [
     ResponseItem.CreateUserMessageItem([
         ResponseContentPart.CreateInputTextPart("What is in this image?"),
         ResponseContentPart.CreateInputImagePart(BinaryData.FromBytes(bytes), "image/png")
