@@ -5,6 +5,7 @@ using System;
 using System.ClientModel;
 using System.ClientModel.Primitives;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
@@ -152,33 +153,170 @@ public partial class ResponsesSmokeTests
             });
     }
 
-    [Test]
-    public void FunctionFactoriesUseSynchronousDefaults()
+    [TestCase(null)]
+    [TestCase(true)]
+    [TestCase(false)]
+    public void FunctionAsyncFlagRoundTripsInRequest(bool? asyncEnabled)
     {
         BinaryData emptyObject = BinaryData.FromString("{}");
-        FunctionTool tool = ResponseTool.CreateFunctionTool("function_name", emptyObject, strictModeEnabled: false);
-        FunctionCallResponseItem item = ResponseItem.CreateFunctionCallItem("call_abcd", "function_name", emptyObject);
+        FunctionTool tool = new("function_name", emptyObject, strictModeEnabled: false) { AsyncEnabled = asyncEnabled };
+        FunctionCallResponseItem item = new("call_abcd", "function_name", emptyObject) { IsAsync = asyncEnabled };
+        CreateResponseOptions options = new("gpt-4.1", [item]) { Tools = { tool } };
 
-        using JsonDocument toolJson = JsonDocument.Parse(ModelReaderWriter.Write(tool));
-        using JsonDocument itemJson = JsonDocument.Parse(ModelReaderWriter.Write(item));
+        BinaryData serialized = ModelReaderWriter.Write(options, new ModelReaderWriterOptions("W"));
+        using JsonDocument json = JsonDocument.Parse(serialized);
+        foreach (string property in new[] { "tools", "input" })
+        {
+            bool hasAsync = json.RootElement.GetProperty(property)[0].TryGetProperty("async", out JsonElement value);
+            Assert.That(hasAsync, Is.EqualTo(asyncEnabled.HasValue), property);
+            if (asyncEnabled.HasValue)
+            {
+                Assert.That(value.GetBoolean(), Is.EqualTo(asyncEnabled.Value), property);
+            }
+        }
 
-        Assert.That(toolJson.RootElement.TryGetProperty("async", out _), Is.False);
-        Assert.That(itemJson.RootElement.GetProperty("async").GetBoolean(), Is.False);
+        CreateResponseOptions deserialized = ModelReaderWriter.Read<CreateResponseOptions>(serialized);
+        Assert.That(((FunctionTool)deserialized.Tools[0]).AsyncEnabled, Is.EqualTo(asyncEnabled));
+        Assert.That(((FunctionCallResponseItem)deserialized.InputItems[0]).IsAsync, Is.EqualTo(asyncEnabled));
+    }
+
+    [TestCase(null)]
+    [TestCase("crm")]
+    public void FunctionCallAndOutputPreserveInternalNamespaceWhenReplayed(string toolNamespace)
+    {
+        string namespaceProperty = toolNamespace is null ? "" : $",\"namespace\":{JsonSerializer.Serialize(toolNamespace)}";
+        ResponseResult response = ModelReaderWriter.Read<ResponseResult>(BinaryData.FromString($$"""
+            {"id":"resp_123","output":[
+                {"type":"function_call","call_id":"call_123","name":"lookup_customer","arguments":"{}"{{namespaceProperty}}},
+                {"type":"function_call_output","call_id":"call_123","output":"customer found"{{namespaceProperty}}}
+            ]}
+            """));
+
+        Assert.That(response.OutputItems.Select(item => item.GetType()), Is.EqualTo(new[]
+        {
+            typeof(FunctionCallResponseItem),
+            typeof(FunctionCallOutputResponseItem),
+        }));
+
+        CreateResponseOptions options = new("gpt-4.1", response.OutputItems);
+        using JsonDocument request = JsonDocument.Parse(ModelReaderWriter.Write(options, new ModelReaderWriterOptions("W")));
+        JsonElement input = request.RootElement.GetProperty("input");
+        Assert.That(input.GetArrayLength(), Is.EqualTo(2));
+        JsonElement output = input[1].GetProperty("output");
+        Assert.That(output.GetArrayLength(), Is.EqualTo(1));
+        Assert.That(output[0].GetProperty("type").GetString(), Is.EqualTo("input_text"));
+        Assert.That(output[0].GetProperty("text").GetString(), Is.EqualTo("customer found"));
+        foreach (JsonElement item in input.EnumerateArray())
+        {
+            bool hasNamespace = item.TryGetProperty("namespace", out JsonElement value);
+            Assert.That(hasNamespace, Is.EqualTo(toolNamespace is not null));
+            if (hasNamespace)
+            {
+                Assert.That(value.GetString(), Is.EqualTo(toolNamespace));
+            }
+        }
+    }
+
+    [Test]
+    public void FunctionToolOmitsUnsetSchemaDeferredLoadingAndAllowedCallers()
+    {
+        FunctionTool tool = ResponseTool.CreateFunctionTool("get_temperature", BinaryData.FromString("{}"), strictModeEnabled: false);
+        using JsonDocument json = JsonDocument.Parse(ModelReaderWriter.Write(tool, new ModelReaderWriterOptions("W")));
+
+        Assert.That(json.RootElement.TryGetProperty("async", out _), Is.False);
+        Assert.That(json.RootElement.TryGetProperty("output_schema", out _), Is.False);
+        Assert.That(json.RootElement.TryGetProperty("defer_loading", out _), Is.False);
+        Assert.That(json.RootElement.TryGetProperty("allowed_callers", out _), Is.False);
     }
 
     [TestCase(true)]
     [TestCase(false)]
-    public void FunctionFactoriesSerializeExplicitAsyncSetting(bool asyncEnabled)
+    public void FunctionToolRoundTripsSchemaDeferredLoadingAndAllowedCallers(bool deferLoading)
     {
-        BinaryData emptyObject = BinaryData.FromString("{}");
-        FunctionTool tool = ResponseTool.CreateFunctionTool("function_name", emptyObject, strictModeEnabled: false, functionDescription: null, @async: asyncEnabled);
-        FunctionCallResponseItem item = ResponseItem.CreateFunctionCallItem("call_abcd", "function_name", emptyObject, @async: asyncEnabled);
+        const string outputSchema = """{"type":"object","properties":{"temperature":{"type":"number"}},"required":["temperature"],"additionalProperties":false}""";
+        ResponseTool tool = ModelReaderWriter.Read<ResponseTool>(BinaryData.FromString($$"""
+            {"type":"function","name":"get_temperature","parameters":{},"strict":false,
+             "output_schema":{{outputSchema}},"defer_loading":{{JsonSerializer.Serialize(deferLoading)}},"allowed_callers":["direct","programmatic"]}
+            """));
+        Assert.That(tool, Is.TypeOf<FunctionTool>());
+        using JsonDocument expectedSchema = JsonDocument.Parse(outputSchema);
+        using JsonDocument modelSchema = JsonDocument.Parse(((FunctionTool)tool).OutputSchema);
+        Assert.That(JsonElement.DeepEquals(modelSchema.RootElement, expectedSchema.RootElement), Is.True);
 
-        using JsonDocument toolJson = JsonDocument.Parse(ModelReaderWriter.Write(tool));
-        using JsonDocument itemJson = JsonDocument.Parse(ModelReaderWriter.Write(item));
+        foreach (string format in new[] { "J", "W" })
+        {
+            using JsonDocument json = JsonDocument.Parse(ModelReaderWriter.Write(tool, new ModelReaderWriterOptions(format)));
+            JsonElement toolJson = json.RootElement;
+            Assert.That(JsonElement.DeepEquals(toolJson.GetProperty("output_schema"), expectedSchema.RootElement), Is.True);
+            Assert.That(toolJson.GetProperty("defer_loading").GetBoolean(), Is.EqualTo(deferLoading));
+            Assert.That(toolJson.GetProperty("allowed_callers").EnumerateArray().Select(caller => caller.GetString()), Is.EqualTo(new[] { "direct", "programmatic" }));
+        }
+    }
 
-        Assert.That(toolJson.RootElement.GetProperty("async").GetBoolean(), Is.EqualTo(asyncEnabled));
-        Assert.That(itemJson.RootElement.GetProperty("async").GetBoolean(), Is.EqualTo(asyncEnabled));
+    [TestCase("", null)]
+    [TestCase(",\"async\":false", false)]
+    [TestCase(",\"async\":true", true)]
+    public async Task CreateResponseSendsFunctionToolOptionsAndReadsCallAsyncFlag(string asyncProperty, bool? expectedIsAsync)
+    {
+        const string outputSchema = """{"type":"object","properties":{"temperature":{"type":"number"}},"required":["temperature"],"additionalProperties":false}""";
+        const string parameters = """{"type":"object","properties":{},"additionalProperties":false}""";
+        using MockPipelineResponse response = new MockPipelineResponse(200).WithContent($$"""
+            {
+                "id":"resp_123",
+                "object":"response",
+                "status":"completed",
+                "model":"gpt-4.1",
+                "tools":[{"type":"function","name":"get_temperature","parameters":{{parameters}},"strict":false,
+                    "async":true,"output_schema":{{outputSchema}},"defer_loading":false,"allowed_callers":["direct"]}],
+                "output":[{"type":"function_call","id":"fc_next","call_id":"call_next","name":"get_temperature",
+                    "arguments":"{}","status":"completed"{{asyncProperty}}}]
+            }
+            """);
+        byte[] requestBody = null;
+        MockPipelineTransport transport = new(message =>
+        {
+            using MemoryStream content = new();
+            message.Request.Content.WriteTo(content);
+            requestBody = content.ToArray();
+            return response;
+        })
+        {
+            ExpectSyncPipeline = false,
+        };
+        ResponsesClient client = new(new ApiKeyCredential("mock-credential"), new ResponsesClientOptions { Transport = transport });
+        CreateResponseOptions options = new("gpt-4.1", [new FunctionCallResponseItem("call_previous", "get_temperature", BinaryData.FromString("{}")) { IsAsync = false }])
+        {
+            Tools =
+            {
+                new FunctionTool("get_temperature", BinaryData.FromString(parameters), strictModeEnabled: false)
+                {
+                    AsyncEnabled = true,
+                    OutputSchema = BinaryData.FromString(outputSchema),
+                },
+            },
+        };
+
+        ResponseResult result = (await client.CreateResponseAsync(options)).Value;
+
+        using JsonDocument request = JsonDocument.Parse(requestBody);
+        using JsonDocument schema = JsonDocument.Parse(outputSchema);
+        JsonElement requestTool = request.RootElement.GetProperty("tools")[0];
+        Assert.That(requestTool.GetProperty("async").GetBoolean(), Is.True);
+        Assert.That(requestTool.TryGetProperty("defer_loading", out _), Is.False);
+        Assert.That(JsonElement.DeepEquals(requestTool.GetProperty("output_schema"), schema.RootElement), Is.True);
+        Assert.That(requestTool.TryGetProperty("allowed_callers", out _), Is.False);
+        Assert.That(request.RootElement.GetProperty("input")[0].GetProperty("async").GetBoolean(), Is.False);
+
+        Assert.That(result.Tools.Single(), Is.TypeOf<FunctionTool>());
+        FunctionTool resultTool = (FunctionTool)result.Tools.Single();
+        using JsonDocument returnedSchema = JsonDocument.Parse(resultTool.OutputSchema);
+        using JsonDocument returnedTool = JsonDocument.Parse(ModelReaderWriter.Write(resultTool));
+        Assert.That(resultTool.AsyncEnabled, Is.True);
+        Assert.That(returnedTool.RootElement.GetProperty("defer_loading").GetBoolean(), Is.False);
+        Assert.That(JsonElement.DeepEquals(returnedSchema.RootElement, schema.RootElement), Is.True);
+        Assert.That(returnedTool.RootElement.GetProperty("allowed_callers")[0].GetString(), Is.EqualTo("direct"));
+        Assert.That(result.OutputItems.Single(), Is.TypeOf<FunctionCallResponseItem>());
+        Assert.That(((FunctionCallResponseItem)result.OutputItems.Single()).IsAsync, Is.EqualTo(expectedIsAsync));
     }
 
     [Test]

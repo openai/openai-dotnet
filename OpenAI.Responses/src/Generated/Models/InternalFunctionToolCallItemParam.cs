@@ -8,22 +8,22 @@ namespace OpenAI.Responses
 {
     internal partial class InternalFunctionToolCallItemParam : InternalItemParam
     {
-        public InternalFunctionToolCallItemParam(string callId, string name, string arguments, bool @async) : base(ResponseItemKind.FunctionCall)
+        public InternalFunctionToolCallItemParam(string callId, string name, string arguments) : base(ResponseItemKind.FunctionCall)
         {
             CallId = callId;
             Name = name;
             Arguments = arguments;
-            Async = @async;
         }
 
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 #pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
-        internal InternalFunctionToolCallItemParam(ResponseItemKind kind, in JsonPatch patch, string callId, string name, string arguments, bool @async) : base(kind, patch)
+        internal InternalFunctionToolCallItemParam(ResponseItemKind kind, in JsonPatch patch, string callId, string name, string @namespace, string arguments, bool? isAsync) : base(kind, patch)
         {
             CallId = callId;
             Name = name;
+            Namespace = @namespace;
             Arguments = arguments;
-            Async = @async;
+            IsAsync = isAsync;
         }
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 #pragma warning restore OPENAI001 // This generated code depends on experimental functionality.
@@ -32,8 +32,10 @@ namespace OpenAI.Responses
 
         public string Name { get; set; }
 
+        public string Namespace { get; set; }
+
         public string Arguments { get; set; }
 
-        public bool Async { get; set; }
+        public bool? IsAsync { get; set; }
     }
 }

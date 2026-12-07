@@ -12,7 +12,7 @@ namespace OpenAI.Responses
     [Experimental("OPENAI001")]
     public partial class FunctionCallResponseItem : ResponseItem
     {
-        public FunctionCallResponseItem(string callId, string functionName, BinaryData functionArguments, bool @async) : base(ResponseItemKind.FunctionCall)
+        public FunctionCallResponseItem(string callId, string functionName, BinaryData functionArguments) : base(ResponseItemKind.FunctionCall)
         {
             Argument.AssertNotNull(callId, nameof(callId));
             Argument.AssertNotNull(functionName, nameof(functionName));
@@ -21,17 +21,17 @@ namespace OpenAI.Responses
             CallId = callId;
             FunctionName = functionName;
             FunctionArguments = functionArguments;
-            Async = @async;
         }
 
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
-        internal FunctionCallResponseItem(ResponseItemKind kind, string id, in JsonPatch patch, FunctionCallStatus? status, string callId, string functionName, BinaryData functionArguments, bool @async) : base(kind, id, patch)
+        internal FunctionCallResponseItem(ResponseItemKind kind, string id, in JsonPatch patch, FunctionCallStatus? status, string callId, string functionName, string @namespace, BinaryData functionArguments, bool? isAsync) : base(kind, id, patch)
         {
             Status = status;
             CallId = callId;
             FunctionName = functionName;
+            Namespace = @namespace;
             FunctionArguments = functionArguments;
-            Async = @async;
+            IsAsync = isAsync;
         }
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 
@@ -41,8 +41,10 @@ namespace OpenAI.Responses
 
         public string FunctionName { get; set; }
 
+        internal string Namespace { get; set; }
+
         public BinaryData FunctionArguments { get; set; }
 
-        public bool Async { get; set; }
+        public bool? IsAsync { get; set; }
     }
 }

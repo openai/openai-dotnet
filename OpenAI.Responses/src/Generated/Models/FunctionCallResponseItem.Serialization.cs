@@ -12,7 +12,7 @@ namespace OpenAI.Responses
 {
     public partial class FunctionCallResponseItem : ResponseItem, IJsonModel<FunctionCallResponseItem>
     {
-        public FunctionCallResponseItem() : this(ResponseItemKind.FunctionCall, null, default, default, null, null, null, default)
+        public FunctionCallResponseItem() : this(ResponseItemKind.FunctionCall, null, default, default, null, null, null, null, default)
         {
         }
 
@@ -89,15 +89,20 @@ namespace OpenAI.Responses
                 writer.WritePropertyName("name"u8);
                 writer.WriteStringValue(FunctionName);
             }
+            if (Optional.IsDefined(Namespace) && !Patch.Contains("$.namespace"u8))
+            {
+                writer.WritePropertyName("namespace"u8);
+                writer.WriteStringValue(Namespace);
+            }
             if (!Patch.Contains("$.arguments"u8))
             {
                 writer.WritePropertyName("arguments"u8);
                 SerializeFunctionArgumentsValue(writer, options);
             }
-            if (!Patch.Contains("$.async"u8))
+            if (Optional.IsDefined(IsAsync) && !Patch.Contains("$.async"u8))
             {
                 writer.WritePropertyName("async"u8);
-                writer.WriteBooleanValue(Async);
+                writer.WriteBooleanValue(IsAsync.Value);
             }
 
             Patch.WriteTo(writer);
@@ -131,8 +136,9 @@ namespace OpenAI.Responses
             FunctionCallStatus? status = default;
             string callId = default;
             string functionName = default;
+            string @namespace = default;
             BinaryData functionArguments = default;
-            bool @async = default;
+            bool? isAsync = default;
             foreach (var prop in element.EnumerateObject())
             {
                 if (prop.NameEquals("type"u8))
@@ -164,6 +170,11 @@ namespace OpenAI.Responses
                     functionName = prop.Value.GetString();
                     continue;
                 }
+                if (prop.NameEquals("namespace"u8))
+                {
+                    @namespace = prop.Value.GetString();
+                    continue;
+                }
                 if (prop.NameEquals("arguments"u8))
                 {
                     DeserializeFunctionArgumentsValue(prop, ref functionArguments, options);
@@ -171,7 +182,11 @@ namespace OpenAI.Responses
                 }
                 if (prop.NameEquals("async"u8))
                 {
-                    @async = prop.Value.GetBoolean();
+                    if (prop.Value.ValueKind == JsonValueKind.Null)
+                    {
+                        continue;
+                    }
+                    isAsync = prop.Value.GetBoolean();
                     continue;
                 }
                 patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
@@ -183,8 +198,9 @@ namespace OpenAI.Responses
                 status,
                 callId,
                 functionName,
+                @namespace,
                 functionArguments,
-                @async);
+                isAsync);
         }
     }
 }

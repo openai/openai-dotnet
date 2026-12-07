@@ -4,6 +4,7 @@
 
 using System;
 using System.ClientModel.Primitives;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using OpenAI;
 
@@ -22,16 +23,21 @@ namespace OpenAI.Responses
             FunctionName = functionName;
             FunctionParameters = functionParameters;
             StrictModeEnabled = strictModeEnabled;
+            AllowedCallers = new ChangeTrackingList<InternalCallableToolAllowedCaller>();
         }
 
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
-        internal FunctionTool(ResponseToolKind kind, in JsonPatch patch, string functionName, string functionDescription, BinaryData functionParameters, bool? strictModeEnabled, bool? @async) : base(kind, patch)
+        internal FunctionTool(ResponseToolKind kind, in JsonPatch patch, string functionName, string functionDescription, BinaryData functionParameters, BinaryData outputSchema, bool? strictModeEnabled, bool? asyncEnabled, bool? deferLoading, IList<InternalCallableToolAllowedCaller> allowedCallers) : base(kind, patch)
         {
+            // Plugin customization: ensure initialization of collections
             FunctionName = functionName;
             _functionDescription = functionDescription;
             FunctionParameters = functionParameters;
+            OutputSchema = outputSchema;
             StrictModeEnabled = strictModeEnabled;
-            Async = @async;
+            AsyncEnabled = asyncEnabled;
+            DeferLoading = deferLoading;
+            AllowedCallers = allowedCallers ?? new ChangeTrackingList<InternalCallableToolAllowedCaller>();
         }
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 
@@ -52,8 +58,14 @@ namespace OpenAI.Responses
 
         public BinaryData FunctionParameters { get; set; }
 
+        public BinaryData OutputSchema { get; set; }
+
         public bool? StrictModeEnabled { get; set; }
 
-        public bool? Async { get; set; }
+        public bool? AsyncEnabled { get; set; }
+
+        internal bool? DeferLoading { get; set; }
+
+        internal IList<InternalCallableToolAllowedCaller> AllowedCallers { get; }
     }
 }

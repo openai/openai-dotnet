@@ -707,12 +707,11 @@ namespace OpenAI.Responses {
     [Experimental("OPENAI001")]
     public class FunctionCallResponseItem : ResponseItem, IJsonModel<FunctionCallResponseItem>, IPersistableModel<FunctionCallResponseItem> {
         public FunctionCallResponseItem() : base(default);
-        public FunctionCallResponseItem(string callId, string functionName, BinaryData functionArguments, bool async) : base(default);
         public FunctionCallResponseItem(string callId, string functionName, BinaryData functionArguments) : base(default);
-        public bool Async { get; set; }
         public string CallId { get; set; }
         public BinaryData FunctionArguments { get; set; }
         public string FunctionName { get; set; }
+        public bool? IsAsync { get; set; }
         public FunctionCallStatus? Status { get; set; }
     }
     [Experimental("OPENAI001")]
@@ -736,10 +735,11 @@ namespace OpenAI.Responses {
     public class FunctionTool : ResponseTool, IJsonModel<FunctionTool>, IPersistableModel<FunctionTool> {
         public FunctionTool() : base(default);
         public FunctionTool(string functionName, BinaryData functionParameters, bool? strictModeEnabled) : base(default);
-        public bool? Async { get; set; }
+        public bool? AsyncEnabled { get; set; }
         public string FunctionDescription { get; set; }
         public string FunctionName { get; set; }
         public BinaryData FunctionParameters { get; set; }
+        public BinaryData OutputSchema { get; set; }
         public bool? StrictModeEnabled { get; set; }
     }
     [Experimental("OPENAI001")]
@@ -1410,7 +1410,6 @@ namespace OpenAI.Responses {
         public static MessageResponseItem CreateDeveloperMessageItem(IEnumerable<ResponseContentPart> contentParts);
         public static MessageResponseItem CreateDeveloperMessageItem(string inputTextContent);
         public static FileSearchCallResponseItem CreateFileSearchCallItem(IEnumerable<string> queries);
-        public static FunctionCallResponseItem CreateFunctionCallItem(string callId, string functionName, BinaryData functionArguments, bool async);
         public static FunctionCallResponseItem CreateFunctionCallItem(string callId, string functionName, BinaryData functionArguments);
         public static FunctionCallOutputResponseItem CreateFunctionCallOutputItem(string callId, IEnumerable<ResponseContentPart> functionOutput);
         public static McpToolCallApprovalRequestItem CreateMcpApprovalRequestItem(string id, string serverLabel, string name, BinaryData arguments);
@@ -1866,7 +1865,6 @@ namespace OpenAI.Responses {
         [Experimental("OPENAI001")]
         public static CustomTool CreateCustomTool(string toolName);
         public static FileSearchTool CreateFileSearchTool(IEnumerable<string> vectorStoreIds, int? maxResultCount = null, FileSearchToolRankingOptions rankingOptions = null, BinaryData filters = null);
-        public static FunctionTool CreateFunctionTool(string functionName, BinaryData functionParameters, bool? strictModeEnabled, string functionDescription, bool? async);
         public static FunctionTool CreateFunctionTool(string functionName, BinaryData functionParameters, bool? strictModeEnabled, string functionDescription = null);
         public static ImageGenerationTool CreateImageGenerationTool(string model, ImageGenerationToolQuality? quality = null, ImageGenerationToolSize? size = null, ImageGenerationToolOutputFileFormat? outputFileFormat = null, int? outputCompressionFactor = null, ImageGenerationToolModerationLevel? moderationLevel = null, ImageGenerationToolBackground? background = null, ImageGenerationToolInputFidelity? inputFidelity = null, ImageGenerationToolInputImageMask inputImageMask = null, int? partialImageCount = null, ImageGenerationToolAction? action = null);
         public static McpTool CreateMcpTool(string serverLabel, McpToolConnectorId connectorId, string authorizationToken = null, string serverDescription = null, IDictionary<string, string> headers = null, McpToolFilter allowedTools = null, McpToolCallApprovalPolicy toolCallApprovalPolicy = null);
