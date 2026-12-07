@@ -151,7 +151,7 @@ namespace OpenAI.Decisions
                     DeserializeDataValue(prop, ref data0, options);
                     continue;
                 }
-                patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
+                patch.Set(prop.GetJsonPatchPath(), prop.Value.GetUtf8Bytes());
             }
             return new DecisionsInputJsonContentPart(kind, patch, data0 ?? new ChangeTrackingList<BinaryData>());
         }

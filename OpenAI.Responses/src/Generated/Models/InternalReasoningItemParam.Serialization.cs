@@ -169,7 +169,7 @@ namespace OpenAI.Responses
                     summary = array;
                     continue;
                 }
-                patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
+                patch.Set(prop.GetJsonPatchPath(), prop.Value.GetUtf8Bytes());
             }
             return new InternalReasoningItemParam(kind, patch, encryptedContent, summary ?? new ChangeTrackingList<ReasoningSummaryPart>())
             {

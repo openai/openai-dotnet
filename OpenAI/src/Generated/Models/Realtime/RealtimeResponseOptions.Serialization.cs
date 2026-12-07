@@ -377,7 +377,7 @@ namespace OpenAI.Realtime
                     inputItems = array;
                     continue;
                 }
-                patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
+                patch.Set(prop.GetJsonPatchPath(), prop.Value.GetUtf8Bytes());
             }
             return new RealtimeResponseOptions(
                 outputModalities ?? new ChangeTrackingList<RealtimeOutputModality>(),

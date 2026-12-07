@@ -26,7 +26,7 @@ namespace OpenAI.Chat
         [Experimental("OPENAI001")]
         public virtual CollectionResult GetChatCompletions(string after, int? limit, string order, IDictionary<string, string> metadata, string model, RequestOptions options)
         {
-            return new ChatClientGetChatCompletionsCollectionResult(
+            return new GetChatCompletionsCollectionResult(
                 this,
                 after,
                 limit,
@@ -39,7 +39,7 @@ namespace OpenAI.Chat
         [Experimental("OPENAI001")]
         public virtual AsyncCollectionResult GetChatCompletionsAsync(string after, int? limit, string order, IDictionary<string, string> metadata, string model, RequestOptions options)
         {
-            return new ChatClientGetChatCompletionsAsyncCollectionResult(
+            return new GetChatCompletionsAsyncCollectionResult(
                 this,
                 after,
                 limit,
@@ -52,7 +52,7 @@ namespace OpenAI.Chat
         [Experimental("OPENAI001")]
         public virtual CollectionResult<ChatCompletion> GetChatCompletions(ChatCompletionCollectionOptions options = default, CancellationToken cancellationToken = default)
         {
-            return new ChatClientGetChatCompletionsCollectionResultOfT(
+            return new GetChatCompletionsCollectionResultOfT(
                 this,
                 options?.AfterId,
                 options?.PageSizeLimit,
@@ -65,7 +65,7 @@ namespace OpenAI.Chat
         [Experimental("OPENAI001")]
         public virtual AsyncCollectionResult<ChatCompletion> GetChatCompletionsAsync(ChatCompletionCollectionOptions options = default, CancellationToken cancellationToken = default)
         {
-            return new ChatClientGetChatCompletionsAsyncCollectionResultOfT(
+            return new GetChatCompletionsAsyncCollectionResultOfT(
                 this,
                 options?.AfterId,
                 options?.PageSizeLimit,
@@ -152,7 +152,7 @@ namespace OpenAI.Chat
         {
             Argument.AssertNotNullOrEmpty(completionId, nameof(completionId));
 
-            return new ChatClientGetChatCompletionMessagesCollectionResult(
+            return new GetChatCompletionMessagesCollectionResult(
                 this,
                 completionId,
                 after,
@@ -166,7 +166,7 @@ namespace OpenAI.Chat
         {
             Argument.AssertNotNullOrEmpty(completionId, nameof(completionId));
 
-            return new ChatClientGetChatCompletionMessagesAsyncCollectionResult(
+            return new GetChatCompletionMessagesAsyncCollectionResult(
                 this,
                 completionId,
                 after,
@@ -180,7 +180,7 @@ namespace OpenAI.Chat
         {
             Argument.AssertNotNullOrEmpty(completionId, nameof(completionId));
 
-            return new ChatClientGetChatCompletionMessagesCollectionResultOfT(
+            return new GetChatCompletionMessagesCollectionResultOfT(
                 this,
                 completionId,
                 options?.AfterId,
@@ -194,7 +194,7 @@ namespace OpenAI.Chat
         {
             Argument.AssertNotNullOrEmpty(completionId, nameof(completionId));
 
-            return new ChatClientGetChatCompletionMessagesAsyncCollectionResultOfT(
+            return new GetChatCompletionMessagesAsyncCollectionResultOfT(
                 this,
                 completionId,
                 options?.AfterId,
