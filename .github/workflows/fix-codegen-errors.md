@@ -32,6 +32,8 @@ permissions:
   pull-requests: read
   actions: read
   issues: read
+  # Bill Copilot inference to the org via the Actions token instead of a COPILOT_GITHUB_TOKEN PAT.
+  copilot-requests: write
 
 checkout:
   fetch-depth: 0
