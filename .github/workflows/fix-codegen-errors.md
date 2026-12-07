@@ -32,8 +32,8 @@ permissions:
   pull-requests: read
   actions: read
   issues: read
-  # Bill Copilot inference to the org via the Actions token instead of a COPILOT_GITHUB_TOKEN PAT.
-  copilot-requests: write
+  # Authenticate Copilot with the COPILOT_GITHUB_TOKEN fine-grained PAT; org-billed Copilot CLI is not enabled.
+  copilot-requests: none
 
 checkout:
   fetch-depth: 0
