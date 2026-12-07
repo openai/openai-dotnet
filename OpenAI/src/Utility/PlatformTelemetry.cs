@@ -1,5 +1,6 @@
 using System;
 using System.ClientModel.Primitives;
+using System.Net.WebSockets;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -96,12 +97,33 @@ internal static class PlatformTelemetry
     }
 
     /// <summary>
+    /// Applies the platform metadata headers to a WebSocket handshake, preserving any value that the caller
+    /// sets afterwards. Unlike HTTP headers, <see cref="ClientWebSocketOptions"/> does not expose a
+    /// case-insensitive lookup, so the caller's headers must be applied after these defaults.
+    /// </summary>
+    /// <param name="options">The WebSocket options to apply the headers to.</param>
+    public static void ApplyTo(ClientWebSocketOptions options)
+    {
+        if (options is null)
+        {
+            return;
+        }
+
+        options.SetRequestHeader(LangHeaderName, LangValue);
+        options.SetRequestHeader(PackageVersionHeaderName, Values.PackageVersion);
+        options.SetRequestHeader(RuntimeHeaderName, RuntimeValue);
+        options.SetRequestHeader(RuntimeVersionHeaderName, Values.RuntimeVersion);
+        options.SetRequestHeader(OSHeaderName, Values.OperatingSystem);
+        options.SetRequestHeader(ArchHeaderName, Values.Architecture);
+    }
+
+    /// <summary>
     /// The values that are determined once and reused for the lifetime of the process.
     /// </summary>
     /// <remarks>
     /// These are held in a nested type so that they are computed on first use rather than when
     /// <see cref="PlatformTelemetry"/> is first touched. A process that has opted out calls
-    /// <see cref="IsTelemetryDisabled"/> but never <see cref="ApplyTo"/>, and so never pays to determine them.
+    /// <see cref="IsTelemetryDisabled"/> but never <see cref="ApplyTo(PipelineRequest)"/>, and so never pays to determine them.
     /// </remarks>
     private static class Values
     {
