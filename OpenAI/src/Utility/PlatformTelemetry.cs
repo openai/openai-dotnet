@@ -88,12 +88,10 @@ internal static class PlatformTelemetry
             return;
         }
 
-        SetIfAbsent(request, LangHeaderName, LangValue);
-        SetIfAbsent(request, PackageVersionHeaderName, Values.PackageVersion);
-        SetIfAbsent(request, RuntimeHeaderName, RuntimeValue);
-        SetIfAbsent(request, RuntimeVersionHeaderName, Values.RuntimeVersion);
-        SetIfAbsent(request, OSHeaderName, Values.OperatingSystem);
-        SetIfAbsent(request, ArchHeaderName, Values.Architecture);
+        foreach ((string name, string value) in Values.Headers)
+        {
+            SetIfAbsent(request, name, value);
+        }
     }
 
     /// <summary>
@@ -109,12 +107,10 @@ internal static class PlatformTelemetry
             return;
         }
 
-        options.SetRequestHeader(LangHeaderName, LangValue);
-        options.SetRequestHeader(PackageVersionHeaderName, Values.PackageVersion);
-        options.SetRequestHeader(RuntimeHeaderName, RuntimeValue);
-        options.SetRequestHeader(RuntimeVersionHeaderName, Values.RuntimeVersion);
-        options.SetRequestHeader(OSHeaderName, Values.OperatingSystem);
-        options.SetRequestHeader(ArchHeaderName, Values.Architecture);
+        foreach ((string name, string value) in Values.Headers)
+        {
+            options.SetRequestHeader(name, value);
+        }
     }
 
     /// <summary>
@@ -133,6 +129,20 @@ internal static class PlatformTelemetry
         public static readonly string RuntimeVersion = GetRuntimeVersion(s_runtimeInformation);
         public static readonly string OperatingSystem = GetOperatingSystem(s_runtimeInformation);
         public static readonly string Architecture = GetArchitecture(s_runtimeInformation);
+
+        /// <summary>
+        /// The platform metadata headers in the order they are applied. Both the HTTP and the WebSocket
+        /// entry points read this list, so a header added here is applied to both and the two cannot drift.
+        /// </summary>
+        public static readonly (string Name, string Value)[] Headers =
+        [
+            (LangHeaderName, LangValue),
+            (PackageVersionHeaderName, PackageVersion),
+            (RuntimeHeaderName, RuntimeValue),
+            (RuntimeVersionHeaderName, RuntimeVersion),
+            (OSHeaderName, OperatingSystem),
+            (ArchHeaderName, Architecture),
+        ];
     }
 
     private static void SetIfAbsent(PipelineRequest request, string name, string value)

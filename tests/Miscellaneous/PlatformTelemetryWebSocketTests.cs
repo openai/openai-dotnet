@@ -9,6 +9,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.ClientModel.TestFramework.Mocks;
 using NUnit.Framework;
 
 namespace OpenAI.Tests.Miscellaneous;
@@ -19,6 +20,16 @@ namespace OpenAI.Tests.Miscellaneous;
 [Category("Smoke")]
 public class PlatformTelemetryWebSocketTests
 {
+    private static readonly string[] s_headerNames =
+    [
+        PlatformTelemetry.LangHeaderName,
+        PlatformTelemetry.PackageVersionHeaderName,
+        PlatformTelemetry.RuntimeHeaderName,
+        PlatformTelemetry.RuntimeVersionHeaderName,
+        PlatformTelemetry.OSHeaderName,
+        PlatformTelemetry.ArchHeaderName,
+    ];
+
     [Test]
     public async Task HandshakeIncludesPlatformHeaders()
     {
@@ -31,6 +42,24 @@ public class PlatformTelemetryWebSocketTests
         Assert.That(Get(headers, PlatformTelemetry.RuntimeVersionHeaderName), Is.Not.Null.And.Not.Empty);
         Assert.That(Get(headers, PlatformTelemetry.OSHeaderName), Is.Not.Null.And.Not.Empty);
         Assert.That(Get(headers, PlatformTelemetry.ArchHeaderName), Is.Not.Null.And.Not.Empty);
+    }
+
+    [Test]
+    public async Task HandshakeAppliesTheSameValuesAsTheHttpPipeline()
+    {
+        // Both entry points read one shared header list. Comparing what each actually emits catches a later
+        // edit that updates one path without the other.
+        using MockPipelineRequest request = new();
+        PlatformTelemetry.ApplyTo(request);
+
+        Dictionary<string, string> headers = await CaptureHandshakeHeadersAsync(
+            configure: options => PlatformTelemetry.ApplyTo(options));
+
+        foreach (string name in s_headerNames)
+        {
+            Assert.That(request.Headers.TryGetValue(name, out string expected), Is.True, $"'{name}' was not applied to the request.");
+            Assert.That(Get(headers, name), Is.EqualTo(expected), $"'{name}' differs between the HTTP and WebSocket paths.");
+        }
     }
 
     [Test]
