@@ -13,6 +13,7 @@ namespace OpenAILibraryPlugin.Visitors;
 
 /// <summary>
 /// This visitor modifies GetRawPagesAsync and GetRawPages methods to consider HasMore in addition to LastId when deciding whether to continue pagination.
+/// It also modifies GetContinuationToken methods to report no continuation token for terminal pages.
 /// It also replaces specific parameters with an options type for pagination methods.
 /// </summary>
 public class PaginationVisitor : ScmLibraryVisitor
@@ -157,6 +158,12 @@ public class PaginationVisitor : ScmLibraryVisitor
 
         // Try to handle GetRawPagesAsync methods for hasMore checks
         if (TryHandleGetRawPagesAsyncMethod(method))
+        {
+            return method;
+        }
+
+        // Try to handle GetContinuationToken methods for hasMore checks
+        if (TryHandleGetContinuationTokenMethod(method))
         {
             return method;
         }
@@ -394,5 +401,60 @@ public class PaginationVisitor : ScmLibraryVisitor
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Handles GetContinuationToken methods to report no continuation token for terminal pages.
+    /// A terminal page can still carry a non-empty LastId, so requiring HasMore keeps the manual
+    /// continuation-token signal consistent with the CollectionResult contract and with the
+    /// GetRawPages enumeration, which already stops when hasMore is false.
+    /// </summary>
+    /// <param name="method">The method to potentially handle. Will be modified in place if handling is successful.</param>
+    /// <returns>True if the method was handled, false otherwise.</returns>
+    private bool TryHandleGetContinuationTokenMethod(MethodProvider method)
+    {
+        // Only internal GetContinuationToken overrides on generated collection results are handled.
+        // Their body reads ((PageType)page).LastId into nextPage and returns a token when it is
+        // non-empty; the page type also carries HasMore.
+        if (method.Signature.Name != "GetContinuationToken"
+            || !method.EnclosingType.DeclarationModifiers.HasFlag(TypeSignatureModifiers.Internal))
+        {
+            return false;
+        }
+
+        ValueExpression? pageExpression = null;
+        var statements = method.BodyStatements?.ToList() ?? new List<MethodBodyStatement>();
+        VisitExplodedMethodBodyStatements(
+            statements!,
+            statement =>
+            {
+                if (statement is ExpressionStatement expressionStatement
+                    && expressionStatement.Expression is AssignmentExpression assignmentExpression
+                    && assignmentExpression.Variable is VariableExpression variableExpression
+                    && variableExpression.Declaration.RequestedName == "nextPage"
+                    && assignmentExpression.Value is MemberExpression memberExpression
+                    && memberExpression.MemberName == "LastId")
+                {
+                    pageExpression = memberExpression.Inner;
+                }
+                else if (statement is IfStatement && pageExpression is not null)
+                {
+                    return GetUpdatedIfStatement(
+                        statement,
+                        expression => expression.As<bool>().And(new MemberExpression(pageExpression, "HasMore").As<bool>()),
+                        "Plugin customization: terminal pages report no continuation token");
+                }
+                return statement;
+            });
+
+        // Only claim the method when the LastId-based page expression was found, so unrelated
+        // GetContinuationToken implementations keep their hand-written behavior.
+        if (pageExpression is null)
+        {
+            return false;
+        }
+
+        method.Update(bodyStatements: statements);
+        return true;
     }
 }
