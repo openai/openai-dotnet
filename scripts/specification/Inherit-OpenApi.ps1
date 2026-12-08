@@ -5,20 +5,26 @@
 .DESCRIPTION
     Reads the feature alias by default, refactors componentized discriminator
     oneOf schemas into base/derived allOf inheritance, canonically sorts the
-    result, retains numbered stage artifacts 16 and 17, and atomically
-    republishes artifact 17 to the feature alias.
+    result, and writes numbered stage artifacts 16 and 17 to the output directory.
+    Artifact 17 is atomically republished to the feature alias in that directory.
 
 .PARAMETER FeatureArea
-    Lowercase kebab-case feature name used for the output directory and artifact
-    prefix.
+    Lowercase kebab-case feature name used as the artifact prefix. Also names the
+    subdirectory under OutputRoot.
 
 .PARAMETER InputPath
-    Componentized OpenAPI input. Defaults to the feature alias beneath
-    <OutputRoot>/<FeatureArea>.
+    Componentized OpenAPI input. Defaults to the feature alias in the output
+    directory. Supply InputPath when reading generation output from another
+    directory; it does not change where inheritance writes its files.
 
 .PARAMETER OutputRoot
     Root directory beneath which the feature-area directory is created. Defaults
-    to specification/openapi.
+    to specification/openapi when neither output option is supplied.
+
+.PARAMETER OutputDirectory
+    Exact directory for all generated files. No feature subdirectory is appended.
+    Relative paths use the current PowerShell location. Cannot be combined with
+    OutputRoot.
 
 .EXAMPLE
     ./scripts/specification/Inherit-OpenApi.ps1 -FeatureArea responses
@@ -28,11 +34,28 @@
         -FeatureArea responses `
         -InputPath ./artifacts/source/responses.openapi.json `
         -OutputRoot ./artifacts/openapi
+
+.EXAMPLE
+    ./scripts/specification/Inherit-OpenApi.ps1 `
+        -FeatureArea responses `
+        -OutputDirectory "./artifacts/responses export"
+
+    Reads the componentized alias from the directory used by Generate-OpenApi.ps1,
+    writes stages 16 and 17 directly there, and republishes the alias.
+
+.EXAMPLE
+    ./scripts/specification/Inherit-OpenApi.ps1 `
+        -FeatureArea responses `
+        -InputPath "./artifacts/responses export/responses.15.schemas-componentized.openapi.json" `
+        -OutputDirectory ./artifacts/inherited
+
+    Reads the retained componentized artifact from a different directory and
+    writes the inheritance outputs directly to ./artifacts/inherited.
 #>
 
 #Requires -Version 7.0
 
-[CmdletBinding()]
+[CmdletBinding(DefaultParameterSetName = "Root")]
 param(
     [Parameter()]
     [string]$FeatureArea,
@@ -40,8 +63,11 @@ param(
     [Parameter()]
     [string]$InputPath,
 
-    [Parameter()]
-    [string]$OutputRoot
+    [Parameter(ParameterSetName = "Root")]
+    [string]$OutputRoot,
+
+    [Parameter(Mandatory = $true, ParameterSetName = "Directory")]
+    [string]$OutputDirectory
 )
 
 $ErrorActionPreference = "Stop"
@@ -54,6 +80,7 @@ $script:PipelineDirectory = Join-Path $PSScriptRoot "pipeline"
 $script:DefaultOutputRoot = Join-Path $script:RepositoryRoot "specification" "openapi"
 
 function Invoke-OpenApiInheritance {
+    [CmdletBinding(DefaultParameterSetName = "Root")]
     param(
         [Parameter(Mandatory = $true)]
         [string]$FeatureArea,
@@ -61,11 +88,20 @@ function Invoke-OpenApiInheritance {
         [Parameter()]
         [string]$InputPath,
 
-        [Parameter(Mandatory = $true)]
-        [string]$OutputRoot
+        [Parameter(Mandatory = $true, ParameterSetName = "Root")]
+        [string]$OutputRoot,
+
+        [Parameter(Mandatory = $true, ParameterSetName = "Directory")]
+        [string]$OutputDirectory
     )
 
-    $paths = Get-OpenApiArtifactPaths -FeatureArea $FeatureArea -OutputRoot $OutputRoot
+    $destination = if ($PSCmdlet.ParameterSetName -eq "Directory") {
+        @{ OutputDirectory = $OutputDirectory }
+    }
+    else {
+        @{ OutputRoot = $OutputRoot }
+    }
+    $paths = Get-OpenApiArtifactPaths -FeatureArea $FeatureArea @destination
     if ([string]::IsNullOrWhiteSpace($InputPath)) {
         $InputPath = $paths.Final
     }
@@ -117,11 +153,8 @@ if ($MyInvocation.InvocationName -ne ".") {
     if ([string]::IsNullOrWhiteSpace($FeatureArea)) {
         throw "FeatureArea is required."
     }
-    if ([string]::IsNullOrWhiteSpace($OutputRoot)) {
-        $OutputRoot = $script:DefaultOutputRoot
+    if ($PSCmdlet.ParameterSetName -eq "Root" -and [string]::IsNullOrWhiteSpace($OutputRoot)) {
+        $PSBoundParameters["OutputRoot"] = $script:DefaultOutputRoot
     }
-    $null = Invoke-OpenApiInheritance `
-        -FeatureArea $FeatureArea `
-        -InputPath $InputPath `
-        -OutputRoot $OutputRoot
+    $null = Invoke-OpenApiInheritance @PSBoundParameters
 }

@@ -150,20 +150,22 @@ try {
 
     Invoke-Test "explicit input supports cross-directory inheritance" {
         $inputDirectory = Join-Path $temporaryDirectory "source"
-        $outputRoot = Join-Path $temporaryDirectory "cross-directory"
         $null = [System.IO.Directory]::CreateDirectory($inputDirectory)
         $inputPath = Join-Path $inputDirectory "responses.openapi.json"
         $null = Write-OpenApiJsonFile -Document (New-InheritTopLevelTestDocument) -Path $inputPath
         [byte[]]$inputBytes = [System.IO.File]::ReadAllBytes($inputPath)
 
-        $result = Invoke-OpenApiInheritance `
-            -FeatureArea $featureArea `
-            -InputPath $inputPath `
-            -OutputRoot $outputRoot `
-            6>$null
-        Assert-BytesEqual $inputBytes ([System.IO.File]::ReadAllBytes($inputPath)) "Cross-directory inheritance modified its input."
-        Assert-True ([System.IO.File]::Exists($result.DiscriminatorInheritedSorted)) "Cross-directory sorted output was not created."
-        Assert-BytesEqual ([System.IO.File]::ReadAllBytes($result.DiscriminatorInheritedSorted)) ([System.IO.File]::ReadAllBytes($result.Final)) "Cross-directory alias differs from retained output."
+        foreach ($parameter in @("OutputRoot", "OutputDirectory")) {
+            $output = Join-Path $temporaryDirectory "cross-directory-$parameter"
+            $destination = @{ $parameter = $output }
+            $expectedDirectory = if ($parameter -eq "OutputRoot") { Join-Path $output $featureArea } else { $output }
+            $result = Invoke-OpenApiInheritance -FeatureArea $featureArea -InputPath $inputPath @destination 6>$null
+            Assert-Equal $expectedDirectory $result.OutputDirectory "Cross-directory destination was incorrect for $parameter."
+            Assert-True (@(Get-ChildItem -LiteralPath $expectedDirectory -Force).Count -eq 3) "Cross-directory inheritance did not write exactly three artifacts."
+            Assert-True ([System.IO.File]::Exists($result.DiscriminatorInheritedSorted)) "Cross-directory sorted output was not created."
+            Assert-BytesEqual ([System.IO.File]::ReadAllBytes($result.DiscriminatorInheritedSorted)) ([System.IO.File]::ReadAllBytes($result.Final)) "Cross-directory alias differs from retained output."
+            Assert-BytesEqual $inputBytes ([System.IO.File]::ReadAllBytes($inputPath)) "Cross-directory inheritance modified its input."
+        }
     }
 
     Invoke-Test "failed inheritance preserves existing alias" {

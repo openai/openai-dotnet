@@ -186,6 +186,26 @@ try {
         Assert-BytesEqual $inputBytes ([System.IO.File]::ReadAllBytes($inputPath)) "Cross-directory finalization modified its input."
         Assert-Equal "upstream-sentinel" ([System.IO.File]::ReadAllText($paths.DiscriminatorInheritedSorted)) "Cross-directory finalization modified a retained upstream artifact."
         Assert-BytesEqual ([System.IO.File]::ReadAllBytes($result.Deduplicated)) ([System.IO.File]::ReadAllBytes($result.Final)) "Cross-directory alias differs from retained output."
+
+        $outputDirectory = Join-Path $temporaryDirectory "finalized export"
+        $policyName = "$script:TestFeatureArea.component-policy-map.json"
+        [System.IO.File]::WriteAllText((Join-Path $inputDirectory $policyName), "invalid source policy")
+        $policy = Read-FinalizationJson -Path $result.DefaultComponentMap
+        $policy.groups = @($policy.groups | Where-Object { $_.members -ccontains "LeafA" })
+        $policy.groups[0].id = "ReviewedLeaf"
+        $policyPath = Join-Path $outputDirectory $policyName
+        $null = Write-OpenApiJsonFile -Document $policy -Path $policyPath
+        [byte[]]$policyBytes = [System.IO.File]::ReadAllBytes($policyPath)
+
+        $exact = Invoke-OpenApiFinalization -FeatureArea $script:TestFeatureArea -InputPath $inputPath -OutputDirectory $outputDirectory 6>$null
+        Assert-Equal $outputDirectory $exact.OutputDirectory "Finalization did not use the exact destination."
+        Assert-True (@(Get-ChildItem -LiteralPath $outputDirectory -Force).Count -eq 4) "Exact destination did not contain the policy, default map, deduplicated output, and alias."
+        Assert-True ([System.IO.File]::Exists($exact.DefaultComponentMap)) "Default map was not written to the exact destination."
+        Assert-BytesEqual ([System.IO.File]::ReadAllBytes($exact.Deduplicated)) ([System.IO.File]::ReadAllBytes($exact.Final)) "Exact-directory alias differs from retained output."
+        Assert-BytesEqual $policyBytes ([System.IO.File]::ReadAllBytes($policyPath)) "Finalization changed destination policy bytes."
+        Assert-BytesEqual $inputBytes ([System.IO.File]::ReadAllBytes($inputPath)) "Finalization changed input bytes in the source directory."
+        $document = Read-FinalizationJson -Path $exact.Final
+        Assert-True ($document.components.schemas.Contains("ReviewedLeaf")) "Finalization did not apply the destination policy."
     }
 
     Invoke-Test "invalid policy preserves policy generated map and published outputs" {

@@ -179,6 +179,26 @@ try {
         }
     }
 
+    Invoke-Test "output directory paths are exact and relative to the PowerShell location" {
+        $expectedDirectory = Join-Path $temporaryDirectory "exact output"
+        Push-Location -LiteralPath $temporaryDirectory
+        try {
+            $paths = Get-OpenApiArtifactPaths -FeatureArea "decisions" -OutputDirectory "./exact output"
+            Assert-Equal $expectedDirectory $paths.OutputDirectory "Exact output directory was incorrect."
+            Assert-Equal (Join-Path $expectedDirectory "decisions.openapi.json") $paths.Final "Alias was not directly under the output directory."
+            Assert-Equal (Join-Path $expectedDirectory "decisions.component-policy-map.json") $paths.PolicyComponentMap "Policy lookup path was incorrect."
+        }
+        finally {
+            Pop-Location
+        }
+        Assert-Throws {
+            Get-OpenApiArtifactPaths -FeatureArea "decisions" -OutputDirectory " "
+        } "*OutputDirectory must not be blank*"
+        Assert-Throws {
+            Get-OpenApiArtifactPaths -FeatureArea "decisions" -OutputDirectory $PSCommandPath
+        } "*OutputDirectory is an existing file*"
+    }
+
     Invoke-Test "CLI requires feature area and operation id" {
         $pwshPath = (Get-Process -Id $PID).Path
         $output = & $pwshPath `

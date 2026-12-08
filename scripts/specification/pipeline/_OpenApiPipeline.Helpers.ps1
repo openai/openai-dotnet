@@ -16,17 +16,41 @@ function Assert-OpenApiFeatureArea {
 }
 
 function Get-OpenApiArtifactPaths {
+    [CmdletBinding(DefaultParameterSetName = "Root")]
     param(
         [Parameter(Mandatory = $true)]
         [string]$FeatureArea,
 
-        [Parameter(Mandatory = $true)]
-        [string]$OutputRoot
+        [Parameter(Mandatory = $true, ParameterSetName = "Root")]
+        [string]$OutputRoot,
+
+        [Parameter(Mandatory = $true, ParameterSetName = "Directory")]
+        [string]$OutputDirectory
     )
 
     Assert-OpenApiFeatureArea -FeatureArea $FeatureArea
-    $fullOutputRoot = [System.IO.Path]::GetFullPath($OutputRoot)
-    $outputDirectory = Join-Path $fullOutputRoot $FeatureArea
+    $fullOutputRoot = $null
+    $outputDirectory = if ($PSCmdlet.ParameterSetName -eq "Directory") {
+        if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
+            throw "OutputDirectory must not be blank."
+        }
+        $provider = $null
+        $drive = $null
+        $path = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath(
+            $OutputDirectory, [ref]$provider, [ref]$drive
+        )
+        if ($provider.Name -ne "FileSystem") {
+            throw "OutputDirectory must be a filesystem path: '$OutputDirectory'."
+        }
+        if ([System.IO.File]::Exists($path)) {
+            throw "OutputDirectory is an existing file: '$path'."
+        }
+        $path
+    }
+    else {
+        $fullOutputRoot = [System.IO.Path]::GetFullPath($OutputRoot)
+        Join-Path $fullOutputRoot $FeatureArea
+    }
     return [PSCustomObject]@{
         FeatureArea = $FeatureArea
         OutputRoot = $fullOutputRoot

@@ -6,20 +6,30 @@
     Reads the feature alias by default, validates the optional manually
     maintained policy component map, regenerates the complete default component
     map, applies the resolved maps, retains the deduplicated document as numbered
-    artifact 18, and atomically republishes it to the feature alias. Component
-    maps remain stable unnumbered files.
+    artifact 18, and atomically republishes it to the feature alias. The artifact,
+    alias, and default map are written to the output directory.
+
+    The optional <FeatureArea>.component-policy-map.json is read from that same
+    directory, even when InputPath points elsewhere. Finalization does not copy
+    a policy map from the input directory or modify it.
 
 .PARAMETER FeatureArea
-    Lowercase kebab-case feature name used for the output directory and artifact
-    prefix.
+    Lowercase kebab-case feature name used as the artifact prefix. Also names the
+    subdirectory under OutputRoot.
 
 .PARAMETER InputPath
-    Inherited and sorted OpenAPI input. Defaults to the feature alias beneath
-    <OutputRoot>/<FeatureArea>.
+    Inherited and sorted OpenAPI input. Defaults to the feature alias in the
+    output directory. Supply InputPath when reading inheritance output from
+    another directory or reapplying maps to the retained stage 17 artifact.
 
 .PARAMETER OutputRoot
     Root directory beneath which the feature-area directory is created. Defaults
-    to specification/openapi. An explicit InputPath may be elsewhere.
+    to specification/openapi when neither output option is supplied.
+
+.PARAMETER OutputDirectory
+    Exact directory for all generated files. No feature subdirectory is appended.
+    Relative paths use the current PowerShell location. Cannot be combined with
+    OutputRoot.
 
 .EXAMPLE
     ./scripts/specification/Finalize-OpenApi.ps1 -FeatureArea responses
@@ -28,11 +38,28 @@
     ./scripts/specification/Finalize-OpenApi.ps1 `
         -FeatureArea responses `
         -OutputRoot ./artifacts/openapi
+
+.EXAMPLE
+    ./scripts/specification/Finalize-OpenApi.ps1 `
+        -FeatureArea responses `
+        -OutputDirectory "./artifacts/responses export"
+
+    Reads the inherited alias and writes stage 18, the default map, and the
+    final alias directly in the directory used by the previous phases.
+
+.EXAMPLE
+    ./scripts/specification/Finalize-OpenApi.ps1 `
+        -FeatureArea responses `
+        -InputPath ./artifacts/inherited/responses.17.inherited-document-sorted.openapi.json `
+        -OutputDirectory ./artifacts/final
+
+    Reads the retained inherited artifact and writes the finalization outputs
+    directly to ./artifacts/final. Place any policy to apply in that directory.
 #>
 
 #Requires -Version 7.0
 
-[CmdletBinding()]
+[CmdletBinding(DefaultParameterSetName = "Root")]
 param(
     [Parameter()]
     [string]$FeatureArea,
@@ -40,8 +67,11 @@ param(
     [Parameter()]
     [string]$InputPath,
 
-    [Parameter()]
-    [string]$OutputRoot
+    [Parameter(ParameterSetName = "Root")]
+    [string]$OutputRoot,
+
+    [Parameter(Mandatory = $true, ParameterSetName = "Directory")]
+    [string]$OutputDirectory
 )
 
 $ErrorActionPreference = "Stop"
@@ -54,6 +84,7 @@ $script:PipelineDirectory = Join-Path $PSScriptRoot "pipeline"
 $script:DefaultOutputRoot = Join-Path $script:RepositoryRoot "specification" "openapi"
 
 function Invoke-OpenApiFinalization {
+    [CmdletBinding(DefaultParameterSetName = "Root")]
     param(
         [Parameter(Mandatory = $true)]
         [string]$FeatureArea,
@@ -61,11 +92,20 @@ function Invoke-OpenApiFinalization {
         [Parameter()]
         [string]$InputPath,
 
-        [Parameter(Mandatory = $true)]
-        [string]$OutputRoot
+        [Parameter(Mandatory = $true, ParameterSetName = "Root")]
+        [string]$OutputRoot,
+
+        [Parameter(Mandatory = $true, ParameterSetName = "Directory")]
+        [string]$OutputDirectory
     )
 
-    $paths = Get-OpenApiArtifactPaths -FeatureArea $FeatureArea -OutputRoot $OutputRoot
+    $destination = if ($PSCmdlet.ParameterSetName -eq "Directory") {
+        @{ OutputDirectory = $OutputDirectory }
+    }
+    else {
+        @{ OutputRoot = $OutputRoot }
+    }
+    $paths = Get-OpenApiArtifactPaths -FeatureArea $FeatureArea @destination
     if ([string]::IsNullOrWhiteSpace($InputPath)) {
         $InputPath = $paths.Final
     }
@@ -128,11 +168,8 @@ if ($MyInvocation.InvocationName -ne ".") {
     if ([string]::IsNullOrWhiteSpace($FeatureArea)) {
         throw "FeatureArea is required."
     }
-    if ([string]::IsNullOrWhiteSpace($OutputRoot)) {
-        $OutputRoot = $script:DefaultOutputRoot
+    if ($PSCmdlet.ParameterSetName -eq "Root" -and [string]::IsNullOrWhiteSpace($OutputRoot)) {
+        $PSBoundParameters["OutputRoot"] = $script:DefaultOutputRoot
     }
-    $null = Invoke-OpenApiFinalization `
-        -FeatureArea $FeatureArea `
-        -InputPath $InputPath `
-        -OutputRoot $OutputRoot
+    $null = Invoke-OpenApiFinalization @PSBoundParameters
 }

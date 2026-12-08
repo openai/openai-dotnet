@@ -162,25 +162,56 @@ try {
     $alternateSource.paths["/alternate"] = $alternateSource.paths["/responses"]
     $null = $alternateSource.paths.Remove("/responses")
     $null = Write-OpenApiJsonFile -Document $alternateSource -Path $alternateSourcePath
-    $alternatePaths = Get-OpenApiArtifactPaths -FeatureArea "alternate" -OutputRoot $outputRoot
-    $null = [System.IO.Directory]::CreateDirectory($alternatePaths.OutputDirectory)
+    $alternateDirectory = Join-Path $outputRoot "alternate export"
+    $alternatePaths = Get-OpenApiArtifactPaths -FeatureArea "alternate" -OutputDirectory $alternateDirectory
     $null = Write-OpenApiJsonFile -Document ([ordered]@{ version = [long]1; groups = @() }) -Path $alternatePaths.PolicyComponentMap
 
-    Invoke-TopLevelPhase `
-        -ScriptPath (Join-Path $specificationScriptsDirectory "Generate-OpenApi.ps1") `
-        -Arguments @("-FeatureArea", "alternate", "-OperationId", "createAlternate", "-SpecificationPath", $alternateSourcePath, "-OutputRoot", $outputRoot)
-    Invoke-TopLevelPhase `
-        -ScriptPath (Join-Path $specificationScriptsDirectory "Inherit-OpenApi.ps1") `
-        -Arguments @("-FeatureArea", "alternate", "-OutputRoot", $outputRoot)
-    Invoke-TopLevelPhase `
-        -ScriptPath (Join-Path $specificationScriptsDirectory "Finalize-OpenApi.ps1") `
-        -Arguments @("-FeatureArea", "alternate", "-OutputRoot", $outputRoot)
+    Push-Location -LiteralPath $temporaryDirectory
+    try {
+        $arguments = @("-FeatureArea", "alternate", "-OutputDirectory", "./output/alternate export")
+        Invoke-TopLevelPhase `
+            -ScriptPath (Join-Path $specificationScriptsDirectory "Generate-OpenApi.ps1") `
+            -Arguments ($arguments + @("-OperationId", "createAlternate", "-SpecificationPath", $alternateSourcePath))
+        Assert-BytesEqual ([System.IO.File]::ReadAllBytes($alternatePaths.Componentized)) ([System.IO.File]::ReadAllBytes($alternatePaths.Final)) "Generate did not publish its alias in the exact directory."
+        Invoke-TopLevelPhase `
+            -ScriptPath (Join-Path $specificationScriptsDirectory "Inherit-OpenApi.ps1") `
+            -Arguments $arguments
+        Assert-BytesEqual ([System.IO.File]::ReadAllBytes($alternatePaths.DiscriminatorInheritedSorted)) ([System.IO.File]::ReadAllBytes($alternatePaths.Final)) "Inherit did not publish its alias in the exact directory."
+        Invoke-TopLevelPhase `
+            -ScriptPath (Join-Path $specificationScriptsDirectory "Finalize-OpenApi.ps1") `
+            -Arguments $arguments
+        Assert-BytesEqual ([System.IO.File]::ReadAllBytes($alternatePaths.Deduplicated)) ([System.IO.File]::ReadAllBytes($alternatePaths.Final)) "Finalize did not publish its alias in the exact directory."
+    }
+    finally {
+        Pop-Location
+    }
 
-    Assert-True ([System.IO.File]::Exists($alternatePaths.Final)) "Second feature alias was not created."
+    Assert-True ([System.IO.File]::Exists((Join-Path $alternateDirectory "alternate.openapi.json"))) "Second feature alias was not written directly to its destination."
+    Assert-True (-not [System.IO.Directory]::Exists((Join-Path $alternateDirectory "alternate"))) "An unexpected feature subdirectory was created."
     Assert-FeatureArtifactLayout -Paths $alternatePaths
     Assert-NestedFeatureHierarchy -Paths $alternatePaths -OperationId "createAlternate"
     Assert-BytesEqual $responsesFinalBytes ([System.IO.File]::ReadAllBytes($paths.Final)) "Running the second feature changed the Responses alias."
     Assert-True (-not [System.IO.File]::Exists((Join-Path $outputRoot "responses.openapi.json"))) "An artifact was written directly beneath the output root."
+
+    foreach ($phase in @("Generate", "Inherit", "Finalize")) {
+        $parameters = @{
+            FeatureArea = "responses"
+            OutputRoot = Join-Path $temporaryDirectory "conflicting-root"
+            OutputDirectory = Join-Path $temporaryDirectory "conflicting-directory"
+        }
+        if ($phase -eq "Generate") {
+            $parameters.OperationId = "createResponse"
+            $parameters.SpecificationPath = $sourcePath
+        }
+        try {
+            & (Join-Path $specificationScriptsDirectory "$phase-OpenApi.ps1") @parameters 6>$null
+            throw "$phase accepted both output options."
+        }
+        catch [System.Management.Automation.ParameterBindingException] {
+            Assert-True ($_.FullyQualifiedErrorId -like "AmbiguousParameterSet*") "$phase failed for a reason other than conflicting output options."
+        }
+        Assert-True (-not (Test-Path -LiteralPath $parameters.OutputRoot, $parameters.OutputDirectory | Where-Object { $_ })) "$phase created a destination despite conflicting options."
+    }
 
     Write-Host "[PASS] Generic phases chain through isolated feature aliases"
 }

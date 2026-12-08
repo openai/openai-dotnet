@@ -5,15 +5,15 @@
 
 .DESCRIPTION
     Extracts the selected operation and runs the OpenAPI transformation stages
-    through componentization. Every retained artifact is written beneath
-    <OutputRoot>/<FeatureArea> with a feature prefix and sequence number from 01
-    through 15. The componentized result is atomically published as
+    through componentization. Every retained artifact is written to the output
+    directory with a feature prefix and sequence number from 01 through 15.
+    The componentized result is atomically published as
     <FeatureArea>.openapi.json. Run Inherit-OpenApi.ps1 afterward; its retained
     artifacts continue the sequence at 16 and 17.
 
 .PARAMETER FeatureArea
-    Lowercase kebab-case feature name used for the output directory and artifact
-    prefix, for example 'responses' or 'chat-completions'.
+    Lowercase kebab-case feature name used as the artifact prefix, for example
+    'responses' or 'chat-completions'. Also names the subdirectory under OutputRoot.
 
 .PARAMETER OperationId
     Exact operationId to extract from the source specification.
@@ -27,7 +27,12 @@
 
 .PARAMETER OutputRoot
     Root directory beneath which the feature-area directory is created. Defaults
-    to specification/openapi.
+    to specification/openapi when neither output option is supplied.
+
+.PARAMETER OutputDirectory
+    Exact directory for all generated files. No feature subdirectory is appended.
+    Relative paths use the current PowerShell location. Cannot be combined with
+    OutputRoot. Does not change the source selected by SpecificationPath.
 
 .EXAMPLE
     ./scripts/specification/Generate-OpenApi.ps1 `
@@ -40,11 +45,21 @@
         -OperationId createChatCompletion `
         -Mode Both `
         -OutputRoot ./artifacts/openapi
+
+.EXAMPLE
+    ./scripts/specification/Generate-OpenApi.ps1 `
+        -FeatureArea responses `
+        -OperationId createResponse `
+        -OutputDirectory "./artifacts/responses export"
+
+    Writes the numbered artifacts and the responses.openapi.json alias directly
+    to the specified directory. Use the same output directory for inheritance
+    and finalization to continue from the alias.
 #>
 
 #Requires -Version 7.0
 
-[CmdletBinding()]
+[CmdletBinding(DefaultParameterSetName = "Root")]
 param(
     [Parameter()]
     [string]$FeatureArea,
@@ -59,8 +74,11 @@ param(
     [Parameter()]
     [string]$SpecificationPath,
 
-    [Parameter()]
-    [string]$OutputRoot
+    [Parameter(ParameterSetName = "Root")]
+    [string]$OutputRoot,
+
+    [Parameter(Mandatory = $true, ParameterSetName = "Directory")]
+    [string]$OutputDirectory
 )
 
 $ErrorActionPreference = "Stop"
@@ -74,6 +92,7 @@ $script:DefaultSpecificationPath = Join-Path $script:RepositoryRoot "specificati
 $script:DefaultOutputRoot = Join-Path $script:RepositoryRoot "specification" "openapi"
 
 function Invoke-OpenApiGeneration {
+    [CmdletBinding(DefaultParameterSetName = "Root")]
     param(
         [Parameter(Mandatory = $true)]
         [string]$FeatureArea,
@@ -88,8 +107,11 @@ function Invoke-OpenApiGeneration {
         [Parameter(Mandatory = $true)]
         [string]$SpecificationPath,
 
-        [Parameter(Mandatory = $true)]
-        [string]$OutputRoot
+        [Parameter(Mandatory = $true, ParameterSetName = "Root")]
+        [string]$OutputRoot,
+
+        [Parameter(Mandatory = $true, ParameterSetName = "Directory")]
+        [string]$OutputDirectory
     )
 
     Assert-OpenApiFeatureArea -FeatureArea $FeatureArea
@@ -128,7 +150,13 @@ function Invoke-OpenApiGeneration {
         $stageScriptPaths[$stageScriptName] = $stageScriptPath
     }
 
-    $paths = Get-OpenApiArtifactPaths -FeatureArea $FeatureArea -OutputRoot $OutputRoot
+    $destination = if ($PSCmdlet.ParameterSetName -eq "Directory") {
+        @{ OutputDirectory = $OutputDirectory }
+    }
+    else {
+        @{ OutputRoot = $OutputRoot }
+    }
+    $paths = Get-OpenApiArtifactPaths -FeatureArea $FeatureArea @destination
     $null = [System.IO.Directory]::CreateDirectory($paths.OutputDirectory)
 
     $null = & $stageScriptPaths["Extract-OpenApiRoute.ps1"] `
@@ -229,15 +257,10 @@ if ($MyInvocation.InvocationName -ne ".") {
         throw "OperationId is required."
     }
     if ([string]::IsNullOrWhiteSpace($SpecificationPath)) {
-        $SpecificationPath = $script:DefaultSpecificationPath
+        $PSBoundParameters["SpecificationPath"] = $script:DefaultSpecificationPath
     }
-    if ([string]::IsNullOrWhiteSpace($OutputRoot)) {
-        $OutputRoot = $script:DefaultOutputRoot
+    if ($PSCmdlet.ParameterSetName -eq "Root" -and [string]::IsNullOrWhiteSpace($OutputRoot)) {
+        $PSBoundParameters["OutputRoot"] = $script:DefaultOutputRoot
     }
-    $null = Invoke-OpenApiGeneration `
-        -FeatureArea $FeatureArea `
-        -OperationId $OperationId `
-        -Mode $Mode `
-        -SpecificationPath $SpecificationPath `
-        -OutputRoot $OutputRoot
+    $null = Invoke-OpenApiGeneration @PSBoundParameters
 }

@@ -3,40 +3,20 @@
 OpenAPI finalization uses two feature-scoped component maps. For the `responses`
 feature these are:
 
-- `responses.component-default-map.json` is generated from scratch on every run.
+- `responses.component-default-map.json` is generated from scratch on every finalization.
 - `responses.component-policy-map.json` is optional, maintained manually, and never modified by tooling.
 
-Run the three top-level phases in order:
+To apply a policy, put it in the directory where finalization writes the default
+map. For Responses, that directory is normally `specification/openapi/responses/`.
+After running generation and inheritance, finalize the inherited document to
+apply the maps and publish the deduplicated OpenAPI document:
 
 ```powershell
-./scripts/specification/Generate-OpenApi.ps1 `
-  -FeatureArea responses `
-  -OperationId createResponse
-./scripts/specification/Inherit-OpenApi.ps1 -FeatureArea responses
 ./scripts/specification/Finalize-OpenApi.ps1 -FeatureArea responses
 ```
 
-Each successful phase atomically publishes its result to
-`specification/openapi/<feature-area>/<feature-area>.openapi.json`. Generation
-produces the componentized document, inheritance prepares its model bases and
-derived models, and finalization applies the component maps. Inherit and Finalize
-read the alias by default, so the commands above can be run in sequence without
-specifying intermediate filenames. Numbered artifacts 01 through 18 remain
-available as an audit trail.
-
-Component maps are control files rather than transformation snapshots, so they
-remain unnumbered. The final alias also remains unnumbered so consumers have one
-stable path regardless of the most recently completed phase.
-
-All phases accept `-OutputRoot`, defaulting to `specification/openapi`, and
-always append the required lowercase kebab-case `-FeatureArea`. Inherit and
-Finalize accept `-InputPath` when a different input is needed, but their outputs
-remain under the selected feature directory. Generate also requires the exact
-`-OperationId` to extract and accepts `-Mode RequestBody|Responses|Both`.
-
-The former Responses-specific scripts and root-level Responses artifacts are no
-longer supported. Responses outputs now live under
-`specification/openapi/responses/`.
+For command options and examples, run
+`Get-Help ./scripts/specification/Finalize-OpenApi.ps1 -Full`.
 
 For stage-by-stage behavior and implementation details, see
 [OpenAPI Pipeline Design](OpenApiPipelineDesign.md). This guide focuses on
