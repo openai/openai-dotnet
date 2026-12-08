@@ -200,6 +200,33 @@ try {
         Assert-Throws { ConvertTo-ComponentizedOpenApiDocument -Document $source } "*#/components/schemas/Unnormalized/type*"
     }
 
+    Invoke-Test "operation parameter schemas use the parameter location and name" {
+        $source = Read-TestJsonFixture -RelativePath "Componentize-OpenApiObjectSchemas/source.openapi.json"
+        $source.paths["/widgets"].post["parameters"] = @(foreach ($location in @("query", "header")) {
+            [ordered]@{
+                in = $location
+                name = "include"
+                description = "Additional fields to include."
+                schema = [ordered]@{
+                    type = "array"
+                    items = [ordered]@{ type = "string"; enum = @("details", "metadata") }
+                }
+            }
+        })
+
+        $result = ConvertTo-ComponentizedOpenApiDocument -Document $source
+        $parameters = $result.Document.paths["/widgets"].post.parameters
+        Assert-Equal 2 $parameters.Count "Operation parameters were lost."
+        foreach ($parameter in $parameters) {
+            $name = "createWidget_$($parameter.in)Parameter_Include_array_item_enum"
+            Assert-Equal "include" $parameter.name "Parameter name changed."
+            Assert-Equal "Additional fields to include." $parameter.description "Parameter metadata changed."
+            Assert-Equal "array" $parameter.schema.type "Parameter array shape changed."
+            Assert-Equal "#/components/schemas/$name" $parameter.schema.items.'$ref' "Parameter items did not reference the named enum."
+            Assert-Sequence @("details", "metadata") @($result.Document.components.schemas[$name].enum) "Parameter enum values changed."
+        }
+    }
+
     Invoke-Test "nested discriminator bases inherit their outer identity and retain inner mappings" {
         $cases = Read-TestJsonFixture -RelativePath "Add-OpenApiOneOfDiscriminators/cases.schema.json"
         $hierarchy = Get-TestFixtureCase -Cases $cases -Name "nestedHierarchy"

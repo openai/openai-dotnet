@@ -1044,7 +1044,27 @@ function Get-OpenApiCandidateNamingContext {
         $rootSegments.Add((New-OpenApiComponentNameSegment `
             -Kind Operation `
             -Value $operationPrefix))
-        if ($candidateTokens -ccontains "requestBody") {
+        if ($candidateTokens.Count -ge 6 -and $candidateTokens[3] -ceq "parameters") {
+            $parameterPointer = "#/" + (($candidateTokens[0..4] | ForEach-Object { ConvertTo-JsonPointerToken -Token $_ }) -join "/")
+            $parameter = Resolve-LocalJsonPointer -Document $Document -Pointer $parameterPointer
+            $location = Get-JsonPropertyValue -Object $parameter -Name "in"
+            $name = Get-JsonPropertyValue -Object $parameter -Name "name"
+            if ($location -isnot [string] -or $name -isnot [string]) {
+                throw "Operation parameter at '$parameterPointer' must define 'in' and 'name' before component naming."
+            }
+            $locationToken = ConvertTo-OpenApiLowerCamelNameToken -Value $location
+            $nameToken = ConvertTo-OpenApiComponentNameToken -Value $name
+            if ($locationToken.Length -eq 0 -or $nameToken.Length -eq 0) {
+                throw "Operation parameter at '$parameterPointer' must have nameable 'in' and 'name' values before component naming."
+            }
+            $rootSegments.Add((New-OpenApiComponentNameSegment `
+                -Kind Context `
+                -Value "${locationToken}Parameter"))
+            $rootSegments.Add((New-OpenApiComponentNameSegment `
+                -Kind Api `
+                -Value $nameToken))
+        }
+        elseif ($candidateTokens -ccontains "requestBody") {
             $rootSegments.Add((New-OpenApiComponentNameSegment `
                 -Kind Context `
                 -Value "request"))
@@ -1067,7 +1087,7 @@ function Get-OpenApiCandidateNamingContext {
                 -Value $statusToken))
         }
         else {
-            throw "Schema candidate '$($Candidate.Pointer)' is under an operation but not beneath requestBody or responses."
+            throw "Schema candidate '$($Candidate.Pointer)' is under an operation but not beneath parameters, requestBody, or responses."
         }
         $schemaIndex = [Array]::IndexOf($candidateTokens, "schema")
         $startIndex = if ($schemaIndex -ge 0) { $schemaIndex + 1 } else { 3 }
