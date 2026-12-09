@@ -1,0 +1,230 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenAI API",
+    "version": "2.3.0",
+    "termsOfService": "https://openai.com/policies/terms-of-use",
+    "contact": {
+      "name": "OpenAI Support",
+      "url": "https://help.openai.com/"
+    },
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.openai.com/v1"
+    }
+  ],
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Responses"
+    }
+  ],
+  "paths": {
+    "/responses/{response_id}": {
+      "delete": {
+        "operationId": "deleteResponse",
+        "tags": [
+          "Responses"
+        ],
+        "summary": "Delete a model response",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "response_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/deleteResponse_response_200_object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/deleteResponse_response_404_object"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The request was rejected because a rate limit was exceeded.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/deleteResponse_response_404_object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "deleteResponse_response_200_object": {
+        "type": "object",
+        "required": [
+          "deleted",
+          "id",
+          "object"
+        ],
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "$ref": "#/components/schemas/deleteResponse_response_200_object_Object_enum"
+          }
+        }
+      },
+      "deleteResponse_response_200_object_Object_enum": {
+        "type": "string",
+        "enum": [
+          "response.deleted"
+        ]
+      },
+      "deleteResponse_response_404_object": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/deleteResponse_response_404_object_Error_object"
+          }
+        }
+      },
+      "deleteResponse_response_404_object_Error_object": {
+        "type": "object",
+        "required": [
+          "type",
+          "code",
+          "message",
+          "param"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "param": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "misalignment": {
+            "$ref": "#/components/schemas/deleteResponse_response_404_object_Error_object_Misalignment_object"
+          }
+        }
+      },
+      "deleteResponse_response_404_object_Error_object_Misalignment_object": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "detailed_explanation": {
+            "type": "string"
+          },
+          "error_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/deleteResponse_response_404_object_Error_object_Misalignment_object_ErrorType_enum"
+              }
+            ]
+          },
+          "review_target": {
+            "anyOf": [
+              {
+                "type": "string",
+                "not": {}
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "steer": {
+            "$ref": "#/components/schemas/deleteResponse_response_404_object_Error_object_Misalignment_object_Steer_object"
+          }
+        }
+      },
+      "deleteResponse_response_404_object_Error_object_Misalignment_object_ErrorType_enum": {
+        "type": "string",
+        "enum": [
+          "other",
+          "potentially_unintended_data_access",
+          "potentially_unintended_data_transfer",
+          "potentially_unintended_destructive_activity"
+        ]
+      },
+      "deleteResponse_response_404_object_Error_object_Misalignment_object_Steer_object": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

@@ -1,0 +1,1788 @@
+import "@typespec/http";
+import "@typespec/openapi";
+import "@typespec/openapi3";
+
+using Http;
+using OpenAPI;
+
+@service(#{ title: "OpenAI API" })
+@info(#{
+  version: "2.3.0",
+  contact: #{ name: "OpenAI Support", url: "https://help.openai.com/" },
+  license: #{ name: "MIT", identifier: "MIT" },
+  termsOfService: "https://openai.com/policies/terms-of-use",
+})
+@server("https://api.openai.com/v1")
+@tagMetadata(#[#{ name: "Responses" }])
+namespace OpenAI;
+
+enum listInputItems_queryParameter_Order_enum {
+  asc,
+  desc,
+}
+
+enum listInputItems_queryParameter_Include_array_item_enum {
+  `code_interpreter_call.outputs`,
+  `computer_call_output.output.image_url`,
+  `file_search_call.results`,
+  `message.input_image.image_url`,
+  `message.output_text.logprobs`,
+  `reasoning.encrypted_content`,
+  `web_search_call.action.sources`,
+  `web_search_call.results`,
+}
+
+model listInputItems_response_200_object {
+  data: listInputItems_response_200_object_Data_array_item_union[];
+  first_id: string;
+  has_more: boolean;
+  last_id: string;
+  object: listInputItems_response_200_object_Object_enum;
+}
+
+@oneOf
+union listInputItems_response_200_object_Data_array_item_union {
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject1,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject2,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject3,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject4,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject5,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject6,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject7,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject8,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject9,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject10,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject11,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject12,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject13,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject14,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject15,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject16,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject17,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject18,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject19,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject20,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject21,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject22,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject23,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject24,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject25,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject26,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject27,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject28,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject29,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject30,
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject1 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject1 {
+  type: "message";
+  content: listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject[];
+  id: string;
+  role: listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Role_enum;
+  status?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Status_enum;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject {
+  type: "input_file";
+  detail?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile_Detail_enum;
+  file_data?: string;
+  file_id?: string | null;
+  file_url?: url;
+  filename?: string;
+  prompt_cache_breakpoint?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile_PromptCacheBreakpoint_object;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile_Detail_enum {
+  auto,
+  high,
+  low,
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile_PromptCacheBreakpoint_object {
+  mode: listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile_PromptCacheBreakpoint_object_Mode_enum;
+  ttl?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile_PromptCacheBreakpoint_object_Ttl_enum;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile_PromptCacheBreakpoint_object_Mode_enum {
+  explicit,
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile_PromptCacheBreakpoint_object_Ttl_enum {
+  `12h`,
+  `30m`,
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputImage
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject {
+  type: "input_image";
+  detail: listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputImage_Detail_enum;
+  file_id?: string | null;
+  image_url?: url | null;
+  prompt_cache_breakpoint?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile_PromptCacheBreakpoint_object;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputImage_Detail_enum {
+  auto,
+  high,
+  low,
+  original,
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputText
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject {
+  type: "input_text";
+  text: string;
+  prompt_cache_breakpoint?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile_PromptCacheBreakpoint_object;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Role_enum {
+  developer,
+  system,
+  user,
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Status_enum {
+  completed,
+  in_progress,
+  incomplete,
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject2 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject2 {
+  type: "message";
+  content: listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject[];
+  id: string;
+  role: listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Role_enum;
+  status: listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Status_enum;
+  phase?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Phase_enum
+    | null;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject {
+  type: "output_text";
+  annotations: listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Annotations_array_item_discriminatedObject[];
+  logprobs: listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Logprobs_array_item_object[];
+  text: string;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Annotations_array_item_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Annotations_array_item_discriminatedObject_typeOfContainerFileCitation
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Annotations_array_item_discriminatedObject {
+  type: "container_file_citation";
+  container_id: string;
+  end_index: integer;
+  file_id: string;
+  filename: string;
+  start_index: integer;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Annotations_array_item_discriminatedObject_typeOfFileCitation
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Annotations_array_item_discriminatedObject {
+  type: "file_citation";
+  file_id: string;
+  filename: string;
+  index: integer;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Annotations_array_item_discriminatedObject_typeOfFilePath
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Annotations_array_item_discriminatedObject {
+  type: "file_path";
+  file_id: string;
+  index: integer;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Annotations_array_item_discriminatedObject_typeOfUrlCitation
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Annotations_array_item_discriminatedObject {
+  type: "url_citation";
+  end_index: integer;
+  start_index: integer;
+  title: string;
+  url: url;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Logprobs_array_item_object {
+  bytes: integer[];
+  logprob: numeric;
+  token: string;
+  top_logprobs: listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Logprobs_array_item_object_TopLogprobs_array_item_object[];
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Logprobs_array_item_object_TopLogprobs_array_item_object {
+  bytes: integer[];
+  logprob: numeric;
+  token: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfRefusal
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject {
+  type: "refusal";
+  refusal: string;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Role_enum {
+  assistant,
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Phase_enum {
+  commentary,
+  final_answer,
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject3 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject3_typeOfFileSearchCall
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject3 {
+  type: "file_search_call";
+  id: string;
+  queries: string[];
+  status: listInputItems_response_200_object_Data_array_item_union_discriminatedObject3_typeOfFileSearchCall_Status_enum;
+  results?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject3_typeOfFileSearchCall_Results_array_item_object[]
+    | null;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject3_typeOfFileSearchCall_Status_enum {
+  completed,
+  failed,
+  in_progress,
+  incomplete,
+  searching,
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject3_typeOfFileSearchCall_Results_array_item_object {
+  attributes?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject3_typeOfFileSearchCall_Results_array_item_object_Attributes_dictionary
+    | null;
+  file_id?: string;
+  filename?: string;
+  score?: float32;
+  text?: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject3_typeOfFileSearchCall_Results_array_item_object_Attributes_dictionary {
+  ...Record<listInputItems_response_200_object_Data_array_item_union_discriminatedObject3_typeOfFileSearchCall_Results_array_item_object_Attributes_dictionary_value_union>;
+}
+
+@oneOf
+union listInputItems_response_200_object_Data_array_item_union_discriminatedObject3_typeOfFileSearchCall_Results_array_item_object_Attributes_dictionary_value_union {
+  boolean,
+  numeric,
+  string,
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject4 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject4 {
+  type: "computer_call";
+  call_id: string;
+  id: string;
+  pending_safety_checks: listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_PendingSafetyChecks_array_item_object[];
+  status: listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Status_enum;
+  action?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject;
+  actions?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject[];
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_PendingSafetyChecks_array_item_object {
+  id: string;
+  code?: string | null;
+  message?: string | null;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfClick
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject {
+  type: "click";
+  button: listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfClick_Button_enum;
+  x: integer;
+  y: integer;
+  keys?: string[] | null;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfClick_Button_enum {
+  back,
+  forward,
+  left,
+  right,
+  wheel,
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfDoubleClick
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject {
+  type: "double_click";
+  keys: string[] | null;
+  x: integer;
+  y: integer;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfDrag
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject {
+  type: "drag";
+  path: listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfDrag_Path_array_item_object[];
+  keys?: string[] | null;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfDrag_Path_array_item_object {
+  x: integer;
+  y: integer;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfKeypress
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject {
+  type: "keypress";
+  keys: string[];
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfMove
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject {
+  type: "move";
+  x: integer;
+  y: integer;
+  keys?: string[] | null;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfScreenshot
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject {
+  type: "screenshot";
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfScroll
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject {
+  type: "scroll";
+  scroll_x: integer;
+  scroll_y: integer;
+  x: integer;
+  y: integer;
+  keys?: string[] | null;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfType
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject {
+  type: "type";
+  text: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfWait
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject {
+  type: "wait";
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject5 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject5_typeOfComputerCallOutput
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject5 {
+  type: "computer_call_output";
+  call_id: string;
+  id: string;
+  output: listInputItems_response_200_object_Data_array_item_union_discriminatedObject5_typeOfComputerCallOutput_Output_discriminatedObject;
+  status: listInputItems_response_200_object_Data_array_item_union_discriminatedObject5_typeOfComputerCallOutput_Status_enum;
+  acknowledged_safety_checks?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_PendingSafetyChecks_array_item_object[];
+  created_by?: string;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject5_typeOfComputerCallOutput_Output_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject5_typeOfComputerCallOutput_Output_discriminatedObject_typeOfComputerScreenshot
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject5_typeOfComputerCallOutput_Output_discriminatedObject {
+  type: "computer_screenshot";
+  file_id?: string;
+  image_url?: url;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject5_typeOfComputerCallOutput_Status_enum {
+  completed,
+  incomplete,
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject6 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject6 {
+  type: "web_search_call";
+  id: string;
+  status: listInputItems_response_200_object_Data_array_item_union_discriminatedObject3_typeOfFileSearchCall_Status_enum;
+  action?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject_typeOfFindInPage
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject {
+  type: "find_in_page";
+  pattern: string;
+  url?: url | null;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject_typeOfOpenPage
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject {
+  type: "open_page";
+  url?: url | null;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject_typeOfSearch
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject {
+  type: "search";
+  queries?: string[];
+  #deprecated "deprecated"
+  query?: string;
+  sources?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject_typeOfSearch_Sources_array_item_discriminatedObject[];
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject_typeOfSearch_Sources_array_item_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject_typeOfSearch_Sources_array_item_discriminatedObject_typeOfUrl
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject_typeOfSearch_Sources_array_item_discriminatedObject {
+  type: "url";
+  url: url;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject7 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject7 {
+  type: "function_call";
+  arguments: string;
+  call_id: string;
+  id: string;
+  name: string;
+  status: listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Status_enum;
+  async?: boolean;
+  caller?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall_Caller_discriminatedObject
+    | null;
+  created_by?: string;
+  `namespace`?: string;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall_Caller_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall_Caller_discriminatedObject_typeOfDirect
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall_Caller_discriminatedObject {
+  type: "direct";
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall_Caller_discriminatedObject_typeOfProgram
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall_Caller_discriminatedObject {
+  type: "program";
+  caller_id: string;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject8 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject8 {
+  type: "function_call_output";
+  id: string;
+  output: listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput_Output_union;
+  status: listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Status_enum;
+  call_id?: string;
+  caller?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall_Caller_discriminatedObject
+    | null;
+  created_by?: string;
+  name?: string;
+  `namespace`?: string;
+}
+
+@oneOf
+union listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput_Output_union {
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject[],
+  string,
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject9 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject9_typeOfToolSearchCall
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject9 {
+  type: "tool_search_call";
+  arguments: unknown;
+  call_id: string | null;
+  execution: listInputItems_response_200_object_Data_array_item_union_discriminatedObject9_typeOfToolSearchCall_Execution_enum;
+  id: string;
+  status: listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Status_enum;
+  created_by?: string;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject9_typeOfToolSearchCall_Execution_enum {
+  client,
+  server,
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10 {
+  type: "tool_search_output";
+  call_id: string | null;
+  execution: listInputItems_response_200_object_Data_array_item_union_discriminatedObject9_typeOfToolSearchCall_Execution_enum;
+  id: string;
+  status: listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Status_enum;
+  tools: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject[];
+  created_by?: string;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfApplyPatch
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject {
+  type: "apply_patch";
+  allowed_callers?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfApplyPatch_AllowedCallers_array_item_enum[]
+    | null;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfApplyPatch_AllowedCallers_array_item_enum {
+  direct,
+  programmatic,
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCodeInterpreter
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject {
+  type: "code_interpreter";
+  container: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union;
+  allowed_callers?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfApplyPatch_AllowedCallers_array_item_enum[]
+    | null;
+}
+
+@oneOf
+union listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union {
+  string,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union_discriminatedObject,
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union_discriminatedObject_typeOfAuto
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union_discriminatedObject {
+  type: "auto";
+  file_ids?: string[];
+  memory_limit?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_MemoryLimit_enum
+    | null;
+  network_policy?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_NetworkPolicy_discriminatedObject;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfComputer
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject {
+  type: "computer";
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfComputerUsePreview
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject {
+  type: "computer_use_preview";
+  display_height: integer;
+  display_width: integer;
+  environment: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfComputerUsePreview_Environment_enum;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfComputerUsePreview_Environment_enum {
+  browser,
+  linux,
+  mac,
+  ubuntu,
+  windows,
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject {
+  type: "custom";
+  name: string;
+  allowed_callers?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfApplyPatch_AllowedCallers_array_item_enum[]
+    | null;
+  async?: boolean;
+  defer_loading?: boolean;
+  description?: string;
+  format?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject_typeOfGrammar
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject {
+  type: "grammar";
+  definition: string;
+  syntax: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject_typeOfGrammar_Syntax_enum;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject_typeOfGrammar_Syntax_enum {
+  lark,
+  regex,
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject_typeOfText
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject {
+  type: "text";
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFileSearch
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject {
+  type: "file_search";
+  vector_store_ids: string[];
+  filters?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFileSearch_Filters_dictionary
+    | null;
+  max_num_results?: integer;
+  ranking_options?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFileSearch_RankingOptions_object;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFileSearch_Filters_dictionary {
+  ...Record<unknown>;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFileSearch_RankingOptions_object {
+  hybrid_search?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFileSearch_RankingOptions_object_HybridSearch_object;
+  ranker?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFileSearch_RankingOptions_object_Ranker_enum;
+  score_threshold?: numeric;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFileSearch_RankingOptions_object_HybridSearch_object {
+  embedding_weight: numeric;
+  text_weight: numeric;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFileSearch_RankingOptions_object_Ranker_enum {
+  auto,
+  `default-2024-11-15`,
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFunction
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject {
+  type: "function";
+  name: string;
+  parameters:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFunction_Parameters_dictionary
+    | null;
+  strict: boolean | null;
+  allowed_callers?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfApplyPatch_AllowedCallers_array_item_enum[]
+    | null;
+  async?: boolean;
+  defer_loading?: boolean;
+  description?: string | null;
+  output_schema?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFunction_Parameters_dictionary
+    | null;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFunction_Parameters_dictionary {
+  ...Record<unknown>;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject {
+  type: "image_generation";
+  action?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Action_enum;
+  background?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Background_enum;
+  input_fidelity?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_InputFidelity_enum
+    | null;
+  input_image_mask?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_InputImageMask_object;
+  `model`?:
+    | string
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_Model_enum;
+  moderation?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_Moderation_enum;
+  output_compression?: integer;
+  output_format?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_OutputFormat_enum;
+  partial_images?: integer;
+  quality?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Quality_enum;
+  size?:
+    | string
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_Size_enum;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_InputFidelity_enum {
+  high,
+  low,
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_InputImageMask_object {
+  file_id?: string;
+  image_url?: string;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_Model_enum {
+  `gpt-image-1`,
+  `gpt-image-1-mini`,
+  `gpt-image-1.5`,
+  `gpt-image-2`,
+  `gpt-image-2-2026-04-21`,
+  `gpt-image-2.5-flare`,
+  `gpt-image-2.5-flare-2026-09-08`,
+  `gpt-image-2.5-sunburst`,
+  `gpt-image-2.5-sunburst-2026-09-08`,
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_Moderation_enum {
+  auto,
+  low,
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_Size_enum {
+  `1024x1024`,
+  `1024x1536`,
+  `1536x1024`,
+  auto,
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfLocalShell
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject {
+  type: "local_shell";
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject {
+  type: "mcp";
+  server_label: string;
+  allowed_callers?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfApplyPatch_AllowedCallers_array_item_enum[]
+    | null;
+  allowed_tools?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_AllowedTools_union
+    | null;
+  authorization?: string;
+  connector_id?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_ConnectorId_enum;
+  defer_loading?: boolean;
+  headers?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject19_typeOfLocalShellCall_Action_discriminatedObject_typeOfExec_Env_dictionary
+    | null;
+  require_approval?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_RequireApproval_union
+    | null;
+  server_description?: string;
+  server_url?: url;
+  tunnel_id?: string;
+}
+
+@oneOf
+union listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_AllowedTools_union {
+  string[],
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_AllowedTools_union_object,
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_AllowedTools_union_object {
+  read_only?: boolean;
+  tool_names?: string[];
+}
+
+#deprecated "deprecated"
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_ConnectorId_enum {
+  connector_dropbox,
+  connector_gmail,
+  connector_googlecalendar,
+  connector_googledrive,
+  connector_microsoftteams,
+  connector_outlookcalendar,
+  connector_outlookemail,
+  connector_sharepoint,
+}
+
+@oneOf
+union listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_RequireApproval_union {
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_RequireApproval_union_object,
+  listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_RequireApproval_union_enum,
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_RequireApproval_union_object {
+  always?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_AllowedTools_union_object;
+  `never`?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_AllowedTools_union_object;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_RequireApproval_union_enum {
+  always,
+  `never`,
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject {
+  type: "namespace";
+  description: string;
+  name: string;
+  tools: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject[];
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfCustom
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject {
+  type: "custom";
+  name: string;
+  allowed_callers?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfApplyPatch_AllowedCallers_array_item_enum[]
+    | null;
+  async?: boolean;
+  defer_loading?: boolean;
+  description?: string;
+  format?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfFunction
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject {
+  type: "function";
+  name: string;
+  allowed_callers?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfApplyPatch_AllowedCallers_array_item_enum[]
+    | null;
+  async?: boolean;
+  defer_loading?: boolean;
+  description?: string | null;
+  output_schema?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFunction_Parameters_dictionary
+    | null;
+  parameters?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfToolSearch_Parameters_object
+    | null;
+  strict?: boolean | null;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfProgrammaticToolCalling
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject {
+  type: "programmatic_tool_calling";
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject {
+  type: "shell";
+  allowed_callers?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfApplyPatch_AllowedCallers_array_item_enum[]
+    | null;
+  environment?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject
+    | null;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject {
+  type: "container_auto";
+  file_ids?: string[];
+  memory_limit?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_MemoryLimit_enum
+    | null;
+  network_policy?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_NetworkPolicy_discriminatedObject;
+  skills?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject[];
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_MemoryLimit_enum {
+  `16g`,
+  `1g`,
+  `4g`,
+  `64g`,
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_NetworkPolicy_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_NetworkPolicy_discriminatedObject_typeOfAllowlist
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_NetworkPolicy_discriminatedObject {
+  type: "allowlist";
+  allowed_domains: string[];
+  domain_secrets?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_NetworkPolicy_discriminatedObject_typeOfAllowlist_DomainSecrets_array_item_object[];
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_NetworkPolicy_discriminatedObject_typeOfAllowlist_DomainSecrets_array_item_object {
+  domain: string;
+  name: string;
+  value: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_NetworkPolicy_discriminatedObject_typeOfDisabled
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_NetworkPolicy_discriminatedObject {
+  type: "disabled";
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfInline
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject {
+  type: "inline";
+  description: string;
+  name: string;
+  source: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfInline_Source_discriminatedObject;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfInline_Source_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfInline_Source_discriminatedObject_typeOfBase64
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfInline_Source_discriminatedObject {
+  type: "base64";
+  data: string;
+  media_type: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfInline_Source_discriminatedObject_typeOfBase64_MediaType_enum;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfInline_Source_discriminatedObject_typeOfBase64_MediaType_enum {
+  `application/zip`,
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfSkillReference
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject {
+  type: "skill_reference";
+  skill_id: string;
+  version?: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerReference
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject {
+  type: "container_reference";
+  container_id: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfLocal
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject {
+  type: "local";
+  skills?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfLocal_Skills_array_item_object[];
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfLocal_Skills_array_item_object {
+  description: string;
+  name: string;
+  path: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfToolSearch
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject {
+  type: "tool_search";
+  description?: string | null;
+  execution?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject9_typeOfToolSearchCall_Execution_enum;
+  parameters?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfToolSearch_Parameters_object
+    | null;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfToolSearch_Parameters_object {}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject {
+  type: "web_search";
+  external_web_access?: boolean;
+  filters?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch_Filters_object
+    | null;
+  search_context_size?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch_SearchContextSize_enum;
+  user_location?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch_UserLocation_discriminatedObject
+    | null;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch_Filters_object {
+  allowed_domains?: string[] | null;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch_SearchContextSize_enum {
+  high,
+  low,
+  medium,
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch_UserLocation_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch_UserLocation_discriminatedObject_typeOfApproximate
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch_UserLocation_discriminatedObject {
+  type: "approximate";
+  city?: string | null;
+  country?: string | null;
+  region?: string | null;
+  timezone?: string | null;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearchPreview
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject {
+  type: "web_search_preview";
+  search_content_types?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearchPreview_SearchContentTypes_array_item_enum[];
+  search_context_size?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch_SearchContextSize_enum;
+  user_location?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch_UserLocation_discriminatedObject
+    | null;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearchPreview_SearchContentTypes_array_item_enum {
+  image,
+  text,
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject11 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject11 {
+  type: "additional_tools";
+  id: string;
+  role: listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Role_enum;
+  tools: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject[];
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Role_enum {
+  assistant,
+  critic,
+  developer,
+  discriminator,
+  system,
+  tool,
+  `unknown`,
+  user,
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject12 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject12 {
+  type: "configuration_update";
+  id: string;
+  reasoning?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Reasoning_object;
+  text?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Text_object;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Reasoning_object {
+  effort?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Reasoning_object_Effort_enum
+    | null;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Reasoning_object_Effort_enum {
+  high,
+  low,
+  max,
+  medium,
+  minimal,
+  none,
+  xhigh,
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Text_object {
+  format: listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Text_object_Format_discriminatedObject;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Text_object_Format_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Text_object_Format_discriminatedObject_typeOfJsonSchema
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Text_object_Format_discriminatedObject {
+  type: "json_schema";
+  name: string;
+  schema: listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFileSearch_Filters_dictionary;
+  description?: string;
+  strict?: boolean | null;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Text_object_Format_discriminatedObject_typeOfText
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Text_object_Format_discriminatedObject {
+  type: "text";
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject13 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject13_typeOfReasoning
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject13 {
+  type: "reasoning";
+  id: string;
+  summary: listInputItems_response_200_object_Data_array_item_union_discriminatedObject13_typeOfReasoning_Summary_array_item_discriminatedObject[];
+  content?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject13_typeOfReasoning_Content_array_item_discriminatedObject[];
+  encrypted_content?: string | null;
+  status?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Status_enum;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject13_typeOfReasoning_Summary_array_item_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject13_typeOfReasoning_Summary_array_item_discriminatedObject_typeOfSummaryText
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject13_typeOfReasoning_Summary_array_item_discriminatedObject {
+  type: "summary_text";
+  text: string;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject13_typeOfReasoning_Content_array_item_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject13_typeOfReasoning_Content_array_item_discriminatedObject_typeOfReasoningText
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject13_typeOfReasoning_Content_array_item_discriminatedObject {
+  type: "reasoning_text";
+  text: string;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject14 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject14_typeOfProgram
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject14 {
+  type: "program";
+  call_id: string;
+  code: string;
+  fingerprint: string;
+  id: string;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject15 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject15_typeOfProgramOutput
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject15 {
+  type: "program_output";
+  call_id: string;
+  id: string;
+  result: string;
+  status: listInputItems_response_200_object_Data_array_item_union_discriminatedObject5_typeOfComputerCallOutput_Status_enum;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject16 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject16_typeOfCompaction
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject16 {
+  type: "compaction";
+  encrypted_content: string;
+  id: string;
+  created_by?: string;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject17 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject17 {
+  type: "image_generation_call";
+  id: string;
+  result: string | null;
+  status: listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Status_enum;
+  action?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Action_enum
+    | null;
+  background?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Background_enum
+    | null;
+  error?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Error_object;
+  output_format?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_OutputFormat_enum
+    | null;
+  quality?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Quality_enum
+    | null;
+  revised_prompt?: string | null;
+  size?:
+    | string
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Size_enum
+    | null;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Status_enum {
+  completed,
+  failed,
+  generating,
+  in_progress,
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Action_enum {
+  auto,
+  edit,
+  generate,
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Background_enum {
+  auto,
+  opaque,
+  transparent,
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Error_object {
+  type: string;
+  code: string | null;
+  message: string;
+  param: string | null;
+  moderation_details?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Error_object_ModerationDetails_object;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Error_object_ModerationDetails_object {
+  categories: string[];
+  moderation_stage: listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Error_object_ModerationDetails_object_ModerationStage_enum;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Error_object_ModerationDetails_object_ModerationStage_enum {
+  input,
+  output,
+  `unknown`,
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_OutputFormat_enum {
+  jpeg,
+  png,
+  webp,
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Quality_enum {
+  auto,
+  high,
+  low,
+  max,
+  medium,
+  xhigh,
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Size_enum {
+  `1024x1024`,
+  `1024x1536`,
+  `1536x1024`,
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject18 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject18_typeOfCodeInterpreterCall
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject18 {
+  type: "code_interpreter_call";
+  code: string | null;
+  container_id: string;
+  id: string;
+  outputs:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject18_typeOfCodeInterpreterCall_Outputs_array_item_discriminatedObject[]
+    | null;
+  status: listInputItems_response_200_object_Data_array_item_union_discriminatedObject18_typeOfCodeInterpreterCall_Status_enum;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject18_typeOfCodeInterpreterCall_Outputs_array_item_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject18_typeOfCodeInterpreterCall_Outputs_array_item_discriminatedObject_typeOfImage
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject18_typeOfCodeInterpreterCall_Outputs_array_item_discriminatedObject {
+  type: "image";
+  url: url;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject18_typeOfCodeInterpreterCall_Outputs_array_item_discriminatedObject_typeOfLogs
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject18_typeOfCodeInterpreterCall_Outputs_array_item_discriminatedObject {
+  type: "logs";
+  logs: string;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject18_typeOfCodeInterpreterCall_Status_enum {
+  completed,
+  failed,
+  in_progress,
+  incomplete,
+  interpreting,
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject19 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject19_typeOfLocalShellCall
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject19 {
+  type: "local_shell_call";
+  action: listInputItems_response_200_object_Data_array_item_union_discriminatedObject19_typeOfLocalShellCall_Action_discriminatedObject;
+  call_id: string;
+  id: string;
+  status: listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Status_enum;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject19_typeOfLocalShellCall_Action_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject19_typeOfLocalShellCall_Action_discriminatedObject_typeOfExec
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject19_typeOfLocalShellCall_Action_discriminatedObject {
+  type: "exec";
+  command: string[];
+  env: listInputItems_response_200_object_Data_array_item_union_discriminatedObject19_typeOfLocalShellCall_Action_discriminatedObject_typeOfExec_Env_dictionary;
+  timeout_ms?: integer | null;
+  user?: string | null;
+  working_directory?: string | null;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject19_typeOfLocalShellCall_Action_discriminatedObject_typeOfExec_Env_dictionary {
+  ...Record<string>;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject20 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject20_typeOfLocalShellCallOutput
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject20 {
+  type: "local_shell_call_output";
+  id: string;
+  output: string;
+  status?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Status_enum
+    | null;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject21 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject21 {
+  type: "shell_call";
+  action: listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall_Action_object;
+  call_id: string;
+  environment:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall_Environment_discriminatedObject
+    | null;
+  id: string;
+  status: listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Status_enum;
+  caller?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall_Caller_discriminatedObject
+    | null;
+  created_by?: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall_Action_object {
+  commands: string[];
+  max_output_length: integer | null;
+  timeout_ms: integer | null;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall_Environment_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall_Environment_discriminatedObject_typeOfContainerReference
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall_Environment_discriminatedObject {
+  type: "container_reference";
+  container_id: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall_Environment_discriminatedObject_typeOfLocal
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall_Environment_discriminatedObject {
+  type: "local";
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject22 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject22 {
+  type: "shell_call_output";
+  call_id: string;
+  id: string;
+  max_output_length: integer | null;
+  output: listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput_Output_array_item_object[];
+  status: listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Status_enum;
+  caller?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall_Caller_discriminatedObject
+    | null;
+  created_by?: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput_Output_array_item_object {
+  outcome: listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput_Output_array_item_object_Outcome_discriminatedObject;
+  stderr: string;
+  stdout: string;
+  created_by?: string;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput_Output_array_item_object_Outcome_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput_Output_array_item_object_Outcome_discriminatedObject_typeOfExit
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput_Output_array_item_object_Outcome_discriminatedObject {
+  type: "exit";
+  exit_code: integer;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput_Output_array_item_object_Outcome_discriminatedObject_typeOfTimeout
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput_Output_array_item_object_Outcome_discriminatedObject {
+  type: "timeout";
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject23 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject23 {
+  type: "apply_patch_call";
+  call_id: string;
+  id: string;
+  operation: listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Operation_discriminatedObject;
+  status: listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Status_enum;
+  caller?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall_Caller_discriminatedObject
+    | null;
+  created_by?: string;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Operation_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Operation_discriminatedObject_typeOfCreateFile
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Operation_discriminatedObject {
+  type: "create_file";
+  diff: string;
+  path: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Operation_discriminatedObject_typeOfDeleteFile
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Operation_discriminatedObject {
+  type: "delete_file";
+  path: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Operation_discriminatedObject_typeOfUpdateFile
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Operation_discriminatedObject {
+  type: "update_file";
+  diff: string;
+  path: string;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Status_enum {
+  completed,
+  in_progress,
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject24 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject24_typeOfApplyPatchCallOutput
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject24 {
+  type: "apply_patch_call_output";
+  call_id: string;
+  id: string;
+  status: listInputItems_response_200_object_Data_array_item_union_discriminatedObject24_typeOfApplyPatchCallOutput_Status_enum;
+  caller?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall_Caller_discriminatedObject
+    | null;
+  created_by?: string;
+  output?: string | null;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject24_typeOfApplyPatchCallOutput_Status_enum {
+  completed,
+  failed,
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject25 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject25_typeOfMcpListTools
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject25 {
+  type: "mcp_list_tools";
+  id: string;
+  server_label: string;
+  tools: listInputItems_response_200_object_Data_array_item_union_discriminatedObject25_typeOfMcpListTools_Tools_array_item_object[];
+  error?: string | null;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject25_typeOfMcpListTools_Tools_array_item_object {
+  input_schema: listInputItems_response_200_object_Data_array_item_union_discriminatedObject25_typeOfMcpListTools_Tools_array_item_object_InputSchema_object;
+  name: string;
+  annotations?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject25_typeOfMcpListTools_Tools_array_item_object_InputSchema_object
+    | null;
+  description?: string | null;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject25_typeOfMcpListTools_Tools_array_item_object_InputSchema_object {}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject26 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject26_typeOfMcpApprovalRequest
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject26 {
+  type: "mcp_approval_request";
+  arguments: string;
+  id: string;
+  name: string;
+  server_label: string;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject27 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject27_typeOfMcpApprovalResponse
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject27 {
+  type: "mcp_approval_response";
+  approval_request_id: string;
+  approve: boolean;
+  id: string;
+  reason?: string | null;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject28 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject28 {
+  type: "mcp_call";
+  arguments: string;
+  id: string;
+  name: string;
+  server_label: string;
+  approval_request_id?: string | null;
+  error?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall_Error_discriminatedObject
+    | null;
+  output?: string | null;
+  status?: listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall_Status_enum;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall_Error_discriminatedObject {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall_Error_discriminatedObject_typeOfHttpError
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall_Error_discriminatedObject {
+  type: "http_error";
+  code: integer;
+  message: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall_Error_discriminatedObject_typeOfMcpProtocolError
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall_Error_discriminatedObject {
+  type: "mcp_protocol_error";
+  code: integer;
+  message: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall_Error_discriminatedObject_typeOfMcpToolExecutionError
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall_Error_discriminatedObject {
+  type: "mcp_tool_execution_error";
+  content: unknown;
+}
+
+enum listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall_Status_enum {
+  calling,
+  completed,
+  failed,
+  in_progress,
+  incomplete,
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject29 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject29_typeOfCustomToolCall
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject29 {
+  type: "custom_tool_call";
+  call_id: string;
+  id: string;
+  input: string;
+  name: string;
+  status: listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Status_enum;
+  async?: boolean;
+  caller?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall_Caller_discriminatedObject
+    | null;
+  created_by?: string;
+  `namespace`?: string;
+}
+
+@discriminator("type")
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject30 {
+  type: string;
+}
+
+model listInputItems_response_200_object_Data_array_item_union_discriminatedObject30_typeOfCustomToolCallOutput
+  extends listInputItems_response_200_object_Data_array_item_union_discriminatedObject30 {
+  type: "custom_tool_call_output";
+  call_id: string;
+  id: string;
+  output: listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput_Output_union;
+  status: listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Status_enum;
+  caller?:
+    | listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall_Caller_discriminatedObject
+    | null;
+  created_by?: string;
+}
+
+enum listInputItems_response_200_object_Object_enum {
+  list,
+}
+
+@error
+model listInputItems_response_404_object {
+  error: listInputItems_response_404_object_Error_object;
+}
+
+model listInputItems_response_404_object_Error_object {
+  type: string;
+  code: string | null;
+  message: string;
+  param: string | null;
+  misalignment?: listInputItems_response_404_object_Error_object_Misalignment_object;
+}
+
+model listInputItems_response_404_object_Error_object_Misalignment_object {
+  detailed_explanation?: string;
+  error_type?:
+    | string
+    | listInputItems_response_404_object_Error_object_Misalignment_object_ErrorType_enum;
+  review_target?: string | null;
+  steer?: listInputItems_response_404_object_Error_object_Misalignment_object_Steer_object;
+}
+
+enum listInputItems_response_404_object_Error_object_Misalignment_object_ErrorType_enum {
+  other,
+  potentially_unintended_data_access,
+  potentially_unintended_data_transfer,
+  potentially_unintended_destructive_activity,
+}
+
+model listInputItems_response_404_object_Error_object_Misalignment_object_Steer_object {
+  message: string;
+}
+
+@tag("Responses")
+@route("/responses/{response_id}/input_items")
+@get
+@summary("List input items")
+op listInputItems(
+  @path response_id: string,
+  @query(#{ explode: true }) limit?: integer,
+  @query(#{ explode: true }) order?: listInputItems_queryParameter_Order_enum,
+  @query(#{ explode: true }) after?: string,
+  @query(#{ explode: true }) include?: listInputItems_queryParameter_Include_array_item_enum[],
+):
+  | listInputItems_response_200_object
+  | (NotFoundResponse & listInputItems_response_404_object)
+  | {
+      @statusCode statusCode: 429;
+      @header("Retry-After") RetryAfter?: integer;
+      @body body: listInputItems_response_404_object;
+    };

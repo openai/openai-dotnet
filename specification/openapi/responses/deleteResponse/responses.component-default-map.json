@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "deleteResponse_response_200_object",
+      "type": "duplicate",
+      "representative": "deleteResponse_response_200_object",
+      "fingerprint": "sha256:e98b203cb73b25ab4e3a968547125ac54e52d112af4d03f7faf1a5fef578ec3a",
+      "members": [
+        "deleteResponse_response_200_object"
+      ]
+    },
+    {
+      "id": "deleteResponse_response_200_object_Object_enum",
+      "type": "duplicate",
+      "representative": "deleteResponse_response_200_object_Object_enum",
+      "fingerprint": "sha256:11aa7629d25cd608c5fa7858a55a97ef51a7c28bb96a6fe1f8c30448d22a7483",
+      "members": [
+        "deleteResponse_response_200_object_Object_enum"
+      ]
+    },
+    {
+      "id": "deleteResponse_response_404_object",
+      "type": "duplicate",
+      "representative": "deleteResponse_response_404_object",
+      "fingerprint": "sha256:7db21d7c4d713bc1083af705bf1e8ac0f1ce2b3057782f2ae4a2652e0ba88b56",
+      "members": [
+        "deleteResponse_response_404_object",
+        "deleteResponse_response_429_object"
+      ]
+    },
+    {
+      "id": "deleteResponse_response_404_object_Error_object",
+      "type": "duplicate",
+      "representative": "deleteResponse_response_404_object_Error_object",
+      "fingerprint": "sha256:4a0024458bacbed37ef1ed4f5273bd8a498eb3f6c853ec57062f226810d3cecf",
+      "members": [
+        "deleteResponse_response_404_object_Error_object",
+        "deleteResponse_response_429_object_Error_object"
+      ]
+    },
+    {
+      "id": "deleteResponse_response_404_object_Error_object_Misalignment_object",
+      "type": "duplicate",
+      "representative": "deleteResponse_response_404_object_Error_object_Misalignment_object",
+      "fingerprint": "sha256:eda9055d47683247d37b7bd1aa128b01918bf8255cd8cc9234bcccd09a4368ed",
+      "members": [
+        "deleteResponse_response_404_object_Error_object_Misalignment_object",
+        "deleteResponse_response_429_object_Error_object_Misalignment_object"
+      ]
+    },
+    {
+      "id": "deleteResponse_response_404_object_Error_object_Misalignment_object_ErrorType_enum",
+      "type": "duplicate",
+      "representative": "deleteResponse_response_404_object_Error_object_Misalignment_object_ErrorType_enum",
+      "fingerprint": "sha256:96a7e92da7ce8d9abacbe4196a582f3150fc1885238f6971fd6101325f06cbcb",
+      "members": [
+        "deleteResponse_response_404_object_Error_object_Misalignment_object_ErrorType_enum",
+        "deleteResponse_response_429_object_Error_object_Misalignment_object_ErrorType_enum"
+      ]
+    },
+    {
+      "id": "deleteResponse_response_404_object_Error_object_Misalignment_object_Steer_object",
+      "type": "duplicate",
+      "representative": "deleteResponse_response_404_object_Error_object_Misalignment_object_Steer_object",
+      "fingerprint": "sha256:761b2a3c4f8b7a6a5c1bb554f3e67e308ff46c7676917f1429a7d4ea35692f36",
+      "members": [
+        "deleteResponse_response_404_object_Error_object_Misalignment_object_Steer_object",
+        "deleteResponse_response_429_object_Error_object_Misalignment_object_Steer_object"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2377 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "listInputItems_queryParameter_Order_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_queryParameter_Order_enum",
+      "fingerprint": "sha256:eb9847d91c966ff3c1d39e64d8e768f3d8fdb1669365fc22c5444c1008943560",
+      "members": [
+        "listInputItems_queryParameter_Order_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_queryParameter_Include_array_item_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_queryParameter_Include_array_item_enum",
+      "fingerprint": "sha256:22ca9abdbf221c6f61ece9cd8fd316b1605f35e02d62625d1261aba1affc5916",
+      "members": [
+        "listInputItems_queryParameter_Include_array_item_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object",
+      "fingerprint": "sha256:f508900407dc805b1cb5eac5744c4b17e7d278a30efe5e397f0939ee503a8497",
+      "members": [
+        "listInputItems_response_200_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union",
+      "fingerprint": "sha256:eca3b122b33d5af7c0e34275f294cad6fdbacee870217e1be2a54b549ea17868",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1",
+      "fingerprint": "sha256:17da85363910bc4588304d613eba11a4bc55f2439944c00fea3a7fd059c4c06f",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage",
+      "fingerprint": "sha256:f773966deee562f4007dcb9d5b28a9e292fd90b11056f1604daf0afb80bb8b34",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject",
+      "fingerprint": "sha256:96f98a3690acf8e16846e1bf22323b5982bdb5d5557d1421d083b04a73eb0049",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput_Output_union_array_item_discriminatedObject",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30_typeOfCustomToolCallOutput_Output_union_array_item_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile",
+      "fingerprint": "sha256:5fc4dff602e592d8d1553a38570665131ba26ff5c03faf9722fcdda9e4dc54c8",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput_Output_union_array_item_discriminatedObject_typeOfInputFile",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30_typeOfCustomToolCallOutput_Output_union_array_item_discriminatedObject_typeOfInputFile"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile_Detail_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile_Detail_enum",
+      "fingerprint": "sha256:25c9febb30c8175c38a3800045b16c7529723b8596bd46fc8a659e8d9b1243f6",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile_Detail_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput_Output_union_array_item_discriminatedObject_typeOfInputFile_Detail_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30_typeOfCustomToolCallOutput_Output_union_array_item_discriminatedObject_typeOfInputFile_Detail_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile_PromptCacheBreakpoint_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile_PromptCacheBreakpoint_object",
+      "fingerprint": "sha256:c21ff33ad8f510920d46fba8c50a6309acd0ef1c934fa7e07f5032bdfa071d88",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile_PromptCacheBreakpoint_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputImage_PromptCacheBreakpoint_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputText_PromptCacheBreakpoint_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput_Output_union_array_item_discriminatedObject_typeOfInputFile_PromptCacheBreakpoint_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput_Output_union_array_item_discriminatedObject_typeOfInputImage_PromptCacheBreakpoint_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput_Output_union_array_item_discriminatedObject_typeOfInputText_PromptCacheBreakpoint_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30_typeOfCustomToolCallOutput_Output_union_array_item_discriminatedObject_typeOfInputFile_PromptCacheBreakpoint_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30_typeOfCustomToolCallOutput_Output_union_array_item_discriminatedObject_typeOfInputImage_PromptCacheBreakpoint_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30_typeOfCustomToolCallOutput_Output_union_array_item_discriminatedObject_typeOfInputText_PromptCacheBreakpoint_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile_PromptCacheBreakpoint_object_Mode_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile_PromptCacheBreakpoint_object_Mode_enum",
+      "fingerprint": "sha256:40fb882b242afbb1b1f6bf7198e449e8003d642a0b003b04bcbdf139ebff8a1e",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile_PromptCacheBreakpoint_object_Mode_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputImage_PromptCacheBreakpoint_object_Mode_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputText_PromptCacheBreakpoint_object_Mode_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput_Output_union_array_item_discriminatedObject_typeOfInputFile_PromptCacheBreakpoint_object_Mode_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput_Output_union_array_item_discriminatedObject_typeOfInputImage_PromptCacheBreakpoint_object_Mode_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput_Output_union_array_item_discriminatedObject_typeOfInputText_PromptCacheBreakpoint_object_Mode_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30_typeOfCustomToolCallOutput_Output_union_array_item_discriminatedObject_typeOfInputFile_PromptCacheBreakpoint_object_Mode_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30_typeOfCustomToolCallOutput_Output_union_array_item_discriminatedObject_typeOfInputImage_PromptCacheBreakpoint_object_Mode_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30_typeOfCustomToolCallOutput_Output_union_array_item_discriminatedObject_typeOfInputText_PromptCacheBreakpoint_object_Mode_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile_PromptCacheBreakpoint_object_Ttl_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile_PromptCacheBreakpoint_object_Ttl_enum",
+      "fingerprint": "sha256:6dd3efd33e0854c138ae09931a50674d30a14dbd57109469b5041241b9086773",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputFile_PromptCacheBreakpoint_object_Ttl_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputImage_PromptCacheBreakpoint_object_Ttl_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputText_PromptCacheBreakpoint_object_Ttl_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput_Output_union_array_item_discriminatedObject_typeOfInputFile_PromptCacheBreakpoint_object_Ttl_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput_Output_union_array_item_discriminatedObject_typeOfInputImage_PromptCacheBreakpoint_object_Ttl_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput_Output_union_array_item_discriminatedObject_typeOfInputText_PromptCacheBreakpoint_object_Ttl_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30_typeOfCustomToolCallOutput_Output_union_array_item_discriminatedObject_typeOfInputFile_PromptCacheBreakpoint_object_Ttl_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30_typeOfCustomToolCallOutput_Output_union_array_item_discriminatedObject_typeOfInputImage_PromptCacheBreakpoint_object_Ttl_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30_typeOfCustomToolCallOutput_Output_union_array_item_discriminatedObject_typeOfInputText_PromptCacheBreakpoint_object_Ttl_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputImage",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputImage",
+      "fingerprint": "sha256:7bea408b36ab590bee9b951ae7081d9134cd68cf05d75146f5a4844554210542",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputImage",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput_Output_union_array_item_discriminatedObject_typeOfInputImage",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30_typeOfCustomToolCallOutput_Output_union_array_item_discriminatedObject_typeOfInputImage"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputImage_Detail_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputImage_Detail_enum",
+      "fingerprint": "sha256:8978270304e4fa9291b246c06e14ccb03df96d9c307bfc3a3f7ca434e11d2a83",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputImage_Detail_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput_Output_union_array_item_discriminatedObject_typeOfInputImage_Detail_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30_typeOfCustomToolCallOutput_Output_union_array_item_discriminatedObject_typeOfInputImage_Detail_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputText",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputText",
+      "fingerprint": "sha256:2481b74b9244574fedd5743ebef309b0fdef24db561f3e6ff4773e262ae0c522",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Content_array_item_discriminatedObject_typeOfInputText",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput_Output_union_array_item_discriminatedObject_typeOfInputText",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30_typeOfCustomToolCallOutput_Output_union_array_item_discriminatedObject_typeOfInputText"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Role_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Role_enum",
+      "fingerprint": "sha256:10e349479545c8ebe6957c69111d95121011eef8ead453cf1b39abfdea291955",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Role_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Status_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Status_enum",
+      "fingerprint": "sha256:44c60f1aa799a196e8ad8d5da8d47be5b4273acac69bc1bde1c4b21e73f9e9ba",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject1_typeOfMessage_Status_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Status_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Status_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall_Status_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput_Status_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject9_typeOfToolSearchCall_Status_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Status_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject13_typeOfReasoning_Status_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject19_typeOfLocalShellCall_Status_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject20_typeOfLocalShellCallOutput_Status_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall_Status_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput_Status_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject29_typeOfCustomToolCall_Status_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30_typeOfCustomToolCallOutput_Status_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2",
+      "fingerprint": "sha256:cb322c408c4d367f349c28e1da7f424a9c74542763cbaede75beb414d07f22fe",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage",
+      "fingerprint": "sha256:465200c8bcaf72ea410af4ac9a38dbed47d8e5905603de3971371c9a781a53af",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject",
+      "fingerprint": "sha256:50718fa1db0ecef13fad73f5a86228b4ca9759535f476647092103180f406122",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText",
+      "fingerprint": "sha256:81feb00d9cc8eff1af0fdc309f5aacabfbc89370581ea9ea4954e7a21e2413bd",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Annotations_array_item_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Annotations_array_item_discriminatedObject",
+      "fingerprint": "sha256:f043dee1ffab31c0800a438c49870ab48714b9b1189e58050c341ddd22c87b19",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Annotations_array_item_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Annotations_array_item_discriminatedObject_typeOfContainerFileCitation",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Annotations_array_item_discriminatedObject_typeOfContainerFileCitation",
+      "fingerprint": "sha256:cbed7526e01ff2de77fa78929e965fc039b7173a840c82f504a747e628dff9e7",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Annotations_array_item_discriminatedObject_typeOfContainerFileCitation"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Annotations_array_item_discriminatedObject_typeOfFileCitation",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Annotations_array_item_discriminatedObject_typeOfFileCitation",
+      "fingerprint": "sha256:b8e4ce00ec5f92120e95b878acc23ba296fa9e993dcd5174e7a41b669a432738",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Annotations_array_item_discriminatedObject_typeOfFileCitation"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Annotations_array_item_discriminatedObject_typeOfFilePath",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Annotations_array_item_discriminatedObject_typeOfFilePath",
+      "fingerprint": "sha256:283307842ca12d17e0abab8bf26b42add4f2aedc439ed8ffbb3fd4f80d0edfe5",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Annotations_array_item_discriminatedObject_typeOfFilePath"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Annotations_array_item_discriminatedObject_typeOfUrlCitation",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Annotations_array_item_discriminatedObject_typeOfUrlCitation",
+      "fingerprint": "sha256:befa9f7213d35a2704430fad8f6477c731c9ae02e88b3356bbb5d96ca37c0da6",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Annotations_array_item_discriminatedObject_typeOfUrlCitation"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Logprobs_array_item_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Logprobs_array_item_object",
+      "fingerprint": "sha256:9f198c7f6d7db4e61bdf9ec1c2a82b404aabbc5886ea2b5fe47a680b2f5d3d15",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Logprobs_array_item_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Logprobs_array_item_object_TopLogprobs_array_item_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Logprobs_array_item_object_TopLogprobs_array_item_object",
+      "fingerprint": "sha256:29640d93ec679811b3e51ff264ca4170f001277a2a3851d0c6b809e4c8189096",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfOutputText_Logprobs_array_item_object_TopLogprobs_array_item_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfRefusal",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfRefusal",
+      "fingerprint": "sha256:7b6a01dfbff892d28736568fbb137b9eb8c36f89a85ee097dadaaf123f4230ca",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Content_array_item_discriminatedObject_typeOfRefusal"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Role_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Role_enum",
+      "fingerprint": "sha256:996f45876f0f9fb2eb492501f11e6fb98397080086b1e3023d42b9635367565d",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Role_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Phase_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Phase_enum",
+      "fingerprint": "sha256:92356521dbb3d3897b7a13dbff18026f0f3afaeb053304e1efb3f10bf4b4c14a",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject2_typeOfMessage_Phase_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject3",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject3",
+      "fingerprint": "sha256:ea582c0b766f859e7d8da8d8d06c8c19a75752eabba79cb4c6c00a42ff732975",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject3"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject3_typeOfFileSearchCall",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject3_typeOfFileSearchCall",
+      "fingerprint": "sha256:b5efaf4e7e5a80e1a30feed308d4f2f581f58b1af309ed5e635935ed25f338fe",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject3_typeOfFileSearchCall"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject3_typeOfFileSearchCall_Status_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject3_typeOfFileSearchCall_Status_enum",
+      "fingerprint": "sha256:0a144a5a0f4152453ce895473b824cef25d874aa99f39bf8f410b17b55ad987f",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject3_typeOfFileSearchCall_Status_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Status_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject3_typeOfFileSearchCall_Results_array_item_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject3_typeOfFileSearchCall_Results_array_item_object",
+      "fingerprint": "sha256:71ffae0fdb509a894d5d7a63fb9231e07bf02256577b42207c677d71508d3fc7",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject3_typeOfFileSearchCall_Results_array_item_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject3_typeOfFileSearchCall_Results_array_item_object_Attributes_dictionary",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject3_typeOfFileSearchCall_Results_array_item_object_Attributes_dictionary",
+      "fingerprint": "sha256:c9cbb553ac7797fd3b97221fe0a0993be16d17a27b93e5b3cea7e820170f5975",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject3_typeOfFileSearchCall_Results_array_item_object_Attributes_dictionary"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject3_typeOfFileSearchCall_Results_array_item_object_Attributes_dictionary_value_union",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject3_typeOfFileSearchCall_Results_array_item_object_Attributes_dictionary_value_union",
+      "fingerprint": "sha256:e5ba3183e82f05e4289159fbde665822b58e6591b1d89d3ac4615ebff4ea52ef",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject3_typeOfFileSearchCall_Results_array_item_object_Attributes_dictionary_value_union"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4",
+      "fingerprint": "sha256:ff15fbc9f8a3bd830ee8470ea6adc875abbe27575eaa06a10d54335265e34ae6",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall",
+      "fingerprint": "sha256:5140e7cc0f6c8849d69e3ee158235ffc0d3e745bf97dda614fc283fbcc0f861e",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_PendingSafetyChecks_array_item_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_PendingSafetyChecks_array_item_object",
+      "fingerprint": "sha256:d2e6b156970db216edaf36cffd0fc3b884c7cedfa496f9cbe6285008662ddb15",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_PendingSafetyChecks_array_item_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject5_typeOfComputerCallOutput_AcknowledgedSafetyChecks_array_item_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject",
+      "fingerprint": "sha256:37ab00a2f466152b54178baa914d48d4850645fdfe73d5c74f5bbaa940e0df0b",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Actions_array_item_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfClick",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfClick",
+      "fingerprint": "sha256:0acd669076d089b4ce535f8a72a63f102e344ac4704200fadf5664f2c83e52b3",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfClick",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Actions_array_item_discriminatedObject_typeOfClick"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfClick_Button_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfClick_Button_enum",
+      "fingerprint": "sha256:d73535a5e205631ad77ff1960b3285e349357868c647732485e17786c2fb5556",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfClick_Button_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Actions_array_item_discriminatedObject_typeOfClick_Button_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfDoubleClick",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfDoubleClick",
+      "fingerprint": "sha256:e7d7f8a6aeedc089506722c68d49a663f9f33c730738a13ae5dec1a2136a2bc0",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfDoubleClick",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Actions_array_item_discriminatedObject_typeOfDoubleClick"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfDrag",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfDrag",
+      "fingerprint": "sha256:1f780b52cc44486d2ecfc53a5d252b1441d189ccc9ddeb5fda4a398ede8fc049",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfDrag",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Actions_array_item_discriminatedObject_typeOfDrag"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfDrag_Path_array_item_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfDrag_Path_array_item_object",
+      "fingerprint": "sha256:6c7897b64630a09bf5f5e0434db69e7a3a6a2cb5be84f6bc1d2d24aa9f797e38",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfDrag_Path_array_item_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Actions_array_item_discriminatedObject_typeOfDrag_Path_array_item_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfKeypress",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfKeypress",
+      "fingerprint": "sha256:5879a7a1a7ca776c159092760357c82d24b572512ba3ae9c930b138b90735eb8",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfKeypress",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Actions_array_item_discriminatedObject_typeOfKeypress"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfMove",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfMove",
+      "fingerprint": "sha256:cf5dec0eb41ffac66cbd40922f1f0760be53960b09c004f24f1c5b07b8f54ddf",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfMove",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Actions_array_item_discriminatedObject_typeOfMove"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfScreenshot",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfScreenshot",
+      "fingerprint": "sha256:0f136a77e578a561d046136e1bb38ea628e2532fe57bd0769fdb65b4340b31c8",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfScreenshot",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Actions_array_item_discriminatedObject_typeOfScreenshot"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfScroll",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfScroll",
+      "fingerprint": "sha256:41ea0ac38ca313705595ca29c386151fdb1276b76b221938a3c5278cd703cf92",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfScroll",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Actions_array_item_discriminatedObject_typeOfScroll"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfType",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfType",
+      "fingerprint": "sha256:566af50219d13ebe4f554cc121571f63a47d707a6f333a655a45c3ffb0d6af13",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfType",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Actions_array_item_discriminatedObject_typeOfType"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfWait",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfWait",
+      "fingerprint": "sha256:4518328fcdc8c52a1599e2a802305d5ff8ead262f09ca3052a1103d47fdf849a",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Action_discriminatedObject_typeOfWait",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject4_typeOfComputerCall_Actions_array_item_discriminatedObject_typeOfWait"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject5",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject5",
+      "fingerprint": "sha256:a7eb9f27647e174458255673ad9e89f3e7985f71b89068f38d68d2899a606006",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject5"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject5_typeOfComputerCallOutput",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject5_typeOfComputerCallOutput",
+      "fingerprint": "sha256:cce0164efc9282456a1f80fbf7c3229982568c3d8adab130daa3e46a8335a6d0",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject5_typeOfComputerCallOutput"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject5_typeOfComputerCallOutput_Output_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject5_typeOfComputerCallOutput_Output_discriminatedObject",
+      "fingerprint": "sha256:3a57f3c6fddbb7a9cbde9bc4af0a9cb65bb5bcd387acc7c9aaacdbcffd7d22d3",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject5_typeOfComputerCallOutput_Output_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject5_typeOfComputerCallOutput_Output_discriminatedObject_typeOfComputerScreenshot",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject5_typeOfComputerCallOutput_Output_discriminatedObject_typeOfComputerScreenshot",
+      "fingerprint": "sha256:9272212747ab67573a241beffb8b8af15da1350a7c0b19129332f427e81ce7a3",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject5_typeOfComputerCallOutput_Output_discriminatedObject_typeOfComputerScreenshot"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject5_typeOfComputerCallOutput_Status_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject5_typeOfComputerCallOutput_Status_enum",
+      "fingerprint": "sha256:1392998a9c942f2fdf33b90098101a07e51d7d5caf943dcc5eaa0acbd8454675",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject5_typeOfComputerCallOutput_Status_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject15_typeOfProgramOutput_Status_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject6",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject6",
+      "fingerprint": "sha256:c33378f27a358656307aedb4b5d1ee4ce11d348a9b3a354f17d73d968679708d",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject6"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall",
+      "fingerprint": "sha256:4d15ea4fdf94202f0d9ccabf4b2e20634a655cfc34d0a2a74bae764385b9be97",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject",
+      "fingerprint": "sha256:07aae6a90f7d3b74f5c35918a640aeaf998e93c2da6828362953dc08aa530210",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject_typeOfFindInPage",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject_typeOfFindInPage",
+      "fingerprint": "sha256:1106f0664e09d0eda1808f11752371e0e3b52ddd420832b35c1eb295d099790c",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject_typeOfFindInPage"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject_typeOfOpenPage",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject_typeOfOpenPage",
+      "fingerprint": "sha256:b9fa98c9335eb38d41b51899975ce0cf1c011dcfce9627b9bc59f8535e66b524",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject_typeOfOpenPage"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject_typeOfSearch",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject_typeOfSearch",
+      "fingerprint": "sha256:ecdb0b1e5248dce5bc92ad917c4b0440a2d6044b030b713d3a774e65624276f3",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject_typeOfSearch"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject_typeOfSearch_Sources_array_item_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject_typeOfSearch_Sources_array_item_discriminatedObject",
+      "fingerprint": "sha256:6a3b00162510cc7ded64998697ed293ecfc6cf6548d7e026207ea430956c1a20",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject_typeOfSearch_Sources_array_item_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject_typeOfSearch_Sources_array_item_discriminatedObject_typeOfUrl",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject_typeOfSearch_Sources_array_item_discriminatedObject_typeOfUrl",
+      "fingerprint": "sha256:3df47f7e59606e1db11bf104bf54f70396c762363de770aca5c5d21a51829558",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject6_typeOfWebSearchCall_Action_discriminatedObject_typeOfSearch_Sources_array_item_discriminatedObject_typeOfUrl"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject7",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject7",
+      "fingerprint": "sha256:ff2cb1d5e678d01e44664e95899178a7d0ef3ff1c53d4383720ea7ccb2648a04",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject7"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall",
+      "fingerprint": "sha256:49ee4c2896775d809f01e0ee6959fc559c5f260fc2d4f1eaa5e10d95b27a1926",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall_Caller_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall_Caller_discriminatedObject",
+      "fingerprint": "sha256:8d9b2e5618e9758294b73c262b6374ed191d7228ccb33beb80aa9c7544490630",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall_Caller_discriminatedObject",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput_Caller_discriminatedObject",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall_Caller_discriminatedObject",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput_Caller_discriminatedObject",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Caller_discriminatedObject",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject24_typeOfApplyPatchCallOutput_Caller_discriminatedObject",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject29_typeOfCustomToolCall_Caller_discriminatedObject",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30_typeOfCustomToolCallOutput_Caller_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall_Caller_discriminatedObject_typeOfDirect",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall_Caller_discriminatedObject_typeOfDirect",
+      "fingerprint": "sha256:d067291c9503e820f7b733e5f5d9b0d06798b791f5abcb80b47bda5b5d9bdfe7",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall_Caller_discriminatedObject_typeOfDirect",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput_Caller_discriminatedObject_typeOfDirect",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall_Caller_discriminatedObject_typeOfDirect",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput_Caller_discriminatedObject_typeOfDirect",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Caller_discriminatedObject_typeOfDirect",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject24_typeOfApplyPatchCallOutput_Caller_discriminatedObject_typeOfDirect",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject29_typeOfCustomToolCall_Caller_discriminatedObject_typeOfDirect",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30_typeOfCustomToolCallOutput_Caller_discriminatedObject_typeOfDirect"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall_Caller_discriminatedObject_typeOfProgram",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall_Caller_discriminatedObject_typeOfProgram",
+      "fingerprint": "sha256:54845b2d7e242e74b0fcd68e8446c7b4e31948ab89a8728bb1286349c199566a",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject7_typeOfFunctionCall_Caller_discriminatedObject_typeOfProgram",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput_Caller_discriminatedObject_typeOfProgram",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall_Caller_discriminatedObject_typeOfProgram",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput_Caller_discriminatedObject_typeOfProgram",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Caller_discriminatedObject_typeOfProgram",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject24_typeOfApplyPatchCallOutput_Caller_discriminatedObject_typeOfProgram",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject29_typeOfCustomToolCall_Caller_discriminatedObject_typeOfProgram",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30_typeOfCustomToolCallOutput_Caller_discriminatedObject_typeOfProgram"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8",
+      "fingerprint": "sha256:8197f157c6d766defb9b1fe8976a0803c7a396d4190cc1a2fd5c920564b3283b",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput",
+      "fingerprint": "sha256:cb8162c10d2f4715dacb8d5970f6f0e05415af6bed8f8e603fe628021c47f35c",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput_Output_union",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput_Output_union",
+      "fingerprint": "sha256:170aa13b3d972fdb43d1b6d5ef9b881d40d7e85881387bd0eda6415e1183844a",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject8_typeOfFunctionCallOutput_Output_union",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30_typeOfCustomToolCallOutput_Output_union"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject9",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject9",
+      "fingerprint": "sha256:55ceb90602440196418ce4c399bedf41bc9b960dcd8befaa4f37d9d7b3e91ea0",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject9"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject9_typeOfToolSearchCall",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject9_typeOfToolSearchCall",
+      "fingerprint": "sha256:a557ec9ef1e240e4c86582790a5899670aa9f52a4d25625b4fa19f4e9fd9213e",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject9_typeOfToolSearchCall"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject9_typeOfToolSearchCall_Execution_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject9_typeOfToolSearchCall_Execution_enum",
+      "fingerprint": "sha256:5c49218f54076195629a5fde3c2830680c8c3095e7a8a288b68dc026d9bd0d23",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject9_typeOfToolSearchCall_Execution_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Execution_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfToolSearch_Execution_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfToolSearch_Execution_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10",
+      "fingerprint": "sha256:38e19a0471f3d684b73d5e502a793bc8dc9700197e5dac56c1d67058f1da38ae",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput",
+      "fingerprint": "sha256:73c77eb7beb437890393f0830696752c167aa471f25ee59b2e3fde5820235ccc",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject",
+      "fingerprint": "sha256:74da8afea9c73bec3e3af675cf232fb7e00ca67f770a4525c1899de344a2db34",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfApplyPatch",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfApplyPatch",
+      "fingerprint": "sha256:caae48883d53524834848768e19802e7383c0cceb6a8b619486388a39127bcfa",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfApplyPatch",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfApplyPatch"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfApplyPatch_AllowedCallers_array_item_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfApplyPatch_AllowedCallers_array_item_enum",
+      "fingerprint": "sha256:71cec4058f6370283b5a84a640154c34669bc972a248d4e608f72689d4e2f44d",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfApplyPatch_AllowedCallers_array_item_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_AllowedCallers_array_item_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom_AllowedCallers_array_item_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFunction_AllowedCallers_array_item_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_AllowedCallers_array_item_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfCustom_AllowedCallers_array_item_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfFunction_AllowedCallers_array_item_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_AllowedCallers_array_item_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfApplyPatch_AllowedCallers_array_item_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_AllowedCallers_array_item_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfCustom_AllowedCallers_array_item_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfFunction_AllowedCallers_array_item_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfMcp_AllowedCallers_array_item_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfCustom_AllowedCallers_array_item_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfFunction_AllowedCallers_array_item_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfShell_AllowedCallers_array_item_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCodeInterpreter",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCodeInterpreter",
+      "fingerprint": "sha256:fe3a92fe985847465b0662a9bf6321c8f938dd8654d46c23c4ac15a8440922f4",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCodeInterpreter",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfCodeInterpreter"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union",
+      "fingerprint": "sha256:f037971aec73a1af0f51ac6877510d9c514fac387acf1143558b96c1bbc738a8",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union_discriminatedObject",
+      "fingerprint": "sha256:7a77ada4628349d2a01c5248bfff024481e5151017cfcb68f6e0e0e1d31d2377",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union_discriminatedObject",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union_discriminatedObject_typeOfAuto",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union_discriminatedObject_typeOfAuto",
+      "fingerprint": "sha256:2f4a15bfb423e14820770198fdc2d3d8035b98941b08eb8ca6390fc406996e9a",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union_discriminatedObject_typeOfAuto",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union_discriminatedObject_typeOfAuto"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_MemoryLimit_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_MemoryLimit_enum",
+      "fingerprint": "sha256:baa13682aad847bdc3b67da0d7e3489e4565a7e1a155b5fc538f95d3cf67fcb6",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union_discriminatedObject_typeOfAuto_MemoryLimit_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_MemoryLimit_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union_discriminatedObject_typeOfAuto_MemoryLimit_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_MemoryLimit_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_NetworkPolicy_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_NetworkPolicy_discriminatedObject",
+      "fingerprint": "sha256:91c3ca0cee92ffed5323146a486d646c59bc538c297e807c9ecec8e7e64aa169",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union_discriminatedObject_typeOfAuto_NetworkPolicy_discriminatedObject",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_NetworkPolicy_discriminatedObject",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union_discriminatedObject_typeOfAuto_NetworkPolicy_discriminatedObject",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_NetworkPolicy_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_NetworkPolicy_discriminatedObject_typeOfAllowlist",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_NetworkPolicy_discriminatedObject_typeOfAllowlist",
+      "fingerprint": "sha256:acffc38aeac3826069c4df96994db867b9bbdacf0a97df3c89b8e14bcd9d2f2a",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union_discriminatedObject_typeOfAuto_NetworkPolicy_discriminatedObject_typeOfAllowlist",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_NetworkPolicy_discriminatedObject_typeOfAllowlist",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union_discriminatedObject_typeOfAuto_NetworkPolicy_discriminatedObject_typeOfAllowlist",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_NetworkPolicy_discriminatedObject_typeOfAllowlist"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_NetworkPolicy_discriminatedObject_typeOfAllowlist_DomainSecrets_array_item_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_NetworkPolicy_discriminatedObject_typeOfAllowlist_DomainSecrets_array_item_object",
+      "fingerprint": "sha256:48303fdfc0bd3624c3c074a244234e85970b095d5507b5ed7585812bab82ecaf",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union_discriminatedObject_typeOfAuto_NetworkPolicy_discriminatedObject_typeOfAllowlist_DomainSecrets_array_item_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_NetworkPolicy_discriminatedObject_typeOfAllowlist_DomainSecrets_array_item_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union_discriminatedObject_typeOfAuto_NetworkPolicy_discriminatedObject_typeOfAllowlist_DomainSecrets_array_item_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_NetworkPolicy_discriminatedObject_typeOfAllowlist_DomainSecrets_array_item_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_NetworkPolicy_discriminatedObject_typeOfDisabled",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_NetworkPolicy_discriminatedObject_typeOfDisabled",
+      "fingerprint": "sha256:a93f329f01dc10c16363ee3ded5786ec552b7d6fa8d591857a77cd4eab15d3bb",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union_discriminatedObject_typeOfAuto_NetworkPolicy_discriminatedObject_typeOfDisabled",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_NetworkPolicy_discriminatedObject_typeOfDisabled",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfCodeInterpreter_Container_union_discriminatedObject_typeOfAuto_NetworkPolicy_discriminatedObject_typeOfDisabled",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_NetworkPolicy_discriminatedObject_typeOfDisabled"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfComputer",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfComputer",
+      "fingerprint": "sha256:a5b8cef1fb4abf65827f0dbd85a2425be9376cba255ba3256f4853ba9d706793",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfComputer",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfComputer"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfComputerUsePreview",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfComputerUsePreview",
+      "fingerprint": "sha256:04be060c56b529c03bb1e21c535bfef0a481f25726f3a8b261e952f68bc4f8c3",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfComputerUsePreview",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfComputerUsePreview"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfComputerUsePreview_Environment_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfComputerUsePreview_Environment_enum",
+      "fingerprint": "sha256:4d841f386d5a999f5715310c9764f6c3a47e3e9ed931a07782a8f4477ad14b5f",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfComputerUsePreview_Environment_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfComputerUsePreview_Environment_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom",
+      "fingerprint": "sha256:47bc2e9d5fbb9cd105edb99552af4a76d3d7d7234cffab1f28f31173d1584c4d",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfCustom"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject",
+      "fingerprint": "sha256:ea9bf8a5d462b8d66d10566b6086977bd0f65d3744d04fd824e0b3fcc8c1a563",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject_typeOfGrammar",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject_typeOfGrammar",
+      "fingerprint": "sha256:19a5a903255ea28d5e79b1978487c4ba5f189427785c09b7cd5e97c694d84865",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject_typeOfGrammar",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject_typeOfGrammar",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject_typeOfGrammar",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject_typeOfGrammar"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject_typeOfGrammar_Syntax_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject_typeOfGrammar_Syntax_enum",
+      "fingerprint": "sha256:525ee1d05da7cacf9a97d7d3a8a15d9893c11155829d4a09891b88c493adfd57",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject_typeOfGrammar_Syntax_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject_typeOfGrammar_Syntax_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject_typeOfGrammar_Syntax_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject_typeOfGrammar_Syntax_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject_typeOfText",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject_typeOfText",
+      "fingerprint": "sha256:125a4abf934eb9900737c2d26eb8b5e540e748f62c50f3b3a51c3b333e0395cb",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject_typeOfText",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject_typeOfText",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject_typeOfText",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfCustom_Format_discriminatedObject_typeOfText"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFileSearch",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFileSearch",
+      "fingerprint": "sha256:c4fbd96a431c658a6cb4ac307bc82e92697f0256404afaa598b57f5db73268e6",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFileSearch",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfFileSearch"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFileSearch_Filters_dictionary",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFileSearch_Filters_dictionary",
+      "fingerprint": "sha256:b7165ddbec73ba9b2b82e50ad9b5cc721193ebad6be9edc46355f1aea45b9077",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFileSearch_Filters_dictionary",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfFileSearch_Filters_dictionary",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Text_object_Format_discriminatedObject_typeOfJsonSchema_Schema_dictionary"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFileSearch_RankingOptions_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFileSearch_RankingOptions_object",
+      "fingerprint": "sha256:4fa62d7a3d69c6d82ea36fb273a84ac4ee8f0dac632763be88e6c4b222a23a8a",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFileSearch_RankingOptions_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfFileSearch_RankingOptions_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFileSearch_RankingOptions_object_HybridSearch_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFileSearch_RankingOptions_object_HybridSearch_object",
+      "fingerprint": "sha256:9fe8ac3b94041021c96139495717b2c52b19c576a834b27c901a81d694a92b6b",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFileSearch_RankingOptions_object_HybridSearch_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfFileSearch_RankingOptions_object_HybridSearch_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFileSearch_RankingOptions_object_Ranker_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFileSearch_RankingOptions_object_Ranker_enum",
+      "fingerprint": "sha256:551b3290cdc6b2592d66ed8541fa05b8095ab9bee7719cfe59777b4ef5b3e68e",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFileSearch_RankingOptions_object_Ranker_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfFileSearch_RankingOptions_object_Ranker_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFunction",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFunction",
+      "fingerprint": "sha256:ea29c49c736b2210d30911183ffe72035c785f5b7e68f254e99e986b1f832bd4",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFunction",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfFunction"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFunction_Parameters_dictionary",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFunction_Parameters_dictionary",
+      "fingerprint": "sha256:0dc2e31d7c4054a3b8682c50338ff0213d179418d657de49080303a7a3e0f5fa",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFunction_Parameters_dictionary",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfFunction_OutputSchema_dictionary",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfFunction_OutputSchema_dictionary",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfFunction_Parameters_dictionary",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfFunction_OutputSchema_dictionary",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfFunction_OutputSchema_dictionary"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration",
+      "fingerprint": "sha256:fe846397afd2eccb63b3751dfdf6327b1ed6e9176e8c8df3e0138a347409eb6d",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfImageGeneration"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Action_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Action_enum",
+      "fingerprint": "sha256:ad649ca8bd46ce5dc60e761d53d8c819aeafa6abbfe444ce9b057a9479cd9685",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_Action_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfImageGeneration_Action_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Action_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Background_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Background_enum",
+      "fingerprint": "sha256:e0ca3af9195dbbcc86b7125658e3d7e21eeb761f0edd7b9509ed1d0d62598aad",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_Background_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfImageGeneration_Background_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Background_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_InputFidelity_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_InputFidelity_enum",
+      "fingerprint": "sha256:66152715144f2b086b9f0521cf44f5ead5a6e56c183eb31b9d23a7c8631b1ca4",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_InputFidelity_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfImageGeneration_InputFidelity_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_InputImageMask_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_InputImageMask_object",
+      "fingerprint": "sha256:c4316b372df546c0fe63b433f96f26a76ded44bb928ad0ad38294fbd2aac46d6",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_InputImageMask_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfImageGeneration_InputImageMask_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_Model_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_Model_enum",
+      "fingerprint": "sha256:0ecc3c7d32ccba03695b8ae4f2fe11accc6a73e2f0ca00919ac5edc690359937",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_Model_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfImageGeneration_Model_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_Moderation_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_Moderation_enum",
+      "fingerprint": "sha256:4be084a9e26edcb396926fffebd99de17709da5d8379eea9db1d83d0c7e82815",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_Moderation_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfImageGeneration_Moderation_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_OutputFormat_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_OutputFormat_enum",
+      "fingerprint": "sha256:79f0216bb8a7d89607ae626108da52f18725b40dc6c19e29fc4952fd817567bf",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_OutputFormat_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfImageGeneration_OutputFormat_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_OutputFormat_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Quality_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Quality_enum",
+      "fingerprint": "sha256:8803f7f472be25cd57a5a16123794a0f7c19c8f95d921837ae9c24d2bf9cf6d5",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_Quality_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfImageGeneration_Quality_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Quality_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_Size_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_Size_enum",
+      "fingerprint": "sha256:1f5fd43af4e6ec17403eaeeb2106f0bad280a7a982ae0d2a227286c5d980b55d",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfImageGeneration_Size_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfImageGeneration_Size_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfLocalShell",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfLocalShell",
+      "fingerprint": "sha256:32ff2920e3bd2d1334166ed52f9ce8e338470d76c785ed7d184bb420d297b8d2",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfLocalShell",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfLocalShell"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp",
+      "fingerprint": "sha256:8a0b8e7cad19455f0f933b25b6fb1c25ce3967685d08a946a5c1f122e4e2138d",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfMcp"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_AllowedTools_union",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_AllowedTools_union",
+      "fingerprint": "sha256:d3c042e2861be765ef091f4ed80197437c65cb9b4f7f8e9d28131ca55dfe570c",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_AllowedTools_union",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfMcp_AllowedTools_union"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_AllowedTools_union_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_AllowedTools_union_object",
+      "fingerprint": "sha256:49cc3018e0a8ff392a601c516533c92ef3fb477034c19535bfdf5dabc267cf02",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_AllowedTools_union_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_RequireApproval_union_object_Always_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_RequireApproval_union_object_Never_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfMcp_AllowedTools_union_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfMcp_RequireApproval_union_object_Always_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfMcp_RequireApproval_union_object_Never_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_ConnectorId_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_ConnectorId_enum",
+      "fingerprint": "sha256:bd88955d317b47779367fe05877357752b51d5113e2aca5c198fdacad1f601d3",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_ConnectorId_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfMcp_ConnectorId_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject19_typeOfLocalShellCall_Action_discriminatedObject_typeOfExec_Env_dictionary",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject19_typeOfLocalShellCall_Action_discriminatedObject_typeOfExec_Env_dictionary",
+      "fingerprint": "sha256:feaba4e626b9eb2813568d0eb16b45603dc7dd4453c8cb5a97f5b5482607871d",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_Headers_dictionary",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfMcp_Headers_dictionary",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject19_typeOfLocalShellCall_Action_discriminatedObject_typeOfExec_Env_dictionary"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_RequireApproval_union",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_RequireApproval_union",
+      "fingerprint": "sha256:d8705374486981aaef3c749ae20275dac4c5f158498d4d19955b3812318a4b7c",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_RequireApproval_union",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfMcp_RequireApproval_union"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_RequireApproval_union_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_RequireApproval_union_object",
+      "fingerprint": "sha256:361e10486253bc7f544a34aa755dae9c75aec356b2f6c1159f5e829a82e8247d",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_RequireApproval_union_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfMcp_RequireApproval_union_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_RequireApproval_union_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_RequireApproval_union_enum",
+      "fingerprint": "sha256:d7a0de71b732b27b6d28a3aaef92fea99f17ba13aa71dd8f766698136caaef54",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfMcp_RequireApproval_union_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfMcp_RequireApproval_union_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace",
+      "fingerprint": "sha256:83e8afd5771a4339c6a0a7f2d0424118a781aa1564d6f54e24b046036da379b2",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfNamespace"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject",
+      "fingerprint": "sha256:bab41976f08fe4d1c681894af0ff47be9d992df172b458558abbe4d918576952",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfCustom",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfCustom",
+      "fingerprint": "sha256:e75e02b3acffbdd48080e67c65a7abe7fa4ed9c7d8a34f14d560b049f65211ff",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfCustom",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfCustom"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfFunction",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfFunction",
+      "fingerprint": "sha256:766f0d5b0b2e19929ebdf8b54ff77c413d1913ca3448a0b843024dd927f93d20",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfFunction",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfFunction"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfToolSearch_Parameters_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfToolSearch_Parameters_object",
+      "fingerprint": "sha256:7c090063c6a407d75c8bce3c31829e579c5adceef557a4c4b2751a0757748639",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfFunction_Parameters_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfToolSearch_Parameters_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfNamespace_Tools_array_item_discriminatedObject_typeOfFunction_Parameters_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfToolSearch_Parameters_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfProgrammaticToolCalling",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfProgrammaticToolCalling",
+      "fingerprint": "sha256:48b42cab4b85fbf291ee3c06ed93bcf385d264ce99ec1d748240cb19fad60330",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfProgrammaticToolCalling",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfProgrammaticToolCalling"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell",
+      "fingerprint": "sha256:ad32c44d0b9eaa89030c24acffb4c627f8c4de5e18bea8b5369b65f38a4aa9bf",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfShell"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject",
+      "fingerprint": "sha256:f376c2219f9bfaa63d04255e5eaab09a50e11f699ebd7a2b3724fc0eacbeb671",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto",
+      "fingerprint": "sha256:8a1ab507e5ddad85da8ead612b309ac227f248a76a73c735ac54724c33bd2fd4",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject",
+      "fingerprint": "sha256:89471f2a76ab106395c0fc1de0ed243e8841ebea8e6d0ea8dc3f0b9441f8e2f5",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfInline",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfInline",
+      "fingerprint": "sha256:1d425e5fc9a6dc098e8a080058f9f679ef3f2e2f9047a29a412d0a305c2bfcfb",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfInline",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfInline"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfInline_Source_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfInline_Source_discriminatedObject",
+      "fingerprint": "sha256:b1dc41693be6f9688c5bf964cafdc0c5891c57865382941083e612dbdcf68276",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfInline_Source_discriminatedObject",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfInline_Source_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfInline_Source_discriminatedObject_typeOfBase64",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfInline_Source_discriminatedObject_typeOfBase64",
+      "fingerprint": "sha256:9a82b86d72a72cbf8336168beb0b3df003e0effccbcba33cf99b93104b7be3c7",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfInline_Source_discriminatedObject_typeOfBase64",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfInline_Source_discriminatedObject_typeOfBase64"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfInline_Source_discriminatedObject_typeOfBase64_MediaType_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfInline_Source_discriminatedObject_typeOfBase64_MediaType_enum",
+      "fingerprint": "sha256:4293700da7257c88ad852a67fe6f939ce12d42929b92af2da7e4e6f71a04f931",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfInline_Source_discriminatedObject_typeOfBase64_MediaType_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfInline_Source_discriminatedObject_typeOfBase64_MediaType_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfSkillReference",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfSkillReference",
+      "fingerprint": "sha256:c68c1ac6dc777a4805eab81c776df481dcc05e69f1c787b1488f52fba447af99",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfSkillReference",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerAuto_Skills_array_item_discriminatedObject_typeOfSkillReference"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerReference",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerReference",
+      "fingerprint": "sha256:27569017246b80ffce7528e7c0eaba45e7a23764fce368428f29e0518be1a4bc",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerReference",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfContainerReference"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfLocal",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfLocal",
+      "fingerprint": "sha256:0c823013f35f3e9203a3a3c5b4d2ebfd2d4288ec5c4587b74badf55e132c59cf",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfLocal",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfLocal"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfLocal_Skills_array_item_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfLocal_Skills_array_item_object",
+      "fingerprint": "sha256:097968cb68764b2fb6887dc46e1662abcac5413223a566a1b5fb374928e9a9de",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfLocal_Skills_array_item_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfShell_Environment_discriminatedObject_typeOfLocal_Skills_array_item_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfToolSearch",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfToolSearch",
+      "fingerprint": "sha256:d92e6a144cc7983d0a07976bfd7c358fab4dbfee093e729f482c9225413f58b8",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfToolSearch",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfToolSearch"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch",
+      "fingerprint": "sha256:08a034537403fe006c3626a60616e56d99f51b68f1b4a7850924e638bff118d4",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfWebSearch"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch_Filters_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch_Filters_object",
+      "fingerprint": "sha256:4edf3d8d1a17419076c92beb0a34979d1e234eb4b5c2ad170950dd98ce953c12",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch_Filters_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfWebSearch_Filters_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch_SearchContextSize_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch_SearchContextSize_enum",
+      "fingerprint": "sha256:a27f29522bd8b20c001da30cefa00ee5d4452651bbdbd2808e4bad4e7a183c05",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch_SearchContextSize_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearchPreview_SearchContextSize_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfWebSearch_SearchContextSize_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfWebSearchPreview_SearchContextSize_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch_UserLocation_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch_UserLocation_discriminatedObject",
+      "fingerprint": "sha256:4142c7a83bc7802a8a0ba744053115f1f484a27141ed5a3b4fb03822d931a934",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch_UserLocation_discriminatedObject",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearchPreview_UserLocation_discriminatedObject",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfWebSearch_UserLocation_discriminatedObject",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfWebSearchPreview_UserLocation_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch_UserLocation_discriminatedObject_typeOfApproximate",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch_UserLocation_discriminatedObject_typeOfApproximate",
+      "fingerprint": "sha256:37737040adb1c21916572491f1158fc473bec44f019f4dae0cc7a689f672de62",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearch_UserLocation_discriminatedObject_typeOfApproximate",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearchPreview_UserLocation_discriminatedObject_typeOfApproximate",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfWebSearch_UserLocation_discriminatedObject_typeOfApproximate",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfWebSearchPreview_UserLocation_discriminatedObject_typeOfApproximate"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearchPreview",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearchPreview",
+      "fingerprint": "sha256:19fdc20e4466ee804052af14532b7269c8f6d615e8d7947addeb7ab34745a5df",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearchPreview",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfWebSearchPreview"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearchPreview_SearchContentTypes_array_item_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearchPreview_SearchContentTypes_array_item_enum",
+      "fingerprint": "sha256:c804e5d7a9d1ae78c25a8d11a463ae9c15c01632b0f69f34b3cbf0fe1b20e2f7",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject10_typeOfToolSearchOutput_Tools_array_item_discriminatedObject_typeOfWebSearchPreview_SearchContentTypes_array_item_enum",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Tools_array_item_discriminatedObject_typeOfWebSearchPreview_SearchContentTypes_array_item_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11",
+      "fingerprint": "sha256:f5963d0a8828f3123a5e393edbe46c3e75e83789ecb9752d7029378a2b0bcf6b",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools",
+      "fingerprint": "sha256:1e9523083a9cdf6e02d821a9d8358b6f7e6155258b8c94ff408f4f1880e09c4d",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Role_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Role_enum",
+      "fingerprint": "sha256:37da8504ff1a1ed235747ba31de0de5e22c72e9fcd5c697a7ad598a0254b106c",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject11_typeOfAdditionalTools_Role_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject12",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject12",
+      "fingerprint": "sha256:390b60cdcab85f460b31537baacc82a5c7f0eb162c6060a1d3615ef1d5566d72",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject12"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate",
+      "fingerprint": "sha256:aa9968848d848c57e9d7a646d13430f09039a2c8b18ee64d36dfdefde778be83",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Reasoning_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Reasoning_object",
+      "fingerprint": "sha256:cafbd90578d939b57daf83ded7b7c3616eab4af68a3e3cfe95f520938a6caf6c",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Reasoning_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Reasoning_object_Effort_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Reasoning_object_Effort_enum",
+      "fingerprint": "sha256:4bec79f943c83a5a8033ac133121da83536b22f5278347ecf5f6d479268d599e",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Reasoning_object_Effort_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Text_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Text_object",
+      "fingerprint": "sha256:691b72e76421ac2cda57c7a0fa6505aba0ffbbb2050aca8dd583a679c01d8bc3",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Text_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Text_object_Format_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Text_object_Format_discriminatedObject",
+      "fingerprint": "sha256:73e1dd769e7d921d444bfc127551d940bde126f81f8d8b15b5da6eaffed3b8b8",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Text_object_Format_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Text_object_Format_discriminatedObject_typeOfJsonSchema",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Text_object_Format_discriminatedObject_typeOfJsonSchema",
+      "fingerprint": "sha256:48c9d0da4276d1da47ed24561be3cab6ca974185682a6f23fe4a66194d278b9c",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Text_object_Format_discriminatedObject_typeOfJsonSchema"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Text_object_Format_discriminatedObject_typeOfText",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Text_object_Format_discriminatedObject_typeOfText",
+      "fingerprint": "sha256:1c21c52a69a7c7c377cc085f1e3d449877dd7223bed2da4bb39d82328c6b01b3",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject12_typeOfConfigurationUpdate_Text_object_Format_discriminatedObject_typeOfText"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject13",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject13",
+      "fingerprint": "sha256:a35302ebfee5f4c50dd5f5d470cf6f83b48f4a8faabb39fad7505e657a3e464d",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject13"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject13_typeOfReasoning",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject13_typeOfReasoning",
+      "fingerprint": "sha256:250f72c22902c01df24295e925398034fa283c0bb59cdb1e32a810e625d28b96",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject13_typeOfReasoning"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject13_typeOfReasoning_Summary_array_item_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject13_typeOfReasoning_Summary_array_item_discriminatedObject",
+      "fingerprint": "sha256:11bb9437fcd469476ce3070b952f9bb92e9cbc9e90a42fdaa66a148db12ea8b1",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject13_typeOfReasoning_Summary_array_item_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject13_typeOfReasoning_Summary_array_item_discriminatedObject_typeOfSummaryText",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject13_typeOfReasoning_Summary_array_item_discriminatedObject_typeOfSummaryText",
+      "fingerprint": "sha256:fd12d4301d5843fb9714b88434ce6ad2de5779e0a08f8c707dba50db743d74f1",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject13_typeOfReasoning_Summary_array_item_discriminatedObject_typeOfSummaryText"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject13_typeOfReasoning_Content_array_item_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject13_typeOfReasoning_Content_array_item_discriminatedObject",
+      "fingerprint": "sha256:6f228cc0882a0f5e2a6ef1d21cc069b19496bd7fb78d34fbf1207594bb1d1903",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject13_typeOfReasoning_Content_array_item_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject13_typeOfReasoning_Content_array_item_discriminatedObject_typeOfReasoningText",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject13_typeOfReasoning_Content_array_item_discriminatedObject_typeOfReasoningText",
+      "fingerprint": "sha256:daf42932054051587b64f9f224d63f2e36407e7a77a4caac435fe6c7b9da8e6f",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject13_typeOfReasoning_Content_array_item_discriminatedObject_typeOfReasoningText"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject14",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject14",
+      "fingerprint": "sha256:8ddc611e98b27e8bc2137e83bb56adfbe17179fd3e85706e33b33c28d6b7a2bd",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject14"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject14_typeOfProgram",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject14_typeOfProgram",
+      "fingerprint": "sha256:a12cd6d613d4a4dae4cda432d0e81f2c4aeab1f0817434cdde7086ddb2e3cade",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject14_typeOfProgram"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject15",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject15",
+      "fingerprint": "sha256:ce37033fa09a2d9ec5f4c97e15398a7cf9d0d2e07746c3e160ec3d0ebe6f507f",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject15"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject15_typeOfProgramOutput",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject15_typeOfProgramOutput",
+      "fingerprint": "sha256:7ee0dd8a233edda8dec478971ac44d0806561cd796568f746f3c33d9f88307a8",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject15_typeOfProgramOutput"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject16",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject16",
+      "fingerprint": "sha256:33f0140337d1e375e4c45e530a10519ccee31006690daa586350bbe3ecf873b9",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject16"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject16_typeOfCompaction",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject16_typeOfCompaction",
+      "fingerprint": "sha256:20f92312e173c217bdee042164a36221cca3e382c6fbd710add26ca611faaa9d",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject16_typeOfCompaction"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17",
+      "fingerprint": "sha256:4b3fb89b2587e1dbd37454386a704778884d4699dcd7cfd9532004b7de09c74b",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall",
+      "fingerprint": "sha256:ab7c50bf7a2d61810dc0e366c0e973448a548c94f85f33617400d99fb11ab062",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Status_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Status_enum",
+      "fingerprint": "sha256:8882935d3f8037880080b23ed94ea5889031ac49ccf8cd2b1194dc9db679eeaa",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Status_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Error_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Error_object",
+      "fingerprint": "sha256:cb627525ad5f9ad0cf9b06b8bde9cf2be703929cec52bb58dcca8ba316a5dfd8",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Error_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Error_object_ModerationDetails_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Error_object_ModerationDetails_object",
+      "fingerprint": "sha256:826c69f36da4fdb03705502dd6d7b7f0a250433d167540d1d9539522de0d41d7",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Error_object_ModerationDetails_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Error_object_ModerationDetails_object_ModerationStage_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Error_object_ModerationDetails_object_ModerationStage_enum",
+      "fingerprint": "sha256:c808e2dadd4eb20e638f39b5343e7b7c73abbe14dc3022d122ee5676b5270a39",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Error_object_ModerationDetails_object_ModerationStage_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Size_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Size_enum",
+      "fingerprint": "sha256:6c5611d3b196e1595392daec5663efa652f247c3a63115cb4962851921bdb750",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject17_typeOfImageGenerationCall_Size_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject18",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject18",
+      "fingerprint": "sha256:61c95f352050b942d71ef63241483e99c1b13f5867b89da6f5e28db9a1e65adc",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject18"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject18_typeOfCodeInterpreterCall",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject18_typeOfCodeInterpreterCall",
+      "fingerprint": "sha256:4171e8ecb8540c13a281381677940ebbf039a28137d1fbd5196bcfbaf49e78f8",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject18_typeOfCodeInterpreterCall"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject18_typeOfCodeInterpreterCall_Outputs_array_item_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject18_typeOfCodeInterpreterCall_Outputs_array_item_discriminatedObject",
+      "fingerprint": "sha256:8c56958ea2b4e46bb49ba2369ebeb5cec60244707adb5f4f1a3ea4e18f9280f0",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject18_typeOfCodeInterpreterCall_Outputs_array_item_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject18_typeOfCodeInterpreterCall_Outputs_array_item_discriminatedObject_typeOfImage",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject18_typeOfCodeInterpreterCall_Outputs_array_item_discriminatedObject_typeOfImage",
+      "fingerprint": "sha256:a58cd0b10b3f2718e65398118d985dde653f699e8a19dcb57f2d7d362b13e12e",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject18_typeOfCodeInterpreterCall_Outputs_array_item_discriminatedObject_typeOfImage"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject18_typeOfCodeInterpreterCall_Outputs_array_item_discriminatedObject_typeOfLogs",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject18_typeOfCodeInterpreterCall_Outputs_array_item_discriminatedObject_typeOfLogs",
+      "fingerprint": "sha256:26b11c3051d39ddcd33dc518e8e65eda074a67ffaa8ca2fbb64cb68e9f5aa29f",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject18_typeOfCodeInterpreterCall_Outputs_array_item_discriminatedObject_typeOfLogs"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject18_typeOfCodeInterpreterCall_Status_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject18_typeOfCodeInterpreterCall_Status_enum",
+      "fingerprint": "sha256:f3d1226be6e575e4b62dea398a9922a48548762ea22deb6da00b0886ddff210f",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject18_typeOfCodeInterpreterCall_Status_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject19",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject19",
+      "fingerprint": "sha256:3033b8e7d9f1d9d63148729bce807b354421d8b38097750298e443045f96965d",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject19"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject19_typeOfLocalShellCall",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject19_typeOfLocalShellCall",
+      "fingerprint": "sha256:6e7e42754efe83603a1c7e2e6c421bdcd622e3698f0cb80a26e36955efceec71",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject19_typeOfLocalShellCall"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject19_typeOfLocalShellCall_Action_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject19_typeOfLocalShellCall_Action_discriminatedObject",
+      "fingerprint": "sha256:0ce459cc3d394bccb94c1a54d18f0d67a211a1fd0b817f74ac9944781f7b27e5",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject19_typeOfLocalShellCall_Action_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject19_typeOfLocalShellCall_Action_discriminatedObject_typeOfExec",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject19_typeOfLocalShellCall_Action_discriminatedObject_typeOfExec",
+      "fingerprint": "sha256:bd674c3cb904f2c9976848df9d94528dc9825db7947b5a1ba9025132e90c1062",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject19_typeOfLocalShellCall_Action_discriminatedObject_typeOfExec"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject20",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject20",
+      "fingerprint": "sha256:623c5914dd8d378dc3c537d0d9da7eebeeb8215d185e61971f9dc383818e5867",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject20"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject20_typeOfLocalShellCallOutput",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject20_typeOfLocalShellCallOutput",
+      "fingerprint": "sha256:c51995c33782e5a8083c549a2bb1ff01c7c6b3213296c67f6e1c5b166e2021a3",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject20_typeOfLocalShellCallOutput"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject21",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject21",
+      "fingerprint": "sha256:2cd31390392279041ddf6dcd936dec3f1888e10da8b0248fa8febf9b984564a3",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject21"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall",
+      "fingerprint": "sha256:2187b03794e1b268d79ebb1d3cbd3a5b62a7140d31f0f23ba5cc150853198f14",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall_Action_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall_Action_object",
+      "fingerprint": "sha256:fe96ed1e56fa47a769c49ac5894681ee075d91366832b6db7f68f5b19125eb56",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall_Action_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall_Environment_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall_Environment_discriminatedObject",
+      "fingerprint": "sha256:26b60d9ba6d472abe164433f950dd33f74d722f0cb09b46d7d57d93b9f985ec8",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall_Environment_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall_Environment_discriminatedObject_typeOfContainerReference",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall_Environment_discriminatedObject_typeOfContainerReference",
+      "fingerprint": "sha256:acb7052bf4baa89e29f66df534c6d037704ea3570d35787dc5ea0f380438c5eb",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall_Environment_discriminatedObject_typeOfContainerReference"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall_Environment_discriminatedObject_typeOfLocal",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall_Environment_discriminatedObject_typeOfLocal",
+      "fingerprint": "sha256:1a10e3a13137c32f227c1c89dc0c0c4fe96f54ffe3673860a131ec55fcd1ab71",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject21_typeOfShellCall_Environment_discriminatedObject_typeOfLocal"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject22",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject22",
+      "fingerprint": "sha256:9c3f44fe82395d281f5b0469a5ef87f4f2cb0da35a72557e9687f189ef6f2ded",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject22"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput",
+      "fingerprint": "sha256:611fafa980267bf733075d44f238ecd14c7e1db3cb8ae120d9144195f11ce932",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput_Output_array_item_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput_Output_array_item_object",
+      "fingerprint": "sha256:322d3955ec26db39cdf2555a774fdca4f0e84eb83882c86b1eda3357f69fdd9b",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput_Output_array_item_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput_Output_array_item_object_Outcome_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput_Output_array_item_object_Outcome_discriminatedObject",
+      "fingerprint": "sha256:5a3f763f8ff0e2d2b2048a4c41a1d3a3eb7ecba614dbf71b051d0f1e150409d3",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput_Output_array_item_object_Outcome_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput_Output_array_item_object_Outcome_discriminatedObject_typeOfExit",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput_Output_array_item_object_Outcome_discriminatedObject_typeOfExit",
+      "fingerprint": "sha256:da34d982375c7feaefd550169f1e4032dcb3ae59509bd02c977a6d8b0834b9f8",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput_Output_array_item_object_Outcome_discriminatedObject_typeOfExit"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput_Output_array_item_object_Outcome_discriminatedObject_typeOfTimeout",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput_Output_array_item_object_Outcome_discriminatedObject_typeOfTimeout",
+      "fingerprint": "sha256:5bb647076e48fb27047c4b9ac65d7ee95c8e613616258092fe1d7c103901dd04",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject22_typeOfShellCallOutput_Output_array_item_object_Outcome_discriminatedObject_typeOfTimeout"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject23",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject23",
+      "fingerprint": "sha256:d09545eab7e3a1ad7d6a7ac4c104bf6901339aaa7cde37a35aa528505cee8abb",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject23"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall",
+      "fingerprint": "sha256:2e1dfcd4c04934a7839cf34a73d0ecd87643e5aed484ae60776bf6cb9333f8cf",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Operation_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Operation_discriminatedObject",
+      "fingerprint": "sha256:a1ae7e226b0d27e8bdf29067577f490659063a0cb86b8875e4d4365357985718",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Operation_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Operation_discriminatedObject_typeOfCreateFile",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Operation_discriminatedObject_typeOfCreateFile",
+      "fingerprint": "sha256:8d03dea6b19e1fc08513cdf85c026f43e1f1c40c50a7efced60a51cd795ae8fa",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Operation_discriminatedObject_typeOfCreateFile"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Operation_discriminatedObject_typeOfDeleteFile",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Operation_discriminatedObject_typeOfDeleteFile",
+      "fingerprint": "sha256:2ca867ddd65cfff046d3af4395b12573bff5080d56fa425edfedf6629d12e6b3",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Operation_discriminatedObject_typeOfDeleteFile"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Operation_discriminatedObject_typeOfUpdateFile",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Operation_discriminatedObject_typeOfUpdateFile",
+      "fingerprint": "sha256:1dbe7599dbbe7f5026ef91520f54cc99a6eb654da0c08da7193486b9666876fa",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Operation_discriminatedObject_typeOfUpdateFile"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Status_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Status_enum",
+      "fingerprint": "sha256:554e8d0218457f00e0e5a116fae47fd04efff864d81cee4100a17eb1b2cb689d",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject23_typeOfApplyPatchCall_Status_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject24",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject24",
+      "fingerprint": "sha256:be5206b16bda6cec2c90113b5a1bafcbbef97c5920d3ae2e7e53400a845dc3df",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject24"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject24_typeOfApplyPatchCallOutput",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject24_typeOfApplyPatchCallOutput",
+      "fingerprint": "sha256:81b3221b20bb8680de5166b4277b846ec6c5f70152fa65e55c3ac663cff0784c",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject24_typeOfApplyPatchCallOutput"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject24_typeOfApplyPatchCallOutput_Status_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject24_typeOfApplyPatchCallOutput_Status_enum",
+      "fingerprint": "sha256:2a3dc89da68da7f4075141cbff7908b58507e2334cda53e2a9ee981e7fb17892",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject24_typeOfApplyPatchCallOutput_Status_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject25",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject25",
+      "fingerprint": "sha256:656895280fbb511f2dc17723c2837374aefe0d85689dcfebe07f71a23e86d79d",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject25"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject25_typeOfMcpListTools",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject25_typeOfMcpListTools",
+      "fingerprint": "sha256:1fcb63c97e1f8707921c430a6e37994e4a1fcd6ff4b8e56657d4f073071518e4",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject25_typeOfMcpListTools"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject25_typeOfMcpListTools_Tools_array_item_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject25_typeOfMcpListTools_Tools_array_item_object",
+      "fingerprint": "sha256:ae36e57ca679c2c764cf2eff0aacc1262a72c657a4d9d974ae776b29579194f8",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject25_typeOfMcpListTools_Tools_array_item_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject25_typeOfMcpListTools_Tools_array_item_object_InputSchema_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject25_typeOfMcpListTools_Tools_array_item_object_InputSchema_object",
+      "fingerprint": "sha256:58c51a63e587598e7890d2c40ee6baccc60ad6dfb451df1f0f3e57c897a33c25",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject25_typeOfMcpListTools_Tools_array_item_object_InputSchema_object",
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject25_typeOfMcpListTools_Tools_array_item_object_Annotations_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject26",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject26",
+      "fingerprint": "sha256:6b4b8b89c5dfad3d97118fd8df76ee888da3137d922c81ade5cc55c4edcda55a",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject26"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject26_typeOfMcpApprovalRequest",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject26_typeOfMcpApprovalRequest",
+      "fingerprint": "sha256:0a20b1a51ccac9482ea98d910f2044dd3e4fae1071d7396c4451d6957a21afdd",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject26_typeOfMcpApprovalRequest"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject27",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject27",
+      "fingerprint": "sha256:d4991e35a696228d92ba3542fdeb22733742edf63ff03132ec84b4021618da2b",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject27"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject27_typeOfMcpApprovalResponse",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject27_typeOfMcpApprovalResponse",
+      "fingerprint": "sha256:31ebd8936164c9f599b38e3341796442ed7b36b5af728bda42013b5319bc20a7",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject27_typeOfMcpApprovalResponse"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject28",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject28",
+      "fingerprint": "sha256:2a0081348cdaf63bdf4dee736b4e09ebb147f1936717424a07149e0fb7610447",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject28"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall",
+      "fingerprint": "sha256:328dd08d6dad40edca9df9e156b0cec34ad11d0fdafd624ac98e927c880a768b",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall_Error_discriminatedObject",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall_Error_discriminatedObject",
+      "fingerprint": "sha256:73eb17d4b715c61d62be805284871b046ae6d2e4c517c7ec8caee114c0bc69a6",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall_Error_discriminatedObject"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall_Error_discriminatedObject_typeOfHttpError",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall_Error_discriminatedObject_typeOfHttpError",
+      "fingerprint": "sha256:e5f8d0c34ca0a06602270494676fc6d8027f1635ed69ed6d21beac879399c400",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall_Error_discriminatedObject_typeOfHttpError"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall_Error_discriminatedObject_typeOfMcpProtocolError",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall_Error_discriminatedObject_typeOfMcpProtocolError",
+      "fingerprint": "sha256:64ec32d09f4aa5f8e2f75fc8c9291e57d6238d94b7c319417390b068d6eb8086",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall_Error_discriminatedObject_typeOfMcpProtocolError"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall_Error_discriminatedObject_typeOfMcpToolExecutionError",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall_Error_discriminatedObject_typeOfMcpToolExecutionError",
+      "fingerprint": "sha256:3a6bbb9f0e197765bae0b1dcf9fb6a0569108eb4f8bdd26872beab3e1cfdde65",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall_Error_discriminatedObject_typeOfMcpToolExecutionError"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall_Status_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall_Status_enum",
+      "fingerprint": "sha256:e59ecf8b8e02b052e303372cb4a32bc3920c554dc8a1d227ec79b27b972daff7",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject28_typeOfMcpCall_Status_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject29",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject29",
+      "fingerprint": "sha256:297c9c94d52f196b0529b6b4c6ac95a155fa740ed645f369a7a5d7f0ad83c928",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject29"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject29_typeOfCustomToolCall",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject29_typeOfCustomToolCall",
+      "fingerprint": "sha256:74685ca2bfa3c32ffebedca8b244d5a795ff5a3d0396113347d44b5e7b67f40e",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject29_typeOfCustomToolCall"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30",
+      "fingerprint": "sha256:bcc792a1ea5161818624435002c5f99bf17441aa8820ec3fc057d9391f6a9085",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30_typeOfCustomToolCallOutput",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30_typeOfCustomToolCallOutput",
+      "fingerprint": "sha256:c59c4c47f0efa5968eccb372ef1698d79ef1aba4c07630ab905dfd5c862946c9",
+      "members": [
+        "listInputItems_response_200_object_Data_array_item_union_discriminatedObject30_typeOfCustomToolCallOutput"
+      ]
+    },
+    {
+      "id": "listInputItems_response_200_object_Object_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_200_object_Object_enum",
+      "fingerprint": "sha256:611da0126341f36f843e16761b89f36d03e7643773d5669c46cdfad050a41df0",
+      "members": [
+        "listInputItems_response_200_object_Object_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_404_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_404_object",
+      "fingerprint": "sha256:7db21d7c4d713bc1083af705bf1e8ac0f1ce2b3057782f2ae4a2652e0ba88b56",
+      "members": [
+        "listInputItems_response_404_object",
+        "listInputItems_response_429_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_404_object_Error_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_404_object_Error_object",
+      "fingerprint": "sha256:4a0024458bacbed37ef1ed4f5273bd8a498eb3f6c853ec57062f226810d3cecf",
+      "members": [
+        "listInputItems_response_404_object_Error_object",
+        "listInputItems_response_429_object_Error_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_404_object_Error_object_Misalignment_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_404_object_Error_object_Misalignment_object",
+      "fingerprint": "sha256:eda9055d47683247d37b7bd1aa128b01918bf8255cd8cc9234bcccd09a4368ed",
+      "members": [
+        "listInputItems_response_404_object_Error_object_Misalignment_object",
+        "listInputItems_response_429_object_Error_object_Misalignment_object"
+      ]
+    },
+    {
+      "id": "listInputItems_response_404_object_Error_object_Misalignment_object_ErrorType_enum",
+      "type": "duplicate",
+      "representative": "listInputItems_response_404_object_Error_object_Misalignment_object_ErrorType_enum",
+      "fingerprint": "sha256:96a7e92da7ce8d9abacbe4196a582f3150fc1885238f6971fd6101325f06cbcb",
+      "members": [
+        "listInputItems_response_404_object_Error_object_Misalignment_object_ErrorType_enum",
+        "listInputItems_response_429_object_Error_object_Misalignment_object_ErrorType_enum"
+      ]
+    },
+    {
+      "id": "listInputItems_response_404_object_Error_object_Misalignment_object_Steer_object",
+      "type": "duplicate",
+      "representative": "listInputItems_response_404_object_Error_object_Misalignment_object_Steer_object",
+      "fingerprint": "sha256:761b2a3c4f8b7a6a5c1bb554f3e67e308ff46c7676917f1429a7d4ea35692f36",
+      "members": [
+        "listInputItems_response_404_object_Error_object_Misalignment_object_Steer_object",
+        "listInputItems_response_429_object_Error_object_Misalignment_object_Steer_object"
+      ]
+    }
+  ]
+}
