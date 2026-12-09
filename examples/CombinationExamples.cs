@@ -27,8 +27,8 @@ public partial class CombinationExamples
         GeneratedImage imageGeneration = imageResult.Value;
         Console.WriteLine($"Majestic alpaca available at:\n{imageGeneration.ImageUri.AbsoluteUri}");
 
-        // Now, we'll ask a cranky art critic to evaluate the image using gpt-4o-mini:
-        ChatClient chatClient = new("gpt-4o-mini", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+        // Now, we'll ask a cranky art critic to evaluate the image using gpt-6.2-sol:
+        ChatClient chatClient = new("gpt-6.2-sol", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
         ChatCompletion chatCompletion = chatClient.CompleteChat(
             [
                 new SystemChatMessage("Assume the role of a cranky art critic. When asked to describe or "
@@ -68,8 +68,8 @@ public partial class CombinationExamples
     [Test]
     public async Task CuriousCreatureCreator()
     {
-        // First, we'll use gpt-4 to have a creative helper imagine a twist on a household pet
-        ChatClient creativeWriterClient = new("gpt-4o-mini", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+        // First, we'll use gpt-6.2-sol to have a creative helper imagine a twist on a household pet
+        ChatClient creativeWriterClient = new("gpt-6.2-sol", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
         ClientResult<ChatCompletion> creativeWriterResult = creativeWriterClient.CompleteChat(
             [
                 new SystemChatMessage("You're a creative helper that specializes in brainstorming designs for concepts that fuse ordinary, mundane items with a fantastical touch. In particular, you can provide good one-paragraph descriptions of concept images."),
@@ -114,8 +114,8 @@ public partial class CombinationExamples
         Uri imageLocation = imageGenerationResult.Value.ImageUri;
         Console.WriteLine($"Creature image available at:\n{imageLocation.AbsoluteUri}");
 
-        // Now, we'll use gpt-4o-mini to get a hopelessly taken assessment from a usually exigent art connoisseur
-        ChatClient imageCriticClient = new("gpt-4o-mini", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+        // Now, we'll use gpt-6.2-sol to get a hopelessly taken assessment from a usually exigent art connoisseur
+        ChatClient imageCriticClient = new("gpt-6.2-sol", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
         ClientResult<ChatCompletion> criticalAppraisalResult = await imageCriticClient.CompleteChatAsync(
             [
                 new SystemChatMessage("Assume the role of an art critic. Although usually cranky and occasionally even referred to as a 'curmudgeon', you're somehow entirely smitten with the subject presented to you and, despite your best efforts, can't help but lavish praise when you're asked to appraise a provided image."),

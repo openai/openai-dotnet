@@ -12,7 +12,7 @@ public partial class ChatExamples
     [Test]
     public async Task Example05_ChatWithVisionAsync()
     {
-        ChatClient client = new("gpt-4o", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+        ChatClient client = new("gpt-6.2-sol", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 
         string imageFilePath = Path.Combine("Assets", "images_dog_and_cat.png");
         using Stream imageStream = File.OpenRead(imageFilePath);

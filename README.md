@@ -17,11 +17,8 @@ It is generated from our [OpenAPI specification](https://github.com/openai/opena
   - [Using the async API](#using-the-async-api)
   - [Using the `OpenAIClient` class](#using-the-openaiclient-class)
 - [How to use dependency injection](#how-to-use-dependency-injection)
-- [How to use chat completions with streaming](#how-to-use-chat-completions-with-streaming)
-- [How to use chat completions with tools and function calling](#how-to-use-chat-completions-with-tools-and-function-calling)
-- [How to use chat completions with structured outputs](#how-to-use-chat-completions-with-structured-outputs)
-- [How to use chat completions with audio](#how-to-use-chat-completions-with-audio)
 - [How to use responses with streaming and reasoning](#how-to-use-responses-with-streaming-and-reasoning)
+- [How to use responses with structured outputs](#how-to-use-responses-with-structured-outputs)
 - [How to use responses with file search](#how-to-use-responses-with-file-search)
 - [How to use responses with web search](#how-to-use-responses-with-web-search)
 - [How to create decisions](#how-to-create-decisions)
@@ -60,32 +57,31 @@ Some client APIs are marked with `[Experimental]` while their .NET design is sti
 
 ## Using the client library
 
-The public API listings for this library can be found in the [`api/`](https://github.com/openai/openai-dotnet/tree/main/api) folder (organized by target framework), and there are many [code examples](https://github.com/openai/openai-dotnet/tree/main/examples) to help. For instance, the following snippet illustrates the basic use of the chat completions API:
+The public API listings for this library can be found in the [`api/`](https://github.com/openai/openai-dotnet/tree/main/api) folder (organized by target framework), and there are many [code examples](https://github.com/openai/openai-dotnet/tree/main/examples) to help. To generate text with the Responses API, import `OpenAI.Responses` and suppress the `OPENAI001` diagnostic for the experimental `ResponsesClient`.
 
-```C# Snippet:ReadMe_ChatCompletion_Basic
-ChatClient client = new(model: "gpt-5.1", apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+```C# Snippet:ReadMe_Responses_Basic
+ResponsesClient client = new(apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 
-ChatCompletion completion = client.CompleteChat("Say 'this is a test.'");
-Console.WriteLine($"[ASSISTANT]: {completion.Content[0].Text}");
+ResponseResult response = client.CreateResponse("gpt-6.2-sol", "Say 'this is a test.'");
+Console.WriteLine(response.GetOutputText());
 ```
 
 While you can pass your API key directly as a string, it is highly recommended that you keep it in a secure location and instead access it via an environment variable or configuration file as shown above to avoid storing it in source control.
 
 ### Using a custom base URL and API key
 
-If you need to connect to an alternative API endpoint (for example, a proxy or self-hosted OpenAI-compatible LLM), you can specify a custom base URL and API key using the `ApiKeyCredential` and `OpenAIClientOptions`:
+If you need to connect to an alternative API endpoint (for example, a proxy or self-hosted OpenAI-compatible LLM), you can specify a custom base URL and API key using the `ApiKeyCredential` and `ResponsesClientOptions`.
 
 ```C# Snippet:ReadMe_CustomUrl
-ChatClient client = new(
-    model: "MODEL_NAME",
+ResponsesClient client = new(
     credential: new ApiKeyCredential(Environment.GetEnvironmentVariable("OPENAI_API_KEY")),
-    options: new OpenAIClientOptions()
+    options: new ResponsesClientOptions()
     {
         Endpoint = new Uri("https://YOUR_BASE_URL")
     });
 ```
 
-Replace `MODEL_NAME` with your model name and `BASE_URL` with your endpoint URI. This is useful when working with OpenAI-compatible APIs or custom deployments.
+Set `Endpoint` to the base URI of a deployment that supports the Responses API.
 
 ### Namespace organization
 
@@ -111,10 +107,10 @@ The library is organized into namespaces by feature areas in the OpenAI REST API
 
 ### Using the async API
 
-Every client method that performs a synchronous API call has an asynchronous variant in the same client class. For instance, the asynchronous variant of the `ChatClient`'s `CompleteChat` method is `CompleteChatAsync`. To rewrite the call above using the asynchronous counterpart, simply `await` the call to the corresponding async variant:
+Use `CreateResponseAsync` to await a Responses API request.
 
-```C# Snippet:ReadMe_ChatCompletion_Async
-ChatCompletion completion = await client.CompleteChatAsync("Say 'this is a test.'");
+```C# Snippet:ReadMe_Responses_Async
+ResponseResult response = await client.CreateResponseAsync("gpt-6.2-sol", "Say 'this is a test.'");
 ```
 
 ### Using the `OpenAIClient` class
@@ -142,10 +138,10 @@ AudioClient whisperClient = client.GetAudioClient("whisper-1");
 
 ## How to use dependency injection
 
-The OpenAI clients are **thread-safe** and can be safely registered as **singletons** in ASP.NET Core's Dependency Injection container. This maximizes resource efficiency and HTTP connection reuse. In your *Program.cs* file, register the `ChatClient` as follows:
+The OpenAI clients are **thread-safe** and can be safely registered as **singletons** in ASP.NET Core's Dependency Injection container. This maximizes resource efficiency and HTTP connection reuse. In your *Program.cs* file, register the `ResponsesClient`. Suppress the `SCME0002` diagnostic to use its experimental configuration API.
 
 ```C# Snippet:ReadMe_DependencyInjection_Register
-builder.AddChatClient("Clients:ChatClient");
+builder.AddResponsesClient("Clients:ResponsesClient");
 ```
 
 Then inject and use the client in your controllers or services:
@@ -153,338 +149,25 @@ Then inject and use the client in your controllers or services:
 ```C# Snippet:ReadMe_DependencyInjection_Controller
 [ApiController]
 [Route("api/[controller]")]
-public class ChatController : ControllerBase
+public class ResponsesController : ControllerBase
 {
-    private readonly ChatClient _chatClient;
+    private readonly ResponsesClient _client;
 
-    public ChatController(ChatClient chatClient)
+    public ResponsesController(ResponsesClient client)
     {
-        _chatClient = chatClient;
+        _client = client;
     }
 
-    [HttpPost("complete")]
-    public async Task<IActionResult> CompleteChat([FromBody] string message)
+    [HttpPost("create")]
+    public async Task<IActionResult> CreateResponse([FromBody] string message)
     {
-        ChatCompletion completion = await _chatClient.CompleteChatAsync(message);
-        return Ok(new { response = completion.Content[0].Text });
+        ResponseResult response = await _client.CreateResponseAsync("gpt-6.2-sol", message);
+        return Ok(new { response = response.GetOutputText() });
     }
 }
 ```
 
 > For a complete ASP.NET Core sample project, see the [dependency injection sample](examples/aspnet-core/README.md).
-
-## How to use chat completions with streaming
-
-When you request a chat completion, the default behavior is for the server to generate it in its entirety before sending it back in a single response. Consequently, long chat completions can require waiting for several seconds before hearing back from the server. To mitigate this, the OpenAI REST API supports the ability to stream partial results back as they are being generated, allowing you to start processing the beginning of the completion before it is finished.
-
-The client library offers a convenient approach to working with streaming chat completions. If you wanted to re-write the example from the previous section using streaming, rather than calling the `ChatClient`'s `CompleteChat` method, you would call its `CompleteChatStreaming` method instead:
-
-```C# Snippet:ReadMe_Streaming_Sync
-CollectionResult<StreamingChatCompletionUpdate> completionUpdates = client.CompleteChatStreaming("Say 'this is a test.'");
-```
-
-Notice that the returned value is a `CollectionResult<StreamingChatCompletionUpdate>` instance, which can be enumerated to process the streaming response chunks as they arrive:
-
-```C# Snippet:ReadMe_Streaming_Enumerate
-CollectionResult<StreamingChatCompletionUpdate> completionUpdates = client.CompleteChatStreaming("Say 'this is a test.'");
-
-Console.Write($"[ASSISTANT]: ");
-foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
-{
-    if (completionUpdate.ContentUpdate.Count > 0)
-    {
-        Console.Write(completionUpdate.ContentUpdate[0].Text);
-    }
-}
-```
-
-Alternatively, you can do this asynchronously by calling the `CompleteChatStreamingAsync` method to get an `AsyncCollectionResult<StreamingChatCompletionUpdate>` and enumerate it using `await foreach`:
-
-```C# Snippet:ReadMe_Streaming_Async
-AsyncCollectionResult<StreamingChatCompletionUpdate> completionUpdates = client.CompleteChatStreamingAsync("Say 'this is a test.'");
-
-Console.Write($"[ASSISTANT]: ");
-await foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
-{
-    if (completionUpdate.ContentUpdate.Count > 0)
-    {
-        Console.Write(completionUpdate.ContentUpdate[0].Text);
-    }
-}
-```
-
-## How to use chat completions with tools and function calling
-
-In this example, you have two functions. The first function can retrieve a user's current geographic location (e.g., by polling the location service APIs of the user's device), while the second function can query the weather in a given location (e.g., by making an API call to some third-party weather service). You want the model to be able to call these functions if it deems it necessary to have this information in order to respond to a user request as part of generating a chat completion. For illustrative purposes, consider the following:
-
-```C# Snippet:ReadMe_Tools_Functions
-static string GetCurrentLocation()
-{
-    // Call the location API here.
-    return "San Francisco";
-}
-
-static string GetCurrentWeather(string location, string unit = "celsius")
-{
-    // Call the weather API here.
-    return $"31 {unit}";
-}
-```
-
-Start by creating two `ChatTool` instances using the static `CreateFunctionTool` method to describe each function:
-
-```C# Snippet:ReadMe_Tools_Definitions
-ChatTool getCurrentLocationTool = ChatTool.CreateFunctionTool(
-    functionName: nameof(GetCurrentLocation),
-    functionDescription: "Get the user's current location"
-);
-
-ChatTool getCurrentWeatherTool = ChatTool.CreateFunctionTool(
-    functionName: nameof(GetCurrentWeather),
-    functionDescription: "Get the current weather in a given location",
-    functionParameters: BinaryData.FromBytes("""
-        {
-            "type": "object",
-            "properties": {
-                "location": {
-                    "type": "string",
-                    "description": "The city and state, e.g. Boston, MA"
-                },
-                "unit": {
-                    "type": "string",
-                    "enum": [ "celsius", "fahrenheit" ],
-                    "description": "The temperature unit to use. Infer this from the specified location."
-                }
-            },
-            "required": [ "location" ]
-        }
-        """u8.ToArray())
-);
-```
-
-Next, create a `ChatCompletionOptions` instance and add both to its `Tools` property. You will pass the `ChatCompletionOptions` as an argument in your calls to the `ChatClient`'s `CompleteChat` method.
-
-```C# Snippet:ReadMe_Tools_Options
-List<ChatMessage> messages =
-[
-    new UserChatMessage("What's the weather like today?"),
-];
-
-ChatCompletionOptions options = new()
-{
-    Tools = { getCurrentLocationTool, getCurrentWeatherTool },
-};
-```
-
-When the resulting `ChatCompletion` has a `FinishReason` property equal to `ChatFinishReason.ToolCalls`, it means that the model has determined that one or more tools must be called before the assistant can respond appropriately. In those cases, you must first call the function specified in the `ChatCompletion`'s `ToolCalls` and then call the `ChatClient`'s `CompleteChat` method again while passing the function's result as an additional `ChatRequestToolMessage`. Repeat this process as needed.
-
-```C# Snippet:ReadMe_Tools_Loop
-bool requiresAction;
-
-do
-{
-    requiresAction = false;
-    ChatCompletion completion = client.CompleteChat(messages, options);
-
-    switch (completion.FinishReason)
-    {
-        case ChatFinishReason.Stop:
-        {
-            // Add the assistant message to the conversation history.
-            messages.Add(new AssistantChatMessage(completion));
-            break;
-        }
-
-        case ChatFinishReason.ToolCalls:
-        {
-            // First, add the assistant message with tool calls to the conversation history.
-            messages.Add(new AssistantChatMessage(completion));
-
-            // Then, add a new tool message for each tool call that is resolved.
-            foreach (ChatToolCall toolCall in completion.ToolCalls)
-            {
-                switch (toolCall.FunctionName)
-                {
-                    case nameof(GetCurrentLocation):
-                        {
-                            string toolResult = GetCurrentLocation();
-                            messages.Add(new ToolChatMessage(toolCall.Id, toolResult));
-                            break;
-                        }
-
-                    case nameof(GetCurrentWeather):
-                        {
-                            // The arguments that the model wants to use to call the function are specified as a
-                            // stringified JSON object based on the schema defined in the tool definition. Note that
-                            // the model may hallucinate arguments too. Consequently, it is important to do the
-                            // appropriate parsing and validation before calling the function.
-                            using JsonDocument argumentsJson = JsonDocument.Parse(toolCall.FunctionArguments);
-                            bool hasLocation = argumentsJson.RootElement.TryGetProperty("location", out JsonElement location);
-                            bool hasUnit = argumentsJson.RootElement.TryGetProperty("unit", out JsonElement unit);
-
-                            if (!hasLocation)
-                            {
-                                throw new ArgumentNullException(nameof(location), "The location argument is required.");
-                            }
-
-                            string toolResult = hasUnit
-                                ? GetCurrentWeather(location.GetString(), unit.GetString())
-                                : GetCurrentWeather(location.GetString());
-                            messages.Add(new ToolChatMessage(toolCall.Id, toolResult));
-                            break;
-                        }
-
-                    default:
-                        {
-                            // Handle other unexpected calls.
-                            throw new NotImplementedException();
-                        }
-                }
-            }
-
-            requiresAction = true;
-            break;
-        }
-
-        case ChatFinishReason.Length:
-            throw new NotImplementedException("Incomplete model output due to MaxTokens parameter or token limit exceeded.");
-
-        case ChatFinishReason.ContentFilter:
-            throw new NotImplementedException("Omitted content due to a content filter flag.");
-
-        case ChatFinishReason.FunctionCall:
-            throw new NotImplementedException("Deprecated in favor of tool calls.");
-
-        default:
-            throw new NotImplementedException(completion.FinishReason.ToString());
-    }
-} while (requiresAction);
-```
-
-## How to use chat completions with structured outputs
-
-Beginning with the `gpt-4o-mini`, `gpt-4o-mini-2024-07-18`, and `gpt-4o-2024-08-06` model snapshots, structured outputs are available for both top-level response content and tool calls in the chat completion and assistants APIs. For information about the feature, see [the Structured Outputs guide](https://platform.openai.com/docs/guides/structured-outputs).
-
-To use structured outputs to constrain chat completion content, set an appropriate `ChatResponseFormat` as in the following example:
-
-```C# Snippet:ReadMe_StructuredOutputs
-List<ChatMessage> messages =
-[
-    new UserChatMessage("How can I solve 8x + 7 = -23?"),
-];
-
-ChatCompletionOptions options = new()
-{
-    ResponseFormat = ChatResponseFormat.CreateJsonSchemaFormat(
-        jsonSchemaFormatName: "math_reasoning",
-        jsonSchema: BinaryData.FromBytes("""
-            {
-                "type": "object",
-                "properties": {
-                    "steps": {
-                        "type": "array",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "explanation": { "type": "string" },
-                                "output": { "type": "string" }
-                            },
-                            "required": ["explanation", "output"],
-                            "additionalProperties": false
-                        }
-                    },
-                    "final_answer": { "type": "string" }
-                },
-                "required": ["steps", "final_answer"],
-                "additionalProperties": false
-            }
-            """u8.ToArray()),
-        jsonSchemaIsStrict: true)
-};
-
-ChatCompletion completion = client.CompleteChat(messages, options);
-
-using JsonDocument structuredJson = JsonDocument.Parse(completion.Content[0].Text);
-
-Console.WriteLine($"Final answer: {structuredJson.RootElement.GetProperty("final_answer")}");
-Console.WriteLine("Reasoning steps:");
-
-foreach (JsonElement stepElement in structuredJson.RootElement.GetProperty("steps").EnumerateArray())
-{
-    Console.WriteLine($"  - Explanation: {stepElement.GetProperty("explanation")}");
-    Console.WriteLine($"    Output: {stepElement.GetProperty("output")}");
-}
-```
-
-## How to use chat completions with audio
-
-Starting with the `gpt-4o-audio-preview` model, chat completions can process audio input and output.
-
-This example demonstrates:
-  1. Configuring the client with the supported `gpt-4o-audio-preview` model
-  1. Supplying user audio input on a chat completion request
-  1. Requesting model audio output from the chat completion operation
-  1. Retrieving audio output from a `ChatCompletion` instance
-  1. Using past audio output as `ChatMessage` conversation history
-
-```C# Snippet:ReadMe_ChatAudio
-// Chat audio input and output is only supported on specific models, beginning with gpt-4o-audio-preview
-ChatClient client = new("gpt-5.1", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
-
-// Input audio is provided to a request by adding an audio content part to a user message
-string audioFilePath = Path.Combine("Assets", "realtime_whats_the_weather_pcm16_24khz_mono.wav");
-byte[] audioFileRawBytes = File.ReadAllBytes(audioFilePath);
-BinaryData audioData = BinaryData.FromBytes(audioFileRawBytes);
-
-List<ChatMessage> messages =
-[
-    new UserChatMessage(ChatMessageContentPart.CreateInputAudioPart(audioData, ChatInputAudioFormat.Wav)),
-];
-
-// Output audio is requested by configuring ChatCompletionOptions to include the appropriate
-// ResponseModalities values and corresponding AudioOptions.
-ChatCompletionOptions options = new()
-{
-    ResponseModalities = ChatResponseModalities.Text | ChatResponseModalities.Audio,
-    AudioOptions = new(ChatOutputAudioVoice.Alloy, ChatOutputAudioFormat.Mp3),
-};
-
-ChatCompletion completion = client.CompleteChat(messages, options);
-
-void PrintAudioContent()
-{
-    if (completion.OutputAudio is ChatOutputAudio outputAudio)
-    {
-        Console.WriteLine($"Response audio transcript: {outputAudio.Transcript}");
-        string outputFilePath = $"{outputAudio.Id}.mp3";
-        using (FileStream outputFileStream = File.OpenWrite(outputFilePath))
-        {
-            outputFileStream.Write(outputAudio.AudioBytes);
-        }
-
-        Console.WriteLine($"Response audio written to file: {outputFilePath}");
-        Console.WriteLine($"Valid on followup requests until: {outputAudio.ExpiresOn}");
-    }
-}
-
-PrintAudioContent();
-
-// To refer to past audio output, create an assistant message from the earlier ChatCompletion, use the earlier
-// response content part, or use ChatMessageContentPart.CreateAudioPart(string) to manually instantiate a part.
-messages.Add(new AssistantChatMessage(completion));
-messages.Add("Can you say that like a pirate?");
-
-completion = client.CompleteChat(messages, options);
-
-PrintAudioContent();
-```
-
-Streaming is highly parallel: `StreamingChatCompletionUpdate` instances can include a `OutputAudioUpdate` that may
-contain any of:
-
-- The `Id` of the streamed audio content, which can be referenced by subsequent `AssistantChatMessage` instances via `ChatAudioReference` once the streaming response is complete; this may appear across multiple `StreamingChatCompletionUpdate` instances but will always be the same value when present
-- The `ExpiresAt` value that describes when the `Id` will no longer be valid for use with `ChatAudioReference` in subsequent requests; this typically appears once and only once, in the final `StreamingOutputAudioUpdate`
-- Incremental `TranscriptUpdate` and/or `AudioBytesUpdate` values, which can incrementally consumed and, when concatenated, form the complete audio transcript and audio output for the overall response; many of these typically appear
 
 ## How to use responses with streaming and reasoning
 
@@ -494,7 +177,7 @@ ResponsesClient client = new(
 
 CreateResponseOptions options = new()
 {
-    Model = "gpt-5.1",
+    Model = "gpt-6.2-sol",
     ReasoningOptions = new ResponseReasoningOptions()
     {
         ReasoningEffortLevel = ResponseReasoningEffortLevel.High,
@@ -506,7 +189,7 @@ ResponseResult response = await client.CreateResponseAsync(options);
 
 CreateResponseOptions streamingOptions = new()
 {
-    Model = "gpt-5.1",
+    Model = "gpt-6.2-sol",
     ReasoningOptions = new ResponseReasoningOptions()
     {
         ReasoningEffortLevel = ResponseReasoningEffortLevel.High,
@@ -524,7 +207,7 @@ await foreach (StreamingResponseUpdate update
     {
         Console.WriteLine($"[Reasoning] ({reasoningItem.Status})");
     }
-    else if (update is StreamingResponseOutputItemAddedUpdate itemDone
+    else if (update is StreamingResponseOutputItemDoneUpdate itemDone
         && itemDone.Item is ReasoningResponseItem reasoningDone)
     {
         Console.WriteLine($"[Reasoning DONE] ({reasoningDone.Status})");
@@ -535,6 +218,41 @@ await foreach (StreamingResponseUpdate update
     }
 }
 ```
+
+## How to use responses with structured outputs
+
+Set `TextOptions.TextFormat` to a JSON Schema to generate structured output.
+
+```C# Snippet:ReadMe_StructuredOutputs
+ResponsesClient client = new(apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+
+CreateResponseOptions options = new()
+{
+    Model = "gpt-6.2-sol",
+    TextOptions = new ResponseTextOptions
+    {
+        TextFormat = ResponseTextFormat.CreateJsonSchemaFormat(
+            jsonSchemaFormatName: "location",
+            jsonSchema: BinaryData.FromString("""
+                {
+                    "type": "object",
+                    "properties": {
+                        "city": { "type": "string" }
+                    },
+                    "required": ["city"],
+                    "additionalProperties": false
+                }
+                """),
+            jsonSchemaIsStrict: true),
+    },
+};
+options.InputItems.Add(ResponseItem.CreateUserMessageItem("Extract the city: The meeting is in Lisbon."));
+
+ResponseResult response = client.CreateResponse(options);
+Console.WriteLine(response.GetOutputText());
+```
+
+See the [Structured Outputs guide](https://developers.openai.com/api/docs/guides/structured-outputs) for supported schemas and how to handle refusals. For tools that call your own code, see the [Responses function calling example](docs/guides/tools/responses/function_calling.cs).
 
 ## How to use responses with file search
 
@@ -547,7 +265,7 @@ ResponseTool fileSearchTool
 
 CreateResponseOptions options = new()
 {
-    Model = "gpt-5.1",
+    Model = "gpt-6.2-sol",
     Tools = { fileSearchTool }
 };
 
@@ -578,7 +296,7 @@ ResponsesClient client = new(Environment.GetEnvironmentVariable("OPENAI_API_KEY"
 
 CreateResponseOptions options = new()
 {
-    Model = "gpt-5.1",
+    Model = "gpt-6.2-sol",
     Tools = { ResponseTool.CreateWebSearchTool() },
 };
 
@@ -1098,9 +816,10 @@ try
         new ApiKeyCredential(apiKey),
         options);
 
-    ChatCompletion completion = await client
-        .GetChatClient("gpt-4o-mini")
-        .CompleteChatAsync("Reply with exactly: mTLS request succeeded.");
+    ResponseResult response = await client
+        .GetResponsesClient()
+        .CreateResponseAsync("gpt-6.2-sol", "Reply with exactly: mTLS request succeeded.");
+    Console.WriteLine(response.GetOutputText());
 }
 finally
 {
@@ -1119,33 +838,23 @@ See the [complete mTLS example](examples/MutualTls/README.md) for setup and a ru
 
 In addition to the client methods that use strongly-typed request and response objects, the .NET library also provides _protocol methods_ that enable more direct access to the REST API. Protocol methods are "binary in, binary out" accepting `BinaryContent` as request bodies and providing `BinaryData` as response bodies.
 
-For example, to use the protocol method variant of the `ChatClient`'s `CompleteChat` method, pass the request body as `BinaryContent`:
+To call the `ResponsesClient.CreateResponse` protocol method, pass the request body as `BinaryContent`.
 
 ```C# Snippet:ReadMe_ProtocolMethods
+ResponsesClient client = new(apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+
 BinaryData input = BinaryData.FromBytes("""
     {
-       "model": "gpt-5.1",
-       "messages": [
-           {
-               "role": "user",
-               "content": "Say 'this is a test.'"
-           }
-       ]
+        "model": "gpt-6.2-sol",
+        "input": "Say 'this is a test.'"
     }
     """u8.ToArray());
 
 using BinaryContent content = BinaryContent.Create(input);
-ClientResult result = client.CompleteChat(content);
+ClientResult result = client.CreateResponse(content);
 BinaryData output = result.GetRawResponse().Content;
 
-using JsonDocument outputAsJson = JsonDocument.Parse(output.ToString());
-string message = outputAsJson.RootElement
-    .GetProperty("choices")[0]
-    .GetProperty("message")
-    .GetProperty("content")
-    .GetString();
-
-Console.WriteLine($"[ASSISTANT]: {message}");
+Console.WriteLine(output.ToString());
 ```
 
 Notice how you can then call the resulting `ClientResult`'s `GetRawResponse` method and retrieve the response body as `BinaryData` via the `PipelineResponse`'s `Content` property.

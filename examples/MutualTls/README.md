@@ -39,7 +39,7 @@ dotnet test .\examples\OpenAI.Examples.csproj `
   -- NUnit.Where="test == 'OpenAI.Examples.MutualTlsExamples.Example01_MutualTlsAsync'"
 ```
 
-The example calls the supported Chat Completions endpoint and prints its text
+The example calls the Responses endpoint and prints its text
 response. For EU Data Residency, set:
 
 ```powershell
