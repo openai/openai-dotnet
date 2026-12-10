@@ -286,4 +286,4 @@ Opting out does not affect the `Authorization`, `OpenAI-Organization`, or `OpenA
 
 ### Realtime sessions
 
-The WebSocket handshake that opens a Realtime session sends only the `Authorization` header along with any headers you supply through `RealtimeSessionClientOptions.Headers`. It does not send the `X-Stainless-*` headers, matching the behavior of the other official OpenAI SDKs. Regular HTTP requests made by `RealtimeClient` do include them.
+The WebSocket handshake that opens a Realtime session sends the same six `X-Stainless-*` headers as regular HTTP requests, unless telemetry is disabled. Headers that you supply through `RealtimeSessionClientOptions.Headers` are applied afterwards and take precedence.
