@@ -1294,6 +1294,9 @@ model CustomToolCallItem extends ItemResource {
   /** The name of the custom tool being called. */
   name: string;
 
+  /** Whether the custom tool call runs asynchronously. */
+  async?: boolean;
+
   // feat: multi-agent
   /** The agent that produced this item. */
   agent?: BetaAgentTag | null;

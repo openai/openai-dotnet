@@ -242,6 +242,60 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
 
     [RecordedTest]
     [AsyncOnly]
+    public async Task AsyncCustomToolAcceptsOutputAfterAnInterveningTurn()
+    {
+        const string model = "gpt-6-astra";
+        const string toolName = "lookup_inventory";
+        const string inventoryResult = "inventory-code-7429";
+        const string instructions = "Use lookup_inventory when asked to look up inventory. Do not invent its result. "
+            + "You can answer an unrelated question while the lookup is pending.";
+
+        ResponsesClient client = GetProxiedResponsesClient();
+        CustomTool tool = new(toolName)
+        {
+            ToolDescription = "Looks up the inventory code for an item. Pass the item name as plain text.",
+            IsAsync = true,
+        };
+        CreateResponseOptions initial = new(model, [ResponseItem.CreateUserMessageItem("Use lookup_inventory to find the inventory code for a blue mug.")])
+        {
+            Instructions = instructions,
+            Tools = { tool },
+            ToolChoice = new ResponseCustomToolChoice(toolName),
+            StoredOutputEnabled = true,
+        };
+
+        ResponseResult first = await client.CreateResponseAsync(initial);
+        Assert.That(((CustomTool)first.Tools.Single()).IsAsync, Is.True);
+        CustomToolCallItem call = first.OutputItems.OfType<CustomToolCallItem>().Single();
+        Assert.That(call.IsAsync, Is.True);
+        Assert.That(call.CallId, Is.Not.Null.And.Not.Empty);
+        Assert.That(call.ToolName, Is.EqualTo(toolName));
+
+        CreateResponseOptions independent = new(model, [ResponseItem.CreateUserMessageItem("While the lookup is pending, answer this unrelated question: what is 2 + 2? Reply with the digit.")])
+        {
+            Instructions = instructions,
+            PreviousResponseId = first.Id,
+            Tools = { tool },
+            ToolChoice = ResponseToolChoiceEnum.None,
+            StoredOutputEnabled = true,
+        };
+        ResponseResult interim = await client.CreateResponseAsync(independent);
+        Assert.That(interim.GetOutputText(), Does.Contain("4"));
+
+        CustomToolCallOutputItem output = new(call.CallId, [ResponseContentPart.CreateInputTextPart(inventoryResult)]);
+        CreateResponseOptions continuation = new(model, [output])
+        {
+            Instructions = instructions + " When the inventory result arrives, reply with the exact code.",
+            PreviousResponseId = interim.Id,
+            Tools = { tool },
+            ToolChoice = ResponseToolChoiceEnum.None,
+        };
+        ResponseResult final = await client.CreateResponseAsync(continuation);
+        Assert.That(final.GetOutputText(), Does.Contain(inventoryResult));
+    }
+
+    [RecordedTest]
+    [AsyncOnly]
     public async Task CustomToolStreamingWorks()
     {
         const string toolName = "code_exec";
