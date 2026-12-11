@@ -13,7 +13,7 @@ namespace OpenAI.Responses
 {
     public partial class CustomTool : ResponseTool, IJsonModel<CustomTool>
     {
-        public CustomTool() : this(ResponseToolKind.Custom, default, null, null, default, null, null)
+        public CustomTool() : this(ResponseToolKind.Custom, default, null, default, null, default, null, null)
         {
         }
 
@@ -78,6 +78,11 @@ namespace OpenAI.Responses
             {
                 writer.WritePropertyName("name"u8);
                 writer.WriteStringValue(ToolName);
+            }
+            if (Optional.IsDefined(IsAsync) && !Patch.Contains("$.async"u8))
+            {
+                writer.WritePropertyName("async"u8);
+                writer.WriteBooleanValue(IsAsync.Value);
             }
             if (Patch.Contains("$.allowed_callers"u8))
             {
@@ -154,6 +159,7 @@ namespace OpenAI.Responses
             JsonPatch patch = new JsonPatch(data is null ? ReadOnlyMemory<byte>.Empty : data.ToMemory());
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
             string toolName = default;
+            bool? isAsync = default;
             IList<InternalCallableToolAllowedCaller> allowedCallers = new ChangeTrackingList<InternalCallableToolAllowedCaller>();
             bool? deferLoading = default;
             string toolDescription = default;
@@ -168,6 +174,15 @@ namespace OpenAI.Responses
                 if (prop.NameEquals("name"u8))
                 {
                     toolName = prop.Value.GetString();
+                    continue;
+                }
+                if (prop.NameEquals("async"u8))
+                {
+                    if (prop.Value.ValueKind == JsonValueKind.Null)
+                    {
+                        continue;
+                    }
+                    isAsync = prop.Value.GetBoolean();
                     continue;
                 }
                 if (prop.NameEquals("allowed_callers"u8))
@@ -214,6 +229,7 @@ namespace OpenAI.Responses
                 kind,
                 patch,
                 toolName,
+                isAsync,
                 allowedCallers,
                 deferLoading,
                 toolDescription,

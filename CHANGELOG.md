@@ -8,6 +8,8 @@
 
 - OpenAI.Realtime:
   - Removed a redundant copy of serialized WebSocket commands when their existing memory can be sent directly, reducing allocations for audio uploads.
+- OpenAI.Responses:
+  - Added `IsAsync` to `CustomTool` and `CustomToolCallItem` to configure and identify tool calls whose results can be submitted later.
 
 ### Bugs Fixed
 

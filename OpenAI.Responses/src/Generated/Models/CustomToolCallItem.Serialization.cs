@@ -12,7 +12,7 @@ namespace OpenAI.Responses
 {
     public partial class CustomToolCallItem : ResponseItem, IJsonModel<CustomToolCallItem>
     {
-        public CustomToolCallItem() : this(ResponseItemKind.CustomToolCall, null, default, null, null, null, null, null, null, null, default)
+        public CustomToolCallItem() : this(ResponseItemKind.CustomToolCall, null, default, null, null, null, default, null, null, null, null, default)
         {
         }
 
@@ -88,6 +88,11 @@ namespace OpenAI.Responses
                 writer.WritePropertyName("name"u8);
                 writer.WriteStringValue(ToolName);
             }
+            if (Optional.IsDefined(IsAsync) && !Patch.Contains("$.async"u8))
+            {
+                writer.WritePropertyName("async"u8);
+                writer.WriteBooleanValue(IsAsync.Value);
+            }
             if (Optional.IsDefined(Agent, _agentIsDefined) && !Patch.Contains("$.agent"u8))
             {
                 if (Agent != null)
@@ -159,6 +164,7 @@ namespace OpenAI.Responses
             string callId = default;
             string input = default;
             string toolName = default;
+            bool? isAsync = default;
             bool agentIsDefined = false;
             InternalBetaAgentTag agent = default;
             bool callerIsDefined = false;
@@ -191,6 +197,15 @@ namespace OpenAI.Responses
                 if (prop.NameEquals("name"u8))
                 {
                     toolName = prop.Value.GetString();
+                    continue;
+                }
+                if (prop.NameEquals("async"u8))
+                {
+                    if (prop.Value.ValueKind == JsonValueKind.Null)
+                    {
+                        continue;
+                    }
+                    isAsync = prop.Value.GetBoolean();
                     continue;
                 }
                 if (prop.NameEquals("agent"u8))
@@ -243,6 +258,7 @@ namespace OpenAI.Responses
                 callId,
                 input,
                 toolName,
+                isAsync,
                 agent,
                 caller,
                 createdBy,
