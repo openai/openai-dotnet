@@ -198,7 +198,7 @@ namespace OpenAI.Responses
                     logprobs = array;
                     continue;
                 }
-                patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
+                patch.Set(prop.GetJsonPatchPath(), prop.Value.GetUtf8Bytes());
             }
             return new InternalItemContentOutputText(kind, patch, internalText, annotations ?? new ChangeTrackingList<ResponseMessageAnnotation>(), logprobs ?? new ChangeTrackingList<ResponseTokenLogProbabilityDetails>());
         }

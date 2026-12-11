@@ -4,7 +4,6 @@
 
 using System;
 using System.ClientModel.Primitives;
-using System.Text;
 using System.Text.Json;
 using OpenAI;
 
@@ -137,7 +136,7 @@ namespace OpenAI.Decisions
                     timeToLive = new DecisionsPromptCacheTimeToLive(prop.Value.GetString());
                     continue;
                 }
-                patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
+                patch.Set(prop.GetJsonPatchPath(), prop.Value.GetUtf8Bytes());
             }
             return new DecisionsPromptCacheOptions(mode, timeToLive, patch)
             {

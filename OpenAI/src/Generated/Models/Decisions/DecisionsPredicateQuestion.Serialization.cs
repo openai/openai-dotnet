@@ -150,7 +150,7 @@ namespace OpenAI.Decisions
                     name = prop.Value.GetString();
                     continue;
                 }
-                patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
+                patch.Set(prop.GetJsonPatchPath(), prop.Value.GetUtf8Bytes());
             }
             return new DecisionsPredicateQuestion(kind, patch, instructions ?? new ChangeTrackingList<DecisionsInstructionsPart>(), name);
         }

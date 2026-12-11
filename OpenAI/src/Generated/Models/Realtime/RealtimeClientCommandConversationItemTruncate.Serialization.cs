@@ -4,7 +4,6 @@
 
 using System;
 using System.ClientModel.Primitives;
-using System.Text;
 using System.Text.Json;
 using OpenAI;
 
@@ -152,7 +151,7 @@ namespace OpenAI.Realtime
                     audioEndTime = TimeSpan.FromMilliseconds(prop.Value.GetInt64());
                     continue;
                 }
-                patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
+                patch.Set(prop.GetJsonPatchPath(), prop.Value.GetUtf8Bytes());
             }
             return new RealtimeClientCommandConversationItemTruncate(
                 kind,

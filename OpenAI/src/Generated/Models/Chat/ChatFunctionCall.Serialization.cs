@@ -5,7 +5,6 @@
 using System;
 using System.ClientModel.Primitives;
 using System.Diagnostics.CodeAnalysis;
-using System.Text;
 using System.Text.Json;
 using OpenAI;
 
@@ -128,7 +127,7 @@ namespace OpenAI.Chat
                     DeserializeFunctionArgumentsValue(prop, ref functionArguments, options);
                     continue;
                 }
-                patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
+                patch.Set(prop.GetJsonPatchPath(), prop.Value.GetUtf8Bytes());
             }
             return new ChatFunctionCall(functionName, functionArguments, patch);
         }

@@ -180,7 +180,7 @@ namespace OpenAI.Responses
                     error = prop.Value.GetString();
                     continue;
                 }
-                patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
+                patch.Set(prop.GetJsonPatchPath(), prop.Value.GetUtf8Bytes());
             }
             return new InternalMCPListToolsItemParam(kind, patch, serverLabel, tools ?? new ChangeTrackingList<McpToolDefinition>(), error)
             {
