@@ -162,6 +162,16 @@ network:
     - node
 
 safe-outputs:
+  # Do not open [aw] issues for failures, no-ops, or detection runs; inspect the workflow run instead.
+  report-failure-as-issue: false
+  noop:
+    report-as-issue: false
+  threat-detection:
+    report-as-issue: false
+  missing-tool:
+    create-issue: false
+  report-incomplete:
+    create-issue: false
   max-patch-size: 10240
   max-patch-files: 1000
   needs: [detect_target]
