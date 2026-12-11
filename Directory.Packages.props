@@ -12,6 +12,8 @@
     <PackageVersion Include="System.ClientModel" Version="1.17.0" />
     <PackageVersion Include="System.Diagnostics.DiagnosticSource" Version="10.0.14" />
     <PackageVersion Include="System.Net.ServerSentEvents" Version="10.0.14" />
+    <!-- Transitive dependency override: https://github.com/advisories/GHSA-jhxf-6qff-p2jg -->
+    <PackageVersion Include="System.Text.Json" Version="10.0.16" />
   </ItemGroup>
 
   <!-- Build-only Dependencies -->
