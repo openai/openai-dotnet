@@ -23,8 +23,8 @@ namespace OpenAI.Responses
             uri.AppendPath("/responses", false);
             PipelineMessage message = Pipeline.CreateMessage(uri.ToUri(), "POST", PipelineMessageClassifier200);
             PipelineRequest request = message.Request;
+            request.Headers.Set("Accept", "application/json, text/event-stream");
             request.Headers.Set("Content-Type", "application/json");
-            request.Headers.Set("Accept", "application/json");
             request.Content = content;
             message.Apply(options);
             return message;
@@ -63,7 +63,7 @@ namespace OpenAI.Responses
             }
             PipelineMessage message = Pipeline.CreateMessage(uri.ToUri(), "GET", PipelineMessageClassifier200);
             PipelineRequest request = message.Request;
-            request.Headers.Set("Accept", "application/json");
+            request.Headers.Set("Accept", "application/json, text/event-stream");
             message.Apply(options);
             return message;
         }
