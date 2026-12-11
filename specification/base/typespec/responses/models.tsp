@@ -633,10 +633,25 @@ model FunctionTool extends Tool {
   /** A JSON schema object describing the parameters of the function. */
   parameters: unknown | null;
 
+  /** A JSON Schema object describing the JSON value encoded in a string result. This schema does not describe content-array results. */
+  output_schema?: unknown;
+
   @doc("""
     Whether to enforce strict parameter validation. Default `true`.
     """)
   strict: boolean | null;
+
+  @doc("""
+    Whether the function result can be returned asynchronously instead of on the next response creation.
+    """)
+  async?: boolean;
+
+  /** Whether this function should be deferred and discovered via tool search. */
+  defer_loading?: boolean;
+
+  /** The contexts that may invoke this function: directly, programmatically, or both. */
+  @minItems(1)
+  allowed_callers?: CallableToolAllowedCaller[];
 }
 
 // Tool customization (apply_discriminator): Apply discriminated type base for tools

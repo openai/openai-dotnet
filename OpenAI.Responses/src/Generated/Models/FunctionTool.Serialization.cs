@@ -4,6 +4,7 @@
 
 using System;
 using System.ClientModel.Primitives;
+using System.Collections.Generic;
 using System.Text;
 using System.Text.Json;
 using OpenAI;
@@ -12,7 +13,7 @@ namespace OpenAI.Responses
 {
     public partial class FunctionTool : ResponseTool, IJsonModel<FunctionTool>
     {
-        public FunctionTool() : this(ResponseToolKind.Function, default, null, null, null, default)
+        public FunctionTool() : this(ResponseToolKind.Function, default, null, null, null, null, default, default, default, null)
         {
         }
 
@@ -106,6 +107,18 @@ namespace OpenAI.Responses
             {
                 writer.WriteNull("parameters"u8);
             }
+            if (Optional.IsDefined(OutputSchema) && !Patch.Contains("$.output_schema"u8))
+            {
+                writer.WritePropertyName("output_schema"u8);
+#if NET6_0_OR_GREATER
+                writer.WriteRawValue(OutputSchema);
+#else
+                using (JsonDocument document = JsonDocument.Parse(OutputSchema))
+                {
+                    JsonSerializer.Serialize(writer, document.RootElement);
+                }
+#endif
+            }
             if (Optional.IsDefined(StrictModeEnabled) && !Patch.Contains("$.strict"u8))
             {
                 writer.WritePropertyName("strict"u8);
@@ -114,6 +127,40 @@ namespace OpenAI.Responses
             else if (!Patch.Contains("$.strict"u8))
             {
                 writer.WriteNull("strict"u8);
+            }
+            if (Optional.IsDefined(AsyncEnabled) && !Patch.Contains("$.async"u8))
+            {
+                writer.WritePropertyName("async"u8);
+                writer.WriteBooleanValue(AsyncEnabled.Value);
+            }
+            if (Optional.IsDefined(DeferLoading) && !Patch.Contains("$.defer_loading"u8))
+            {
+                writer.WritePropertyName("defer_loading"u8);
+                writer.WriteBooleanValue(DeferLoading.Value);
+            }
+            if (Patch.Contains("$.allowed_callers"u8))
+            {
+                if (!Patch.IsRemoved("$.allowed_callers"u8))
+                {
+                    writer.WritePropertyName("allowed_callers"u8);
+                    Patch.WriteTo(writer, "$.allowed_callers"u8);
+                }
+            }
+            else if (Optional.IsCollectionDefined(AllowedCallers))
+            {
+                writer.WritePropertyName("allowed_callers"u8);
+                writer.WriteStartArray();
+                bool hasPatch = Patch.Contains("$"u8, "allowed_callers"u8);
+                for (int i = 0; i < AllowedCallers.Count; i++)
+                {
+                    if (hasPatch && Patch.IsRemoved(Encoding.UTF8.GetBytes($"$.allowed_callers[{i}]")))
+                    {
+                        continue;
+                    }
+                    writer.WriteStringValue(AllowedCallers[i].ToString());
+                }
+                Patch.WriteTo(writer, "$.allowed_callers"u8);
+                writer.WriteEndArray();
             }
 
             Patch.WriteTo(writer);
@@ -147,7 +194,11 @@ namespace OpenAI.Responses
             bool functionDescriptionIsDefined = false;
             string functionDescription = default;
             BinaryData functionParameters = default;
+            BinaryData outputSchema = default;
             bool? strictModeEnabled = default;
+            bool? asyncEnabled = default;
+            bool? deferLoading = default;
+            IList<InternalCallableToolAllowedCaller> allowedCallers = default;
             foreach (var prop in element.EnumerateObject())
             {
                 if (prop.NameEquals("type"u8))
@@ -181,6 +232,15 @@ namespace OpenAI.Responses
                     functionParameters = prop.Value.GetUtf8Bytes();
                     continue;
                 }
+                if (prop.NameEquals("output_schema"u8))
+                {
+                    if (prop.Value.ValueKind == JsonValueKind.Null)
+                    {
+                        continue;
+                    }
+                    outputSchema = prop.Value.GetUtf8Bytes();
+                    continue;
+                }
                 if (prop.NameEquals("strict"u8))
                 {
                     if (prop.Value.ValueKind == JsonValueKind.Null)
@@ -191,6 +251,38 @@ namespace OpenAI.Responses
                     strictModeEnabled = prop.Value.GetBoolean();
                     continue;
                 }
+                if (prop.NameEquals("async"u8))
+                {
+                    if (prop.Value.ValueKind == JsonValueKind.Null)
+                    {
+                        continue;
+                    }
+                    asyncEnabled = prop.Value.GetBoolean();
+                    continue;
+                }
+                if (prop.NameEquals("defer_loading"u8))
+                {
+                    if (prop.Value.ValueKind == JsonValueKind.Null)
+                    {
+                        continue;
+                    }
+                    deferLoading = prop.Value.GetBoolean();
+                    continue;
+                }
+                if (prop.NameEquals("allowed_callers"u8))
+                {
+                    if (prop.Value.ValueKind == JsonValueKind.Null)
+                    {
+                        continue;
+                    }
+                    List<InternalCallableToolAllowedCaller> array = new List<InternalCallableToolAllowedCaller>();
+                    foreach (var item in prop.Value.EnumerateArray())
+                    {
+                        array.Add(new InternalCallableToolAllowedCaller(item.GetString()));
+                    }
+                    allowedCallers = array;
+                    continue;
+                }
                 patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
             }
             return new FunctionTool(
@@ -199,7 +291,11 @@ namespace OpenAI.Responses
                 functionName,
                 functionDescription,
                 functionParameters,
-                strictModeEnabled)
+                outputSchema,
+                strictModeEnabled,
+                asyncEnabled,
+                deferLoading,
+                allowedCallers ?? new ChangeTrackingList<InternalCallableToolAllowedCaller>())
             {
                 _functionDescriptionIsDefined = functionDescriptionIsDefined
             };

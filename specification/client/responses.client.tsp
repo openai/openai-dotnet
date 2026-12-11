@@ -51,6 +51,8 @@ namespace OpenAI.Responses;
 @@alternateType(FunctionToolCallItemResource.arguments, unknown);
 @@clientName(FunctionToolCallItemResource.name, "FunctionName");
 @@clientName(FunctionToolCallItemResource.arguments, "FunctionArguments");
+@@clientName(FunctionToolCallItemResource.async, "IsAsync");
+@@clientName(FunctionToolCallItemParam.async, "IsAsync");
 
 @@clientName(FunctionToolCallOutputItem.output, "FunctionOutput");
 
@@ -102,6 +104,10 @@ namespace OpenAI.Responses;
 @@clientName(CustomToolCallItem.name, "ToolName");
 @@alternateType(CustomToolCallOutputItem.output, ItemContent[]);
 
+/**
+ * Expose function results as a content collection. A string result is normalized
+ * to a single input text part on deserialization.
+ */
 @@alternateType(FunctionToolCallOutputItem.output, ItemContent[]);
 
 @@clientName(ResponseCustomToolCallInputDeltaEvent.delta, "InputDelta");
@@ -110,6 +116,7 @@ namespace OpenAI.Responses;
 @@clientName(FunctionTool.description, "FunctionDescription");
 @@clientName(FunctionTool.parameters, "FunctionParameters");
 @@clientName(FunctionTool.strict, "StrictModeEnabled");
+@@clientName(FunctionTool.async, "AsyncEnabled");
 
 @@alternateType(MCPTool.server_url, url);
 @@alternateType(MCPTool.allowed_tools, MCPToolFilter | null);

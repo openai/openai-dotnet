@@ -12,7 +12,7 @@ namespace OpenAI.Responses
 {
     internal partial class InternalFunctionToolCallItemParam : InternalItemParam, IJsonModel<InternalFunctionToolCallItemParam>
     {
-        public InternalFunctionToolCallItemParam() : this(ResponseItemKind.FunctionCall, default, null, null, null)
+        public InternalFunctionToolCallItemParam() : this(ResponseItemKind.FunctionCall, default, null, null, null, null, default)
         {
         }
 
@@ -83,10 +83,20 @@ namespace OpenAI.Responses
                 writer.WritePropertyName("name"u8);
                 writer.WriteStringValue(Name);
             }
+            if (Optional.IsDefined(Namespace) && !Patch.Contains("$.namespace"u8))
+            {
+                writer.WritePropertyName("namespace"u8);
+                writer.WriteStringValue(Namespace);
+            }
             if (!Patch.Contains("$.arguments"u8))
             {
                 writer.WritePropertyName("arguments"u8);
                 writer.WriteStringValue(Arguments);
+            }
+            if (Optional.IsDefined(IsAsync) && !Patch.Contains("$.async"u8))
+            {
+                writer.WritePropertyName("async"u8);
+                writer.WriteBooleanValue(IsAsync.Value);
             }
 
             Patch.WriteTo(writer);
@@ -118,7 +128,9 @@ namespace OpenAI.Responses
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
             string callId = default;
             string name = default;
+            string @namespace = default;
             string arguments = default;
+            bool? isAsync = default;
             foreach (var prop in element.EnumerateObject())
             {
                 if (prop.NameEquals("type"u8))
@@ -136,14 +148,35 @@ namespace OpenAI.Responses
                     name = prop.Value.GetString();
                     continue;
                 }
+                if (prop.NameEquals("namespace"u8))
+                {
+                    @namespace = prop.Value.GetString();
+                    continue;
+                }
                 if (prop.NameEquals("arguments"u8))
                 {
                     arguments = prop.Value.GetString();
                     continue;
                 }
+                if (prop.NameEquals("async"u8))
+                {
+                    if (prop.Value.ValueKind == JsonValueKind.Null)
+                    {
+                        continue;
+                    }
+                    isAsync = prop.Value.GetBoolean();
+                    continue;
+                }
                 patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
             }
-            return new InternalFunctionToolCallItemParam(kind, patch, callId, name, arguments);
+            return new InternalFunctionToolCallItemParam(
+                kind,
+                patch,
+                callId,
+                name,
+                @namespace,
+                arguments,
+                isAsync);
         }
     }
 }

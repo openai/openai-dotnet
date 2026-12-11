@@ -367,8 +367,14 @@ alias FunctionToolCallItemBase = {
   /** The name of the function to run. */
   name: string;
 
+  /** The namespace of the function to run. */
+  `namespace`?: string;
+
   /** A JSON string of the arguments to pass to the function. */
   arguments: string;
+
+  /** Whether the function call should be executed asynchronously. */
+  async?: boolean;
 };
 
 @@doc(FunctionToolCallItemResource,
@@ -1453,6 +1459,10 @@ model FunctionToolCallOutputItem extends ItemResource {
   type: ItemType.function_call_output;
   status?: FunctionToolCallOutputStatus;
   call_id: string;
+
+  /** The namespace of the function that produced the output. */
+  `namespace`?: string;
+
   output: string | ItemContent[];
 }
 

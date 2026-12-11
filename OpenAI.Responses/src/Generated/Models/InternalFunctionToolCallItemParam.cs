@@ -17,11 +17,13 @@ namespace OpenAI.Responses
 
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 #pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
-        internal InternalFunctionToolCallItemParam(ResponseItemKind kind, in JsonPatch patch, string callId, string name, string arguments) : base(kind, patch)
+        internal InternalFunctionToolCallItemParam(ResponseItemKind kind, in JsonPatch patch, string callId, string name, string @namespace, string arguments, bool? isAsync) : base(kind, patch)
         {
             CallId = callId;
             Name = name;
+            Namespace = @namespace;
             Arguments = arguments;
+            IsAsync = isAsync;
         }
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 #pragma warning restore OPENAI001 // This generated code depends on experimental functionality.
@@ -30,6 +32,10 @@ namespace OpenAI.Responses
 
         public string Name { get; set; }
 
+        public string Namespace { get; set; }
+
         public string Arguments { get; set; }
+
+        public bool? IsAsync { get; set; }
     }
 }

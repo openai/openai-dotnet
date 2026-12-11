@@ -104,6 +104,31 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
 
     [RecordedTest]
     [AsyncOnly]
+    public async Task FunctionToolReportsAsynchronousCall()
+    {
+        ResponsesClient client = GetProxiedResponsesClient();
+        FunctionTool tool = new(s_GetWeatherAtLocationToolName, s_GetWeatherAtLocationTool.FunctionParameters, strictModeEnabled: true)
+        {
+            FunctionDescription = s_GetWeatherAtLocationTool.FunctionDescription,
+            AsyncEnabled = true,
+        };
+        CreateResponseOptions options = new("gpt-6-astra", [ResponseItem.CreateUserMessageItem("Use the weather tool to look up the temperature in Paris in Celsius.")])
+        {
+            Tools = { tool },
+            ToolChoice = new ResponseFunctionToolChoice(tool.FunctionName),
+            StoredOutputEnabled = false,
+        };
+
+        ResponseResult response = await client.CreateResponseAsync(options);
+
+        Assert.That(response.Tools.OfType<FunctionTool>().Single().AsyncEnabled, Is.True);
+        FunctionCallResponseItem functionCall = response.OutputItems.OfType<FunctionCallResponseItem>().Single();
+        Assert.That(functionCall.FunctionName, Is.EqualTo(tool.FunctionName));
+        Assert.That(functionCall.IsAsync, Is.True);
+    }
+
+    [RecordedTest]
+    [AsyncOnly]
     public async Task FunctionToolStreamingWorks()
     {
         ResponsesClient client = GetProxiedResponsesClient();
