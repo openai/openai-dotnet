@@ -5,6 +5,7 @@ using System.ClientModel.Primitives;
 
 namespace OpenAI.Telemetry;
 
+#pragma warning disable OPENAI001
 #pragma warning disable SCME0001
 
 internal sealed class OpenTelemetryTokenUsage
@@ -96,3 +97,4 @@ internal sealed class OpenTelemetryTokenUsage
 }
 
 #pragma warning restore SCME0001
+#pragma warning restore OPENAI001

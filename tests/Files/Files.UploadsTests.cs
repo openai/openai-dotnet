@@ -9,6 +9,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Files;
 
+#pragma warning disable OPENAI001
+
 [Category("Uploads")]
 public class UploadsTests : OpenAIRecordedTestBase
 {
@@ -242,3 +244,5 @@ public class UploadsTests : OpenAIRecordedTestBase
         public string UploadId { get; init; }
     }
 }
+
+#pragma warning restore OPENAI001

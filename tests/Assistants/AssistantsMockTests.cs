@@ -397,3 +397,5 @@ public class AssistantsMockTests : ClientTestBase
         Assert.That(updates, Has.Count.EqualTo(1));
     }
 }
+
+#pragma warning restore OPENAI001

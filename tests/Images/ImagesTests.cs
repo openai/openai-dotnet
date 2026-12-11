@@ -7,6 +7,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Images;
 
+#pragma warning disable OPENAI001
+
 public partial class ImagesTests : ImageTestFixtureBase
 {
     public ImagesTests(bool isAsync) : base(isAsync)
@@ -114,3 +116,5 @@ public partial class ImagesTests : ImageTestFixtureBase
                 .With.Property(nameof(ClientResultException.Status)).EqualTo(401));
     }
 }
+
+#pragma warning restore OPENAI001

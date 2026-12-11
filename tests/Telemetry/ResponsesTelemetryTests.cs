@@ -1259,3 +1259,5 @@ public class ResponsesTelemetryTests
         }
         """;
 }
+
+#pragma warning restore OPENAI001

@@ -6,6 +6,8 @@ using System.Linq;
 
 namespace OpenAI.Tests.Audio;
 
+#pragma warning disable OPENAI001
+
 [Parallelizable(ParallelScope.All)]
 [Category("Audio")]
 [Category("Smoke")]
@@ -396,3 +398,5 @@ public partial class OpenAIAudioModelFactoryTests
         Assert.That(transcribedWord.EndTime, Is.EqualTo(endTime));
     }
 }
+
+#pragma warning restore OPENAI001

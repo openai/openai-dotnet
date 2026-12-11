@@ -17,6 +17,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Telemetry;
 
+#pragma warning disable OPENAI001
+
 [TestFixture]
 [NonParallelizable]
 [Category("Telemetry")]
@@ -635,3 +637,5 @@ public class LatestSpanTelemetryTests
             => ValueTask.FromException<int>(new IOException("sensitive read failure"));
     }
 }
+
+#pragma warning restore OPENAI001

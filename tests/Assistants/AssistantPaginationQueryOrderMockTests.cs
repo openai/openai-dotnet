@@ -41,3 +41,5 @@ public class AssistantPaginationQueryOrderMockTests
             "https://example.invalid/v1/assistants?limit=2&order=desc&after=asst_after&before=asst_before"));
     }
 }
+
+#pragma warning restore OPENAI001

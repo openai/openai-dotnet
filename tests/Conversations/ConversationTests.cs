@@ -12,6 +12,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Conversations;
 
+#pragma warning disable OPENAI001
+
 [Category("Conversations")]
 public class ConversationTests : OpenAIRecordedTestBase
 {
@@ -150,3 +152,5 @@ public class ConversationTests : OpenAIRecordedTestBase
         Assert.That(conversation.CreatedOn, Is.GreaterThan(default(System.DateTimeOffset)));
     }
 }
+
+#pragma warning restore OPENAI001

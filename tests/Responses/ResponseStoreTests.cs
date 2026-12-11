@@ -391,3 +391,5 @@ public partial class ResponseStoreTests : OpenAIRecordedTestBase
         Assert.That(items, Has.Count.GreaterThan(0));
     }
 }
+
+#pragma warning restore OPENAI001

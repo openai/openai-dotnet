@@ -6,6 +6,9 @@ using OpenAI.Decisions;
 using OpenAI.Realtime;
 using OpenAI.Responses;
 
+#pragma warning disable OPENAI001
+#pragma warning disable OPENAI002
+
 namespace OpenAI.Tests.Utility
 {
     [LiveParallelizable(ParallelScope.Fixtures)]
@@ -98,3 +101,6 @@ namespace OpenAI.Tests.Utility
         }
     }
 }
+
+#pragma warning restore OPENAI001
+#pragma warning restore OPENAI002

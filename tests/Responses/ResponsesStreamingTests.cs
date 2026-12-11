@@ -14,6 +14,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Responses;
 
+#pragma warning disable OPENAI001
+
 [Parallelizable(ParallelScope.All)]
 [Category("Responses")]
 [Category("Smoke")]
@@ -322,3 +324,5 @@ public class ResponsesStreamingTests
         }
     }
 }
+
+#pragma warning restore OPENAI001

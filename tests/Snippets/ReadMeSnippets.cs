@@ -1332,3 +1332,7 @@ public class ReadMeSnippets
     }
     #endregion
 }
+
+#pragma warning restore OPENAI001
+#pragma warning restore OPENAI002
+#pragma warning restore SCME0001

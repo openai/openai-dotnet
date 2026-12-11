@@ -15,6 +15,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Telemetry;
 
+#pragma warning disable OPENAI001
+
 [NonParallelizable]
 [Category("Telemetry")]
 [Category("Smoke")]
@@ -229,3 +231,5 @@ public class TokenSubsetNormalizationTests
     private sealed record UsageCase(int? Input, int? Output, int Read, int Write, int Reasoning,
         long? ExpectedRead, long? ExpectedWrite, long? ExpectedReasoning);
 }
+
+#pragma warning restore OPENAI001

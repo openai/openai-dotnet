@@ -1646,3 +1646,5 @@ public class RealtimeTests : RealtimeTestFixtureBase
         }
     }
 }
+
+#pragma warning restore OPENAI002

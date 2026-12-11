@@ -13,6 +13,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Telemetry;
 
+#pragma warning disable OPENAI001
+
 [TestFixture(false)]
 [TestFixture(true)]
 [NonParallelizable]
@@ -417,3 +419,5 @@ public class InferenceTokenMetricsTests
             .Concat(measurement.tags.ContainsKey("gen_ai.token.modality") ? ["gen_ai.token.modality"] : Array.Empty<string>())));
     }
 }
+
+#pragma warning restore OPENAI001

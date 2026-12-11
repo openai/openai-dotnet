@@ -11,6 +11,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Chat;
 
+#pragma warning disable OPENAI001
+
 [Category("Chat")]
 [Category("ChatStore")]
 public class ChatStoreTests : OpenAIRecordedTestBase
@@ -1078,3 +1080,5 @@ public class ChatStoreTests : OpenAIRecordedTestBase
         }
     }
 }
+
+#pragma warning restore OPENAI001

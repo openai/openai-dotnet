@@ -100,3 +100,5 @@ public class AssistantsStreamingTests
         Assert.That(server.LastResponseStream.IsDisposed, Is.True);
     }
 }
+
+#pragma warning restore OPENAI001

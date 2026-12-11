@@ -19,6 +19,7 @@ using System.Threading.Tasks;
 namespace OpenAI.Tests.Responses;
 
 #pragma warning disable OPENAI001
+#pragma warning disable SCME0001
 
 [Category("Responses")]
 public partial class ResponsesTests : OpenAIRecordedTestBase
@@ -1160,3 +1161,6 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
             """),
         strictModeEnabled: true);
 }
+
+#pragma warning restore OPENAI001
+#pragma warning restore SCME0001

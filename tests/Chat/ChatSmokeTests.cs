@@ -15,6 +15,9 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Chat;
 
+#pragma warning disable OPENAI001
+#pragma warning disable SCME0001
+
 [Parallelizable(ParallelScope.All)]
 [Category("Chat")]
 [Category("Smoke")]
@@ -494,7 +497,6 @@ public class ChatSmokeTests : ClientTestBase
         Assert.That(serializedMessage, Does.Contain("openai.com/test"));
     }
 
-#pragma warning disable SCME0001
     [Test]
     public void ChatPatchReplacesContentWithoutDuplicateProperty()
     {
@@ -552,7 +554,6 @@ public class ChatSmokeTests : ClientTestBase
         }
         return count;
     }
-#pragma warning restore SCME0001
 
     [Test]
     public void CanSerializeChatMessage()
@@ -1237,3 +1238,6 @@ public class ChatSmokeTests : ClientTestBase
             Throws.TypeOf<ArgumentException>());
     }
 }
+
+#pragma warning restore OPENAI001
+#pragma warning restore SCME0001

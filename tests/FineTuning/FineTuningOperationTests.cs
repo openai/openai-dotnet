@@ -3,6 +3,8 @@ using OpenAI.FineTuning;
 
 namespace OpenAI.Tests.FineTuning;
 
+#pragma warning disable OPENAI001
+
 
 [Parallelizable(ParallelScope.Fixtures)]
 [Category("FineTuning")]
@@ -20,3 +22,5 @@ internal class FineTuningOperationTests
         Assert.That(fail.InProgress, Is.False);
     }
 }
+
+#pragma warning restore OPENAI001

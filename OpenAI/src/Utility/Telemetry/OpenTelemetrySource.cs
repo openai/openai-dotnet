@@ -7,6 +7,8 @@ using System.Diagnostics;
 
 namespace OpenAI.Telemetry;
 
+#pragma warning disable OPENAI001
+
 internal class OpenTelemetrySource
 {
     private const string ChatOperationName = "chat";
@@ -80,3 +82,5 @@ internal class OpenTelemetrySource
         }
     }
 }
+
+#pragma warning restore OPENAI001

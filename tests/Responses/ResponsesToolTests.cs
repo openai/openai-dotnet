@@ -18,6 +18,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Responses;
 
+#pragma warning disable OPENAI001
+
 [Category("Responses")]
 [Category("ResponsesTools")]
 public partial class ResponsesToolTests : OpenAIRecordedTestBase
@@ -1988,3 +1990,5 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
         FunctionDescription = "Gets the weather at a specified location, optionally specifying units for temperature",
     };
 }
+
+#pragma warning restore OPENAI001

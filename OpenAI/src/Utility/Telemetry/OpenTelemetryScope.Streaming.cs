@@ -5,6 +5,8 @@ using System.Diagnostics;
 
 namespace OpenAI.Telemetry;
 
+#pragma warning disable OPENAI001
+
 internal partial class OpenTelemetryScope
 {
     internal SseLifecycle<StreamingResponseUpdate> CreateStreamingLifecycle(Func<double> elapsedSeconds = null)
@@ -233,3 +235,5 @@ internal partial class OpenTelemetryScope
         }
     }
 }
+
+#pragma warning restore OPENAI001

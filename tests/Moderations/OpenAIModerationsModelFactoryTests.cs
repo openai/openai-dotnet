@@ -6,6 +6,8 @@ using System.Linq;
 
 namespace OpenAI.Tests.Moderations;
 
+#pragma warning disable OPENAI001
+
 [Parallelizable(ParallelScope.All)]
 [Category("Moderations")]
 [Category("Smoke")]
@@ -356,3 +358,5 @@ public partial class OpenAIModerationsModelFactoryTests
         Assert.That(moderationCollection.SequenceEqual(items), Is.True);
     }
 }
+
+#pragma warning restore OPENAI001

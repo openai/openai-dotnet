@@ -5,6 +5,8 @@ using OpenAI.FineTuning;
 
 namespace OpenAI.Tests.FineTuning;
 
+#pragma warning disable OPENAI001
+
 [Parallelizable(ParallelScope.Fixtures)]
 [Category("FineTuning")]
 [Category("Smoke")]
@@ -64,3 +66,5 @@ class HyperparameterOptionsTests
             FineTuningTrainingMethod.CreateDirectPreferenceOptimization(betaFactor: new HyperparameterBetaFactor(2)));
     }
 }
+
+#pragma warning restore OPENAI001

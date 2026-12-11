@@ -22,6 +22,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Telemetry;
 
+#pragma warning disable OPENAI001
+
 [NonParallelizable]
 [Category("Telemetry")]
 [Category("Smoke")]
@@ -747,3 +749,5 @@ public class ExceptionLoggingTests
         throw new InvalidDataException("Invalid protobuf varint.");
     }
 }
+
+#pragma warning restore OPENAI001

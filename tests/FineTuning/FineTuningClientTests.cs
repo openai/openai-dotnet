@@ -11,6 +11,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.FineTuning;
 
+#pragma warning disable OPENAI001
+
 [Category("FineTuning")]
 public class FineTuningClientTests : OpenAIRecordedTestBase
 {
@@ -131,7 +133,7 @@ public class FineTuningClientTests : OpenAIRecordedTestBase
         Assert.That(ft.Hyperparameters.EpochCount, Is.EqualTo(1));
         Assert.That(ft.Hyperparameters.BatchSize, Is.EqualTo(2));
         Assert.That(ft.Hyperparameters.LearningRateMultiplier, Is.EqualTo(3));
-#pragma warning restore
+#pragma warning restore CS0618
 
         if (ft.MethodHyperparameters is HyperparametersForSupervised hp)
         {
@@ -302,3 +304,5 @@ public class FineTuningClientTests : OpenAIRecordedTestBase
         Assert.That(metrics, Is.Not.Null);
         Assert.That(metrics.StepNumber, Is.GreaterThan(0));
     }}
+
+#pragma warning restore OPENAI001

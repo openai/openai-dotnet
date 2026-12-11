@@ -13,6 +13,7 @@ using System.Threading.Tasks;
 namespace OpenAI.Tests.Responses;
 
 #pragma warning disable OPENAI001
+#pragma warning disable SCME0001
 
 [Category("Responses")]
 [Category("Smoke")]
@@ -299,11 +300,9 @@ public partial class ResponsesSmokeTests
                 BinaryData.FromString("""{"tool_choice":{"type":"function","name":"search","extra":true}}"""))
             : new() { ToolChoice = new ResponseFunctionToolChoice("search") };
 
-#pragma warning disable SCME0001
         options.Patch.Set("$.tool_choice.name"u8, "\"patched\""u8);
         options.Patch.Set("$.tool_choice.additional_property"u8, "\"added\""u8);
         Assert.That(options.ToolChoice.CustomToolChoice.Patch.TryGetEncodedValue("$.additional_property"u8, out _), Is.True);
-#pragma warning restore SCME0001
 
         using JsonDocument json = JsonDocument.Parse(ModelReaderWriter.Write(options));
         JsonElement choice = json.RootElement.GetProperty("tool_choice");
@@ -324,10 +323,8 @@ public partial class ResponsesSmokeTests
                 BinaryData.FromString("""{"tool_choice":{"type":"function","name":"search"}}"""))
             : new() { ToolChoice = new ResponseFunctionToolChoice("search") };
 
-#pragma warning disable SCME0001
         options.ToolChoice.CustomToolChoice.Patch.Set("$.additional_property"u8, "\"patched\""u8);
         Assert.That(options.Patch.TryGetEncodedValue("$.tool_choice.additional_property"u8, out _), Is.True);
-#pragma warning restore SCME0001
     }
 
     [TestCase(true)]
@@ -364,9 +361,7 @@ public partial class ResponsesSmokeTests
             };
         string replacement = replaceWithString ? "\"required\"" : """{"type":"function","name":"patched"}""";
 
-#pragma warning disable SCME0001
         options.Patch.Set("$.tool_choice"u8, Encoding.UTF8.GetBytes(replacement));
-#pragma warning restore SCME0001
 
         using JsonDocument json = JsonDocument.Parse(ModelReaderWriter.Write(options));
         Assert.That(json.RootElement.GetProperty("tool_choice").GetRawText(), Is.EqualTo(replacement));
@@ -380,10 +375,8 @@ public partial class ResponsesSmokeTests
         CreateResponseOptions options = ModelReaderWriter.Read<CreateResponseOptions>(input);
         ResponseResult response = ModelReaderWriter.Read<ResponseResult>(input);
 
-#pragma warning disable SCME0001
         options.Patch.Remove("$.tool_choice"u8);
         response.Patch.Remove("$.tool_choice"u8);
-#pragma warning restore SCME0001
 
         using JsonDocument optionsJson = JsonDocument.Parse(ModelReaderWriter.Write(options));
         using JsonDocument responseJson = JsonDocument.Parse(ModelReaderWriter.Write(response));
@@ -404,12 +397,10 @@ public partial class ResponsesSmokeTests
                     ResponseAllowedToolsChoiceMode.Required, [new ResponseCustomToolChoice("search")])
             };
 
-#pragma warning disable SCME0001
         options.Patch.Set("$.tool_choice.tools[0].name"u8, "\"patched\""u8);
         ResponseToolChoiceObject tool = ((ResponseAllowedToolsChoice)options.ToolChoice.CustomToolChoice).Tools[0];
         tool.Patch.Set("$.additional_property"u8, "\"added\""u8);
         Assert.That(options.Patch.TryGetEncodedValue("$.tool_choice.tools[0].additional_property"u8, out _), Is.True);
-#pragma warning restore SCME0001
 
         using JsonDocument json = JsonDocument.Parse(ModelReaderWriter.Write(options));
         JsonElement toolJson = json.RootElement.GetProperty("tool_choice").GetProperty("tools")[0];
@@ -423,11 +414,9 @@ public partial class ResponsesSmokeTests
         ResponseResult response = ModelReaderWriter.Read<ResponseResult>(BinaryData.FromString(
             """{"id":"resp_123","tool_choice":{"type":"function","name":"search","extra":true}}"""));
 
-#pragma warning disable SCME0001
         response.Patch.Set("$.tool_choice.name"u8, "\"patched\""u8);
         response.ToolChoice.CustomToolChoice.Patch.Set("$.additional_property"u8, "\"added\""u8);
         Assert.That(response.Patch.TryGetEncodedValue("$.tool_choice.additional_property"u8, out _), Is.True);
-#pragma warning restore SCME0001
 
         using JsonDocument json = JsonDocument.Parse(ModelReaderWriter.Write(response));
         JsonElement choice = json.RootElement.GetProperty("tool_choice");
@@ -930,9 +919,7 @@ public partial class ResponsesSmokeTests
             new Uri("https://example.com"),
             toolCallApprovalPolicy: new McpToolCallApprovalPolicy(customPolicy));
 
-#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
         tool.Patch.Set("$.require_approval.always.additional_property"u8, "patched");
-#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 
         using JsonDocument json = JsonDocument.Parse(ModelReaderWriter.Write(tool));
         JsonElement additionalProperty = json.RootElement
@@ -956,9 +943,7 @@ public partial class ResponsesSmokeTests
         """);
         McpTool tool = ModelReaderWriter.Read<McpTool>(data);
 
-#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
         tool.Patch.Set("$.require_approval"u8, "\"never\""u8);
-#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 
         using JsonDocument json = JsonDocument.Parse(ModelReaderWriter.Write(tool));
         Assert.That(json.RootElement.GetProperty("require_approval").GetString(), Is.EqualTo("never"));
@@ -1020,9 +1005,7 @@ public partial class ResponsesSmokeTests
         Assert.That(tool.AllowedTools, Is.Not.Null);
         Assert.That(tool.AllowedTools.ToolNames, Is.Empty);
 
-#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
         tool.AllowedTools.Patch.Set("$.additional_property"u8, "\"patched\""u8);
-#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 
         using JsonDocument json = JsonDocument.Parse(ModelReaderWriter.Write(tool));
         JsonElement allowedTools = json.RootElement.GetProperty("allowed_tools");
@@ -1042,9 +1025,7 @@ public partial class ResponsesSmokeTests
         Assert.That(tool.AllowedTools, Is.Not.Null);
         Assert.That(tool.AllowedTools.ToolNames, Is.Empty);
 
-#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
         tool.AllowedTools.Patch.Set("$.additional_property"u8, "\"patched\""u8);
-#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 
         using JsonDocument json = JsonDocument.Parse(ModelReaderWriter.Write(tool));
         JsonElement allowedTools = json.RootElement.GetProperty("allowed_tools");
@@ -1366,9 +1347,7 @@ public partial class ResponsesSmokeTests
         ResponseTool tool = ResponseTool.CreateCodeInterpreterTool(
             new CodeInterpreterToolContainer(new AutomaticCodeInterpreterToolContainerConfiguration()));
 
-#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
         tool.Patch.Set("$.container.additional_property"u8, "patched");
-#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 
         using JsonDocument json = JsonDocument.Parse(ModelReaderWriter.Write(tool));
         Assert.That(json.RootElement.GetProperty("container").GetProperty("additional_property").GetString(), Is.EqualTo("patched"));
@@ -1387,9 +1366,7 @@ public partial class ResponsesSmokeTests
         """);
         CodeInterpreterTool tool = ModelReaderWriter.Read<CodeInterpreterTool>(data);
 
-#pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
         tool.Patch.Set("$.container"u8, "\"container_123\""u8);
-#pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 
         using JsonDocument json = JsonDocument.Parse(ModelReaderWriter.Write(tool));
         Assert.That(json.RootElement.GetProperty("container").GetString(), Is.EqualTo("container_123"));
@@ -1436,3 +1413,6 @@ public partial class ResponsesSmokeTests
     }
 
 }
+
+#pragma warning restore OPENAI001
+#pragma warning restore SCME0001

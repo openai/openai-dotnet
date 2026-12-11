@@ -10,6 +10,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Skills;
 
+#pragma warning disable OPENAI001
+
 [Category("Skills")]
 public partial class SkillTests : OpenAIRecordedTestBase
 {
@@ -121,3 +123,5 @@ public partial class SkillTests : OpenAIRecordedTestBase
         await client.DeleteSkillAsync(skillId);
     }
 }
+
+#pragma warning restore OPENAI001

@@ -11,6 +11,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Containers;
 
+#pragma warning disable OPENAI001
+
 [Category("Containers")]
 public class ContainerTests : OpenAIRecordedTestBase
 {
@@ -869,3 +871,5 @@ public class ContainerTests : OpenAIRecordedTestBase
         Assert.That(file.Source, Is.Not.Null);
     }
 }
+
+#pragma warning restore OPENAI001

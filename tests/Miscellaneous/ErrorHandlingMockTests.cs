@@ -9,6 +9,8 @@ using System.Collections.Generic;
 
 namespace OpenAI.Tests.Miscellaneous;
 
+#pragma warning disable OPENAI001
+
 /// <summary>
 /// Validates that error responses are deserialized and formatted consistently across
 /// feature areas. Covers the following expectations:
@@ -119,3 +121,5 @@ public class ErrorHandlingMockTests : ClientTestBase
                 .And.Message.Contains("server_error"));
     }
 }
+
+#pragma warning restore OPENAI001

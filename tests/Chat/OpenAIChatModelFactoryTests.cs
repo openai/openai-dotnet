@@ -6,6 +6,8 @@ using System.Linq;
 
 namespace OpenAI.Tests.Chat;
 
+#pragma warning disable OPENAI001
+
 [Parallelizable(ParallelScope.All)]
 [Category("Chat")]
 [Category("Smoke")]
@@ -941,3 +943,5 @@ public partial class OpenAIChatModelFactoryTests
         Assert.That(streamingChatToolCallUpdate.FunctionArgumentsUpdate, Is.EqualTo(functionArgumentsUpdate));
     }
 }
+
+#pragma warning restore OPENAI001
