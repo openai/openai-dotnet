@@ -78,7 +78,7 @@ namespace OpenAI.Realtime
                 writer.WritePropertyName("server_label"u8);
                 writer.WriteStringValue(ServerLabel);
             }
-            if (Optional.IsDefined(McpToolName) && !Patch.Contains("$.name"u8))
+            if (!Patch.Contains("$.name"u8))
             {
                 writer.WritePropertyName("name"u8);
                 writer.WriteStringValue(McpToolName);
@@ -127,11 +127,6 @@ namespace OpenAI.Realtime
                 }
                 if (prop.NameEquals("name"u8))
                 {
-                    if (prop.Value.ValueKind == JsonValueKind.Null)
-                    {
-                        mcpToolName = null;
-                        continue;
-                    }
                     mcpToolName = prop.Value.GetString();
                     continue;
                 }
