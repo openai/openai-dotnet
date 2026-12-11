@@ -22,6 +22,8 @@
 
 - OpenAI.Moderations:
   - Converted the `ModerationInputPartKind` enum to an extensible enum.
+- OpenAI.Realtime:
+  - The `RealtimeCustomMcpToolChoice` constructor now takes the MCP tool name as a required second parameter, `mcpToolName`, because the service rejects an MCP tool choice without a `name`. Previously the constructor only took `serverLabel`, so it was easy to send a tool choice the service rejected with `missing_required_parameter`.
 - OpenAI.Responses:
   - Converted the following enums to extensible enums so that values the service adds later don't cause deserialization to fail:
     - `CodeInterpreterCallStatus`

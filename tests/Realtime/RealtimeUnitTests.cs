@@ -271,6 +271,25 @@ public class RealtimeUnitTests
         }
     }
 
+    [TestCase(true)]
+    [TestCase(false)]
+    public void SerializeRealtimeMcpToolChoiceIncludesToolName(bool fromRawJson)
+    {
+        const string json = """{"type":"mcp","server_label":"my_server","name":"my_tool"}""";
+        RealtimeToolChoice choice = fromRawJson
+            ? ModelReaderWriter.Read<RealtimeToolChoice>(BinaryData.FromString(json))
+            : new RealtimeCustomMcpToolChoice("my_server", "my_tool");
+
+        using (Assert.EnterMultipleScope())
+        {
+            RealtimeCustomMcpToolChoice mcpChoice = choice.CustomToolChoice as RealtimeCustomMcpToolChoice;
+            Assert.That(mcpChoice, Is.Not.Null);
+            Assert.That(mcpChoice.ServerLabel, Is.EqualTo("my_server"));
+            Assert.That(mcpChoice.McpToolName, Is.EqualTo("my_tool"));
+            Assert.That(ModelReaderWriter.Write(choice).ToString(), Is.EqualTo(json));
+        }
+    }
+
     [Test]
     public void RealtimeToolChoicePropagatesJsonPatchToObjectComponent()
     {
