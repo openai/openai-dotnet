@@ -44,7 +44,7 @@ public partial class CreateResponseOptions
     /// Gets or sets the list of fields to include in the response. This corresponds to the "include" property in the JSON representation.
     /// </summary>
     [CodeGenMember("Include")]
-    public IList<IncludedResponseProperty> IncludedProperties { get; }
+    public IList<ResponsesIncludedProperty> IncludedProperties { get; }
 
     // CUSTOM: Renamed.
     /// <summary>

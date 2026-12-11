@@ -11,19 +11,11 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Responses;
 
-// CUSTOM:
-// - Renamed.
-// - Suppressed GetResponse convenience methods in favor of methods that take a property bag.
-// - Suppressed GetResponseInputItems convenience methods in favor of methods that take a property bag.
-// - Suppressed GetResponseInputItems protocol methods that return CollectionResult in favor of returning ClientResult.
 [CodeGenType("Responses")]
-[CodeGenSuppress("GetResponse", typeof(string), typeof(IEnumerable<IncludedResponseProperty>), typeof(bool?), typeof(int?), typeof(bool?), typeof(CancellationToken))]
-[CodeGenSuppress("GetResponseAsync", typeof(string), typeof(IEnumerable<IncludedResponseProperty>), typeof(bool?), typeof(int?), typeof(bool?), typeof(CancellationToken))]
-// Suppression is evaluated before PaginationVisitor, so these signatures match the shared model's expanded scalar order.
-[CodeGenSuppress("GetResponseInputItems", typeof(string), typeof(int?), typeof(ResponseItemCollectionOrder?), typeof(string), typeof(string), typeof(CancellationToken))]
-[CodeGenSuppress("GetResponseInputItemsAsync", typeof(string), typeof(int?), typeof(ResponseItemCollectionOrder?), typeof(string), typeof(string), typeof(CancellationToken))]
-[CodeGenSuppress("GetResponseInputItems", typeof(string), typeof(int?), typeof(string), typeof(string), typeof(string), typeof(RequestOptions))]
-[CodeGenSuppress("GetResponseInputItemsAsync", typeof(string), typeof(int?), typeof(string), typeof(string), typeof(string), typeof(RequestOptions))]
+// CUSTOM: Suppress protocol method with pagination.
+[CodeGenSuppress("GetResponseInputItems", typeof(string), typeof(ResponsesItemCollectionOptions), typeof(RequestOptions))]
+// CUSTOM : Suppress protocol method with pagination.
+[CodeGenSuppress("GetResponseInputItemsAsync", typeof(string), typeof(ResponsesItemCollectionOptions), typeof(RequestOptions))]
 
 public partial class ResponsesClient
 {
@@ -343,132 +335,205 @@ public partial class ResponsesClient
 
     #region GetResponse
 
-    // CUSTOM: Added protocol model method.
-    public virtual ClientResult<ResponseResult> GetResponse(GetResponseOptions options, CancellationToken cancellationToken = default)
-    {
-        Argument.AssertNotNull(options, nameof(options));
-        Argument.AssertNotNullOrEmpty(options.ResponseId, nameof(options.ResponseId));
-
-        if (options.StreamingEnabled == true)
-        {
-            throw new InvalidOperationException(
-                $"{nameof(GetResponseOptions.StreamingEnabled)} must not be set to true when calling {nameof(GetResponse)}. "
-                + $"For streaming scenarios, call {nameof(GetResponseStreamingAsync)} instead.");
-        }
-
-        ClientResult result = GetResponse(
-            responseId: options.ResponseId,
-            include: options.IncludedProperties,
-            stream: options.StreamingEnabled,
-            startingAfter: options.StartingAfter,
-            includeObfuscation: options.IncludeObfuscation,
-            cancellationToken.ToRequestOptions());
-        return ClientResult.FromValue((ResponseResult)result, result.GetRawResponse());
-    }
-
-    // CUSTOM: Added protocol model method.
-    public virtual Task<ClientResult<ResponseResult>> GetResponseAsync(GetResponseOptions options, CancellationToken cancellationToken = default)
-    {
-        return GetResponseAsync(options, cancellationToken.ToRequestOptions() ?? new RequestOptions());
-    }
-
-    internal async Task<ClientResult<ResponseResult>> GetResponseAsync(GetResponseOptions options, RequestOptions requestOptions)
-    {
-        Argument.AssertNotNull(options, nameof(options));
-        Argument.AssertNotNullOrEmpty(options.ResponseId, nameof(options.ResponseId));
-        Argument.AssertNotNull(requestOptions, nameof(requestOptions));
-
-        if (options.StreamingEnabled == true)
-        {
-            throw new InvalidOperationException(
-                $"{nameof(GetResponseOptions.StreamingEnabled)} must not be set to true when calling {nameof(GetResponseAsync)}. "
-                + $"For streaming scenarios, call {nameof(GetResponseStreamingAsync)} instead.");
-        }
-
-        if (requestOptions.BufferResponse is false)
-        {
-            throw new InvalidOperationException($"{nameof(RequestOptions.BufferResponse)} must be set to true when calling {nameof(GetResponseAsync)}.");
-        }
-
-        ClientResult result = await GetResponseAsync(
-            responseId: options.ResponseId,
-            include: options.IncludedProperties,
-            stream: options.StreamingEnabled,
-            startingAfter: options.StartingAfter,
-            includeObfuscation: options.IncludeObfuscation,
-            requestOptions).ConfigureAwait(false);
-        return ClientResult.FromValue((ResponseResult)result, result.GetRawResponse());
-    }
-
-    // CUSTOM: Added convenience method with no options.
-    public virtual ClientResult<ResponseResult> GetResponse(string responseId, CancellationToken cancellationToken = default)
+    // CUSTOM: Temporary workaround for https://github.com/microsoft/typespec/issues/12818
+    // TODO: Remove this customization this codegen issue is fixed.
+    public virtual ClientResult GetResponse(string responseId, ResponseRetrievalOptions retrievalOptions, RequestOptions requestOptions)
     {
         Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
 
-        var options = new GetResponseOptions(responseId);
+        using PipelineMessage message = this.CreateGetResponseRequest(
+            responseId: responseId,
+            includedProperties: retrievalOptions?.IncludedProperties,
+            streamingEnabled: retrievalOptions?.StreamingEnabled,
+            startingAfterSequenceNumber: retrievalOptions?.StartingAfterSequenceNumber,
+            streamObfuscationEnabled: retrievalOptions?.StreamObfuscationEnabled,
+            options: requestOptions);
 
-        return GetResponse(options, cancellationToken);
+        return ClientResult.FromResponse(Pipeline.ProcessMessage(message, requestOptions));
     }
 
-    // CUSTOM: Added convenience method with no options.
-    public virtual Task<ClientResult<ResponseResult>> GetResponseAsync(string responseId, CancellationToken cancellationToken = default)
+    // CUSTOM: Temporary workaround for https://github.com/microsoft/typespec/issues/12818
+    // TODO: Remove this customization this codegen issue is fixed.
+    public virtual async Task<ClientResult> GetResponseAsync(string responseId, ResponseRetrievalOptions retrievalOptions, RequestOptions requestOptions)
     {
         Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
 
-        var options = new GetResponseOptions(responseId);
+        using PipelineMessage message = this.CreateGetResponseRequest(
+            responseId: responseId,
+            includedProperties: retrievalOptions?.IncludedProperties,
+            streamingEnabled: retrievalOptions?.StreamingEnabled,
+            startingAfterSequenceNumber: retrievalOptions?.StartingAfterSequenceNumber,
+            streamObfuscationEnabled: retrievalOptions?.StreamObfuscationEnabled,
+            options: requestOptions);
 
-        return GetResponseAsync(options, cancellationToken);
+        return ClientResult.FromResponse(await Pipeline.ProcessMessageAsync(message, requestOptions).ConfigureAwait(false));
     }
 
-    // CUSTOM: Added protocol model method.
-    public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> GetResponseStreamingAsync(GetResponseOptions options, CancellationToken cancellationToken = default)
+    // CUSTOM: Added guard against enabling streaming for a non-streaming method.
+    public virtual ClientResult<ResponseResult> GetResponse(string responseId, ResponseRetrievalOptions retrievalOptions = default, CancellationToken cancellationToken = default)
     {
-        return GetResponseStreamingAsync(options, cancellationToken.ToRequestOptions(streaming: true));
-    }
+        Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
 
-    internal Task<AsyncStreamingResult<StreamingResponseUpdate>> GetResponseStreamingAsync(GetResponseOptions options, RequestOptions requestOptions)
-    {
-        Argument.AssertNotNull(options, nameof(options));
-        Argument.AssertNotNullOrEmpty(options.ResponseId, nameof(options.ResponseId));
-        Argument.AssertNotNull(requestOptions, nameof(requestOptions));
-
-        if (options.StreamingEnabled != true)
+        if (retrievalOptions?.StreamingEnabled == true)
         {
             throw new InvalidOperationException(
-                $"{nameof(GetResponseOptions.StreamingEnabled)} must be set to true when calling {nameof(GetResponseStreamingAsync)}. "
+                $"{nameof(ResponseRetrievalOptions.StreamingEnabled)} must not be set to true when calling {nameof(GetResponse)}. "
+                + $"For streaming scenarios, call {nameof(GetResponseStreamingAsync)} instead.");
+        }
+
+        ClientResult result = GetResponse(responseId, retrievalOptions, cancellationToken.ToRequestOptions());
+        return ClientResult.FromValue((ResponseResult)result, result.GetRawResponse());
+    }
+
+    // CUSTOM: Added guard against enabling streaming for a non-streaming method.
+    public virtual async Task<ClientResult<ResponseResult>> GetResponseAsync(string responseId, ResponseRetrievalOptions retrievalOptions = default, CancellationToken cancellationToken = default)
+    {
+        Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
+
+        if (retrievalOptions?.StreamingEnabled == true)
+        {
+            throw new InvalidOperationException(
+                $"{nameof(ResponseRetrievalOptions.StreamingEnabled)} must not be set to true when calling {nameof(GetResponseAsync)}. "
+                + $"For streaming scenarios, call {nameof(GetResponseStreamingAsync)} instead.");
+        }
+
+        ClientResult result = await GetResponseAsync(responseId, retrievalOptions, cancellationToken.ToRequestOptions()).ConfigureAwait(false);
+        return ClientResult.FromValue((ResponseResult)result, result.GetRawResponse());
+    }
+
+    // CUSTOM: Added convenience method with streaming.
+    public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> GetResponseStreamingAsync(string responseId, ResponseRetrievalOptions retrievalOptions, CancellationToken cancellationToken = default)
+    {
+        return GetResponseStreamingAsync(responseId, retrievalOptions, cancellationToken.ToRequestOptions(streaming: true));
+    }
+
+    // CUSTOM: Added convenience method with streaming and no options.
+    public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> GetResponseStreamingAsync(string responseId, CancellationToken cancellationToken = default)
+    {
+        Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
+
+        ResponseRetrievalOptions retrievalOptions = new()
+        {
+            StreamingEnabled = true,
+        };
+
+        return GetResponseStreamingAsync(responseId, retrievalOptions, cancellationToken);
+    }
+
+    internal Task<AsyncStreamingResult<StreamingResponseUpdate>> GetResponseStreamingAsync(string responseId, ResponseRetrievalOptions retrievalOptions, RequestOptions requestOptions)
+    {
+        Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
+        Argument.AssertNotNull(retrievalOptions, nameof(retrievalOptions));
+        Argument.AssertNotNull(requestOptions, nameof(requestOptions));
+
+        if (retrievalOptions.StreamingEnabled != true)
+        {
+            throw new InvalidOperationException(
+                $"{nameof(ResponseRetrievalOptions.StreamingEnabled)} must be set to true when calling {nameof(GetResponseStreamingAsync)}. "
                 + $"For non-streaming scenarios, call {nameof(GetResponseAsync)} instead.");
         }
 
-        if (requestOptions.BufferResponse is true)
+        if (requestOptions.BufferResponse == true)
         {
-            throw new InvalidOperationException($"{nameof(RequestOptions.BufferResponse)} must be set to false when calling {nameof(GetResponseStreamingAsync)}.");
+            throw new InvalidOperationException(
+                $"{nameof(RequestOptions.BufferResponse)} must be set to false when calling {nameof(GetResponseStreamingAsync)}. "
+                + $"For non-streaming scenarios, call {nameof(GetResponseAsync)} instead.");
         }
 
         return SseStreamingResult.CreateAsync(
-            async () => await GetResponseAsync(
-                responseId: options.ResponseId,
-                include: options.IncludedProperties,
-                stream: options.StreamingEnabled,
-                startingAfter: options.StartingAfter,
-                includeObfuscation: options.IncludeObfuscation,
-                requestOptions).ConfigureAwait(false),
+            async () => await GetResponseAsync(responseId, retrievalOptions, requestOptions).ConfigureAwait(false),
             StreamingResponseUpdate.DeserializeStreamingResponseUpdate,
             requestOptions.CancellationToken,
             resultFactory: CreateStreamingResult);
     }
 
-    // CUSTOM: Added convenience method with no options.
-    public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> GetResponseStreamingAsync(string responseId, CancellationToken cancellationToken = default)
+    #endregion
+
+    #region GetResponseInputItems
+
+    // CUSTOM: Added protocol method that does not paginate.
+    public virtual ClientResult GetResponseInputItemCollectionPage(string responseId, ResponsesItemCollectionOptions collectionOptions, RequestOptions requestOptions)
     {
         Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
 
-        var options = new GetResponseOptions(responseId)
-        {
-            StreamingEnabled = true,
-        };
+        using PipelineMessage message = CreateGetResponseInputItemsRequest(
+            responseId: responseId,
+            pageSizeLimit: collectionOptions?.PageSizeLimit,
+            order: collectionOptions?.Order?.ToString(),
+            afterId: collectionOptions?.AfterId,
+            includedProperties: collectionOptions?.IncludedProperties,
+            options: requestOptions);
 
-        return GetResponseStreamingAsync(options, cancellationToken);
+        return ClientResult.FromResponse(Pipeline.ProcessMessage(message, requestOptions));
     }
+
+    // CUSTOM: Added protocol method that does not paginate.
+    public virtual async Task<ClientResult> GetResponseInputItemCollectionPageAsync(string responseId, ResponsesItemCollectionOptions collectionOptions, RequestOptions requestOptions)
+    {
+        Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
+
+        using PipelineMessage message = CreateGetResponseInputItemsRequest(
+            responseId: responseId,
+            pageSizeLimit: collectionOptions?.PageSizeLimit,
+            order: collectionOptions?.Order?.ToString(),
+            afterId: collectionOptions?.AfterId,
+            includedProperties: collectionOptions?.IncludedProperties,
+            options: requestOptions);
+
+        return ClientResult.FromResponse(await Pipeline.ProcessMessageAsync(message, requestOptions).ConfigureAwait(false));
+    }
+
+    // CUSTOM: Added protocol model method that does not paginate.
+    public virtual ClientResult<ResponsesItemCollectionPage> GetResponseInputItemCollectionPage(string responseId, ResponsesItemCollectionOptions collectionOptions = default, CancellationToken cancellationToken = default)
+    {
+        Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
+
+        ClientResult result = GetResponseInputItemCollectionPage(responseId, collectionOptions, cancellationToken.ToRequestOptions());
+        return ClientResult.FromValue((ResponsesItemCollectionPage)result, result.GetRawResponse());
+    }
+
+    // CUSTOM: Added protocol model method that does not paginate.
+    public virtual async Task<ClientResult<ResponsesItemCollectionPage>> GetResponseInputItemCollectionPageAsync(string responseId, ResponsesItemCollectionOptions collectionOptions = default, CancellationToken cancellationToken = default)
+    {
+        Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
+
+        ClientResult result = await GetResponseInputItemCollectionPageAsync(responseId, collectionOptions, cancellationToken.ToRequestOptions()).ConfigureAwait(false);
+        return ClientResult.FromValue((ResponsesItemCollectionPage)result, result.GetRawResponse());
+    }
+
+    // CUSTOM: Temporary workaround for https://github.com/microsoft/typespec/issues/12818
+    // TODO: Remove this customization this codegen issue is fixed.
+    public virtual CollectionResult<ResponseItem> GetResponseInputItems(string responseId, ResponsesItemCollectionOptions collectionOptions = default, CancellationToken cancellationToken = default)
+    {
+        Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
+
+        return new ResponsesClientGetResponseInputItemsCollectionResultOfT(
+            client: this,
+            responseId: responseId,
+            pageSizeLimit: collectionOptions?.PageSizeLimit,
+            order: collectionOptions?.Order?.ToString(),
+            afterId: collectionOptions?.AfterId,
+            includedProperties: collectionOptions?.IncludedProperties,
+            options: cancellationToken.ToRequestOptions());
+    }
+
+    // CUSTOM: Temporary workaround for https://github.com/microsoft/typespec/issues/12818
+    // TODO: Remove this customization this codegen issue is fixed.
+    public virtual AsyncCollectionResult<ResponseItem> GetResponseInputItemsAsync(string responseId, ResponsesItemCollectionOptions collectionOptions = default, CancellationToken cancellationToken = default)
+    {
+        Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
+
+        return new ResponsesClientGetResponseInputItemsAsyncCollectionResultOfT(
+            client: this,
+            responseId: responseId,
+            pageSizeLimit: collectionOptions?.PageSizeLimit,
+            order: collectionOptions?.Order?.ToString(),
+            afterId: collectionOptions?.AfterId,
+            includedProperties: collectionOptions?.IncludedProperties,
+            options: cancellationToken.ToRequestOptions());
+    }
+
+    #endregion
 
     /// <summary>
     /// Creates the result that the streaming methods of this client return for an established streaming response.
@@ -492,123 +557,4 @@ public partial class ResponsesClient
 
         return AsyncStreamingResult.Create(response, updateProducer, cancellationToken);
     }
-
-    #endregion
-
-    #region GetResponseInputItems
-
-    // CUSTOM: Added protocol method that returns ClientResult.
-    public virtual ClientResult GetResponseInputItemCollectionPage(string responseId, int? limit, string order, string after, string before, RequestOptions options)
-    {
-        Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
-
-        using PipelineMessage message = CreateGetResponseInputItemsRequest(
-            responseId: responseId,
-            afterId: after,
-            beforeId: before,
-            pageSizeLimit: limit,
-            order: order,
-            options: options);
-        return ClientResult.FromResponse(Pipeline.ProcessMessage(message, options));
-    }
-
-    // CUSTOM: Added protocol method that returns ClientResult.
-    public virtual async Task<ClientResult> GetResponseInputItemCollectionPageAsync(string responseId, int? limit, string order, string after, string before, RequestOptions options)
-    {
-        Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
-
-        using PipelineMessage message = CreateGetResponseInputItemsRequest(
-            responseId: responseId,
-            afterId: after,
-            beforeId: before,
-            pageSizeLimit: limit,
-            order: order,
-            options: options);
-        return ClientResult.FromResponse(await Pipeline.ProcessMessageAsync(message, options).ConfigureAwait(false));
-    }
-
-    // CUSTOM: Added protocol model method.
-    public virtual ClientResult<ResponseItemCollectionPage> GetResponseInputItemCollectionPage(ResponseItemCollectionOptions options, CancellationToken cancellationToken = default)
-    {
-        Argument.AssertNotNull(options, nameof(options));
-        Argument.AssertNotNullOrEmpty(options.ResponseId, nameof(options.ResponseId));
-
-        ClientResult result = GetResponseInputItemCollectionPage(
-            responseId: options.ResponseId,
-            limit: options.PageSizeLimit,
-            order: options.Order?.ToString(),
-            after: options.AfterId,
-            before: options.BeforeId,
-            cancellationToken.ToRequestOptions());
-        return ClientResult.FromValue((ResponseItemCollectionPage)result, result.GetRawResponse());
-    }
-
-    // CUSTOM: Added protocol model method.
-    public virtual async Task<ClientResult<ResponseItemCollectionPage>> GetResponseInputItemCollectionPageAsync(ResponseItemCollectionOptions options, CancellationToken cancellationToken = default)
-    {
-        Argument.AssertNotNull(options, nameof(options));
-        Argument.AssertNotNullOrEmpty(options.ResponseId, nameof(options.ResponseId));
-
-        ClientResult result = await GetResponseInputItemCollectionPageAsync(
-            responseId: options.ResponseId,
-            limit: options.PageSizeLimit,
-            order: options.Order?.ToString(),
-            after: options.AfterId,
-            before: options.BeforeId,
-            cancellationToken.ToRequestOptions()).ConfigureAwait(false);
-        return ClientResult.FromValue((ResponseItemCollectionPage)result, result.GetRawResponse());
-    }
-
-    // CUSTOM: Added convenience method with pagination.
-    public virtual CollectionResult<ResponseItem> GetResponseInputItems(ResponseItemCollectionOptions options, CancellationToken cancellationToken = default)
-    {
-        Argument.AssertNotNull(options, nameof(options));
-        Argument.AssertNotNullOrEmpty(options.ResponseId, nameof(options.ResponseId));
-
-        return new ResponsesClientGetResponseInputItemsCollectionResultOfT(
-            client: this,
-            responseId: options.ResponseId,
-            afterId: options.AfterId,
-            beforeId: options.BeforeId,
-            pageSizeLimit: options.PageSizeLimit,
-            order: options.Order?.ToString(),
-            options: cancellationToken.ToRequestOptions());
-    }
-
-    // CUSTOM: Added convenience method with pagination.
-    public virtual AsyncCollectionResult<ResponseItem> GetResponseInputItemsAsync(ResponseItemCollectionOptions options, CancellationToken cancellationToken = default)
-    {
-        Argument.AssertNotNull(options, nameof(options));
-        Argument.AssertNotNullOrEmpty(options.ResponseId, nameof(options.ResponseId));
-        return new ResponsesClientGetResponseInputItemsAsyncCollectionResultOfT(
-            client: this,
-            responseId: options.ResponseId,
-            afterId: options.AfterId,
-            beforeId: options.BeforeId,
-            pageSizeLimit: options.PageSizeLimit,
-            order: options.Order?.ToString(),
-            options: cancellationToken.ToRequestOptions());
-    }
-
-    // CUSTOM: Added convenience method with pagination and no options.
-    public virtual CollectionResult<ResponseItem> GetResponseInputItems(string responseId, CancellationToken cancellationToken = default)
-    {
-        Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
-
-        var options = new ResponseItemCollectionOptions(responseId);
-
-        return GetResponseInputItems(options, cancellationToken);
-    }
-
-    // CUSTOM: Added convenience method with pagination and no options.
-    public virtual AsyncCollectionResult<ResponseItem> GetResponseInputItemsAsync(string responseId, CancellationToken cancellationToken = default)
-    {
-        Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
-
-        var options = new ResponseItemCollectionOptions(responseId);
-
-        return GetResponseInputItemsAsync(options, cancellationToken);
-    }
-
-    #endregion
 }

@@ -5,7 +5,7 @@ namespace OpenAI.Responses;
 
 // CUSTOM: Renamed.
 [CodeGenType("ResponseItemList")]
-public partial class ResponseItemCollectionPage
+public partial class ResponsesItemCollectionPage
 {
     // CUSTOM: Applied EditorBrowsableState.Never.
     [CodeGenMember("Object")]

@@ -130,7 +130,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
 
         if (includeLogProbabilities)
         {
-            options.IncludedProperties.Add(IncludedResponseProperty.MessageOutputTextLogProbabilities);
+            options.IncludedProperties.Add(ResponsesIncludedProperty.MessageOutputTextLogProbabilities);
             options.TopLogProbabilityCount = topLogProbabilityCount;
         }
 
@@ -305,7 +305,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
         if (isStateless)
         {
             // This property is technically no longer needed; `encrypted_content` is included by default.
-            options.IncludedProperties.Add(IncludedResponseProperty.ReasoningEncryptedContent);
+            options.IncludedProperties.Add(ResponsesIncludedProperty.ReasoningEncryptedContent);
         }
 
         // First turn.
@@ -473,7 +473,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
 
         async Task RetrieveThatResponseAsync()
         {
-            ResponseResult retrievedResponse = await client.GetResponseAsync(new GetResponseOptions(response.Id));
+            ResponseResult retrievedResponse = await client.GetResponseAsync(response.Id);
             Assert.That(retrievedResponse.Id, Is.EqualTo(response.Id));
         }
 
@@ -498,7 +498,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
         ResponseResult response = await client.CreateResponseAsync(options);
 
         Assert.That(
-            async () => await client.GetResponseAsync(new GetResponseOptions(response.Id)),
+            async () => await client.GetResponseAsync(response.Id),
             Throws.TypeOf<ClientResultException>()
                 .With.Message.Contains("not found"));
     }
@@ -742,7 +742,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
         Assert.That((response.OutputItems[0] as MessageResponseItem).Content, Is.Not.Null.And.Not.Empty);
         Assert.That((response.OutputItems[0] as MessageResponseItem).Content[0].Text, Does.StartWith("Arr, matey"));
 
-        ResponseResult retrievedResponse = await client.GetResponseAsync(new GetResponseOptions(response.Id));
+        ResponseResult retrievedResponse = await client.GetResponseAsync(response.Id);
         Assert.That((retrievedResponse?.OutputItems?.FirstOrDefault() as MessageResponseItem)?.Content?.FirstOrDefault()?.Text, Does.StartWith("Arr, matey"));
 
         if (instructionMethod == ResponsesTestInstructionMethod.InstructionsProperty)
@@ -926,13 +926,13 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
         Assert.That(retrievedResponse.BackgroundModeEnabled, Is.True);
 
         // Now try continuing the stream.
-        GetResponseOptions getOptions = new(queuedResponseId)
+        ResponseRetrievalOptions retrievalOptions = new()
         {
-            StartingAfter = lastSequenceNumber,
+            StartingAfterSequenceNumber = lastSequenceNumber,
             StreamingEnabled = true
         };
 
-        AsyncStreamingResult<StreamingResponseUpdate> continuedUpdates = await client.GetResponseStreamingAsync(getOptions);
+        AsyncStreamingResult<StreamingResponseUpdate> continuedUpdates = await client.GetResponseStreamingAsync(queuedResponseId, retrievalOptions);
 
         ResponseResult completedResponse = null;
         int? firstContinuedSequenceNumber = null;
@@ -1002,7 +1002,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
             """u8.ToArray());
 
         using BinaryContent requestContent = BinaryContent.Create(inputTokensRequestBody);
-        ClientResult result = await client.GetInputTokenCountAsync(requestContent, "application/json");
+        ClientResult result = await client.CountResponseInputTokensAsync(requestContent);
 
         Assert.That(result, Is.Not.Null);
 
@@ -1050,7 +1050,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
             """);
 
         using BinaryContent requestContent = BinaryContent.Create(compactRequestBody);
-        ClientResult result = await client.CompactResponseAsync(requestContent, "application/json");
+        ClientResult result = await client.CompactResponseAsync(requestContent);
 
         Assert.That(result, Is.Not.Null);
 

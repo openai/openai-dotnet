@@ -13,31 +13,31 @@ using OpenAI;
 namespace OpenAI.Responses
 {
     [Experimental("OPENAI001")]
-    public partial class ResponseItemCollectionPage
+    public partial class ResponsesItemCollectionPage
     {
         [Experimental("SCME0001")]
         private JsonPatch _patch;
 
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
-        internal ResponseItemCollectionPage(IEnumerable<ResponseItem> data, bool hasMore, string firstId, string lastId)
+        internal ResponsesItemCollectionPage(IEnumerable<ResponseItem> data, string firstId, bool hasMore, string lastId)
         {
             Data = data.ToList();
-            HasMore = hasMore;
             FirstId = firstId;
+            HasMore = hasMore;
             LastId = lastId;
             _patch.SetPropagators(PropagateSet, PropagateGet);
         }
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
-        internal ResponseItemCollectionPage(string @object, IList<ResponseItem> data, bool hasMore, string firstId, string lastId, in JsonPatch patch)
+        internal ResponsesItemCollectionPage(IList<ResponseItem> data, string firstId, bool hasMore, string lastId, string @object, in JsonPatch patch)
         {
             // Plugin customization: ensure initialization of collections
-            Object = @object;
             Data = data ?? new ChangeTrackingList<ResponseItem>();
-            HasMore = hasMore;
             FirstId = firstId;
+            HasMore = hasMore;
             LastId = lastId;
+            Object = @object;
             _patch = patch;
             _patch.SetPropagators(PropagateSet, PropagateGet);
         }
@@ -50,9 +50,9 @@ namespace OpenAI.Responses
 
         public IList<ResponseItem> Data { get; }
 
-        public bool HasMore { get; set; }
-
         public string FirstId { get; set; }
+
+        public bool HasMore { get; set; }
 
         public string LastId { get; set; }
     }

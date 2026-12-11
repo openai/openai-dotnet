@@ -12,54 +12,54 @@ using OpenAI;
 
 namespace OpenAI.Responses
 {
-    public partial class ResponseItemCollectionPage : IJsonModel<ResponseItemCollectionPage>
+    public partial class ResponsesItemCollectionPage : IJsonModel<ResponsesItemCollectionPage>
     {
-        public ResponseItemCollectionPage() : this(null, null, default, null, null, default)
+        public ResponsesItemCollectionPage() : this(null, null, default, null, null, default)
         {
         }
 
-        protected virtual ResponseItemCollectionPage PersistableModelCreateCore(BinaryData data, ModelReaderWriterOptions options)
+        protected virtual ResponsesItemCollectionPage PersistableModelCreateCore(BinaryData data, ModelReaderWriterOptions options)
         {
-            string format = options.Format == "W" ? ((IPersistableModel<ResponseItemCollectionPage>)this).GetFormatFromOptions(options) : options.Format;
+            string format = options.Format == "W" ? ((IPersistableModel<ResponsesItemCollectionPage>)this).GetFormatFromOptions(options) : options.Format;
             switch (format)
             {
                 case "J":
                     using (JsonDocument document = JsonDocument.Parse(data, ModelSerializationExtensions.JsonDocumentOptions))
                     {
-                        return DeserializeResponseItemCollectionPage(document.RootElement, data, options);
+                        return DeserializeResponsesItemCollectionPage(document.RootElement, data, options);
                     }
                 default:
-                    throw new FormatException($"The model {nameof(ResponseItemCollectionPage)} does not support reading '{options.Format}' format.");
+                    throw new FormatException($"The model {nameof(ResponsesItemCollectionPage)} does not support reading '{options.Format}' format.");
             }
         }
 
         protected virtual BinaryData PersistableModelWriteCore(ModelReaderWriterOptions options)
         {
-            string format = options.Format == "W" ? ((IPersistableModel<ResponseItemCollectionPage>)this).GetFormatFromOptions(options) : options.Format;
+            string format = options.Format == "W" ? ((IPersistableModel<ResponsesItemCollectionPage>)this).GetFormatFromOptions(options) : options.Format;
             switch (format)
             {
                 case "J":
                     return ModelReaderWriter.Write(this, options, OpenAIContext.Default);
                 default:
-                    throw new FormatException($"The model {nameof(ResponseItemCollectionPage)} does not support writing '{options.Format}' format.");
+                    throw new FormatException($"The model {nameof(ResponsesItemCollectionPage)} does not support writing '{options.Format}' format.");
             }
         }
 
-        BinaryData IPersistableModel<ResponseItemCollectionPage>.Write(ModelReaderWriterOptions options) => PersistableModelWriteCore(options);
+        BinaryData IPersistableModel<ResponsesItemCollectionPage>.Write(ModelReaderWriterOptions options) => PersistableModelWriteCore(options);
 
-        ResponseItemCollectionPage IPersistableModel<ResponseItemCollectionPage>.Create(BinaryData data, ModelReaderWriterOptions options) => PersistableModelCreateCore(data, options);
+        ResponsesItemCollectionPage IPersistableModel<ResponsesItemCollectionPage>.Create(BinaryData data, ModelReaderWriterOptions options) => PersistableModelCreateCore(data, options);
 
-        string IPersistableModel<ResponseItemCollectionPage>.GetFormatFromOptions(ModelReaderWriterOptions options) => "J";
+        string IPersistableModel<ResponsesItemCollectionPage>.GetFormatFromOptions(ModelReaderWriterOptions options) => "J";
 
-        public static explicit operator ResponseItemCollectionPage(ClientResult result)
+        public static explicit operator ResponsesItemCollectionPage(ClientResult result)
         {
             PipelineResponse response = result.GetRawResponse();
             BinaryData data = response.Content;
             using JsonDocument document = JsonDocument.Parse(data, ModelSerializationExtensions.JsonDocumentOptions);
-            return DeserializeResponseItemCollectionPage(document.RootElement, data, ModelSerializationExtensions.WireOptions);
+            return DeserializeResponsesItemCollectionPage(document.RootElement, data, ModelSerializationExtensions.WireOptions);
         }
 
-        void IJsonModel<ResponseItemCollectionPage>.Write(Utf8JsonWriter writer, ModelReaderWriterOptions options)
+        void IJsonModel<ResponsesItemCollectionPage>.Write(Utf8JsonWriter writer, ModelReaderWriterOptions options)
         {
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
             if (Patch.Contains("$"u8))
@@ -76,17 +76,12 @@ namespace OpenAI.Responses
 
         protected virtual void JsonModelWriteCore(Utf8JsonWriter writer, ModelReaderWriterOptions options)
         {
-            string format = options.Format == "W" ? ((IPersistableModel<ResponseItemCollectionPage>)this).GetFormatFromOptions(options) : options.Format;
+            string format = options.Format == "W" ? ((IPersistableModel<ResponsesItemCollectionPage>)this).GetFormatFromOptions(options) : options.Format;
             if (format != "J")
             {
-                throw new FormatException($"The model {nameof(ResponseItemCollectionPage)} does not support writing '{format}' format.");
+                throw new FormatException($"The model {nameof(ResponsesItemCollectionPage)} does not support writing '{format}' format.");
             }
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
-            if (!Patch.Contains("$.object"u8))
-            {
-                writer.WritePropertyName("object"u8);
-                writer.WriteStringValue(Object);
-            }
             if (Patch.Contains("$.data"u8))
             {
                 if (!Patch.IsRemoved("$.data"u8))
@@ -111,60 +106,60 @@ namespace OpenAI.Responses
                 Patch.WriteTo(writer, "$.data"u8);
                 writer.WriteEndArray();
             }
-            if (!Patch.Contains("$.has_more"u8))
-            {
-                writer.WritePropertyName("has_more"u8);
-                writer.WriteBooleanValue(HasMore);
-            }
             if (!Patch.Contains("$.first_id"u8))
             {
                 writer.WritePropertyName("first_id"u8);
                 writer.WriteStringValue(FirstId);
+            }
+            if (!Patch.Contains("$.has_more"u8))
+            {
+                writer.WritePropertyName("has_more"u8);
+                writer.WriteBooleanValue(HasMore);
             }
             if (!Patch.Contains("$.last_id"u8))
             {
                 writer.WritePropertyName("last_id"u8);
                 writer.WriteStringValue(LastId);
             }
+            if (!Patch.Contains("$.object"u8))
+            {
+                writer.WritePropertyName("object"u8);
+                writer.WriteStringValue(Object);
+            }
 
             Patch.WriteTo(writer);
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
         }
 
-        ResponseItemCollectionPage IJsonModel<ResponseItemCollectionPage>.Create(ref Utf8JsonReader reader, ModelReaderWriterOptions options) => JsonModelCreateCore(ref reader, options);
+        ResponsesItemCollectionPage IJsonModel<ResponsesItemCollectionPage>.Create(ref Utf8JsonReader reader, ModelReaderWriterOptions options) => JsonModelCreateCore(ref reader, options);
 
-        protected virtual ResponseItemCollectionPage JsonModelCreateCore(ref Utf8JsonReader reader, ModelReaderWriterOptions options)
+        protected virtual ResponsesItemCollectionPage JsonModelCreateCore(ref Utf8JsonReader reader, ModelReaderWriterOptions options)
         {
-            string format = options.Format == "W" ? ((IPersistableModel<ResponseItemCollectionPage>)this).GetFormatFromOptions(options) : options.Format;
+            string format = options.Format == "W" ? ((IPersistableModel<ResponsesItemCollectionPage>)this).GetFormatFromOptions(options) : options.Format;
             if (format != "J")
             {
-                throw new FormatException($"The model {nameof(ResponseItemCollectionPage)} does not support reading '{format}' format.");
+                throw new FormatException($"The model {nameof(ResponsesItemCollectionPage)} does not support reading '{format}' format.");
             }
             using JsonDocument document = JsonDocument.ParseValue(ref reader);
-            return DeserializeResponseItemCollectionPage(document.RootElement, null, options);
+            return DeserializeResponsesItemCollectionPage(document.RootElement, null, options);
         }
 
-        internal static ResponseItemCollectionPage DeserializeResponseItemCollectionPage(JsonElement element, BinaryData data, ModelReaderWriterOptions options)
+        internal static ResponsesItemCollectionPage DeserializeResponsesItemCollectionPage(JsonElement element, BinaryData data, ModelReaderWriterOptions options)
         {
             if (element.ValueKind == JsonValueKind.Null)
             {
                 return null;
             }
-            string @object = default;
             IList<ResponseItem> data0 = default;
-            bool hasMore = default;
             string firstId = default;
+            bool hasMore = default;
             string lastId = default;
+            string @object = default;
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
             JsonPatch patch = new JsonPatch(data is null ? ReadOnlyMemory<byte>.Empty : data.ToMemory());
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
             foreach (var prop in element.EnumerateObject())
             {
-                if (prop.NameEquals("object"u8))
-                {
-                    @object = prop.Value.GetString();
-                    continue;
-                }
                 if (prop.NameEquals("data"u8))
                 {
                     List<ResponseItem> array = new List<ResponseItem>();
@@ -175,14 +170,14 @@ namespace OpenAI.Responses
                     data0 = array;
                     continue;
                 }
-                if (prop.NameEquals("has_more"u8))
-                {
-                    hasMore = prop.Value.GetBoolean();
-                    continue;
-                }
                 if (prop.NameEquals("first_id"u8))
                 {
                     firstId = prop.Value.GetString();
+                    continue;
+                }
+                if (prop.NameEquals("has_more"u8))
+                {
+                    hasMore = prop.Value.GetBoolean();
                     continue;
                 }
                 if (prop.NameEquals("last_id"u8))
@@ -190,14 +185,19 @@ namespace OpenAI.Responses
                     lastId = prop.Value.GetString();
                     continue;
                 }
+                if (prop.NameEquals("object"u8))
+                {
+                    @object = prop.Value.GetString();
+                    continue;
+                }
                 patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
             }
-            return new ResponseItemCollectionPage(
-                @object,
+            return new ResponsesItemCollectionPage(
                 data0 ?? new ChangeTrackingList<ResponseItem>(),
-                hasMore,
                 firstId,
+                hasMore,
                 lastId,
+                @object,
                 patch);
         }
 

@@ -5,7 +5,6 @@
 using System;
 using System.ClientModel;
 using System.ClientModel.Primitives;
-using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Threading.Tasks;
@@ -43,22 +42,6 @@ namespace OpenAI.Responses
             Argument.AssertNotNull(content, nameof(content));
 
             using PipelineMessage message = CreateCreateResponseRequest(content, options);
-            return ClientResult.FromResponse(await Pipeline.ProcessMessageAsync(message, options).ConfigureAwait(false));
-        }
-
-        public virtual ClientResult GetResponse(string responseId, IEnumerable<IncludedResponseProperty> include, bool? stream, int? startingAfter, bool? includeObfuscation, RequestOptions options)
-        {
-            Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
-
-            using PipelineMessage message = CreateGetResponseRequest(responseId, include, stream, startingAfter, includeObfuscation, options);
-            return ClientResult.FromResponse(Pipeline.ProcessMessage(message, options));
-        }
-
-        public virtual async Task<ClientResult> GetResponseAsync(string responseId, IEnumerable<IncludedResponseProperty> include, bool? stream, int? startingAfter, bool? includeObfuscation, RequestOptions options)
-        {
-            Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
-
-            using PipelineMessage message = CreateGetResponseRequest(responseId, include, stream, startingAfter, includeObfuscation, options);
             return ClientResult.FromResponse(await Pipeline.ProcessMessageAsync(message, options).ConfigureAwait(false));
         }
 
@@ -126,39 +109,35 @@ namespace OpenAI.Responses
             return ClientResult.FromValue((ResponseResult)result, result.GetRawResponse());
         }
 
-        public virtual ClientResult GetInputTokenCount(BinaryContent content, string contentType, RequestOptions options = null)
+        public virtual ClientResult CountResponseInputTokens(BinaryContent content, RequestOptions options = null)
         {
             Argument.AssertNotNull(content, nameof(content));
-            Argument.AssertNotNullOrEmpty(contentType, nameof(contentType));
 
-            using PipelineMessage message = CreateGetInputTokenCountRequest(content, contentType, options);
+            using PipelineMessage message = CreateCountResponseInputTokensRequest(content, options);
             return ClientResult.FromResponse(Pipeline.ProcessMessage(message, options));
         }
 
-        public virtual async Task<ClientResult> GetInputTokenCountAsync(BinaryContent content, string contentType, RequestOptions options = null)
+        public virtual async Task<ClientResult> CountResponseInputTokensAsync(BinaryContent content, RequestOptions options = null)
         {
             Argument.AssertNotNull(content, nameof(content));
-            Argument.AssertNotNullOrEmpty(contentType, nameof(contentType));
 
-            using PipelineMessage message = CreateGetInputTokenCountRequest(content, contentType, options);
+            using PipelineMessage message = CreateCountResponseInputTokensRequest(content, options);
             return ClientResult.FromResponse(await Pipeline.ProcessMessageAsync(message, options).ConfigureAwait(false));
         }
 
-        public virtual ClientResult CompactResponse(BinaryContent content, string contentType, RequestOptions options = null)
+        public virtual ClientResult CompactResponse(BinaryContent content, RequestOptions options = null)
         {
             Argument.AssertNotNull(content, nameof(content));
-            Argument.AssertNotNullOrEmpty(contentType, nameof(contentType));
 
-            using PipelineMessage message = CreateCompactResponseRequest(content, contentType, options);
+            using PipelineMessage message = CreateCompactResponseRequest(content, options);
             return ClientResult.FromResponse(Pipeline.ProcessMessage(message, options));
         }
 
-        public virtual async Task<ClientResult> CompactResponseAsync(BinaryContent content, string contentType, RequestOptions options = null)
+        public virtual async Task<ClientResult> CompactResponseAsync(BinaryContent content, RequestOptions options = null)
         {
             Argument.AssertNotNull(content, nameof(content));
-            Argument.AssertNotNullOrEmpty(contentType, nameof(contentType));
 
-            using PipelineMessage message = CreateCompactResponseRequest(content, contentType, options);
+            using PipelineMessage message = CreateCompactResponseRequest(content, options);
             return ClientResult.FromResponse(await Pipeline.ProcessMessageAsync(message, options).ConfigureAwait(false));
         }
     }

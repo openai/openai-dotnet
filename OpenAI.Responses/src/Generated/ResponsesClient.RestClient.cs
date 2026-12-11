@@ -23,8 +23,8 @@ namespace OpenAI.Responses
             uri.AppendPath("/responses", false);
             PipelineMessage message = Pipeline.CreateMessage(uri.ToUri(), "POST", PipelineMessageClassifier200);
             PipelineRequest request = message.Request;
-            request.Headers.Set("Accept", "application/json, text/event-stream");
             request.Headers.Set("Content-Type", "application/json");
+            request.Headers.Set("Accept", "application/json");
             request.Content = content;
             message.Apply(options);
             return message;
@@ -32,15 +32,15 @@ namespace OpenAI.Responses
 
 #pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
         // Plugin customization: make PipelineMessage creation methods virtual
-        internal virtual PipelineMessage CreateGetResponseRequest(string responseId, IEnumerable<IncludedResponseProperty> include, bool? stream, int? startingAfter, bool? includeObfuscation, RequestOptions options)
+        internal virtual PipelineMessage CreateGetResponseRequest(string responseId, IEnumerable<ResponsesIncludedProperty> includedProperties, bool? streamingEnabled, int? startingAfterSequenceNumber, bool? streamObfuscationEnabled, RequestOptions options)
         {
             ClientUriBuilder uri = new ClientUriBuilder();
             uri.Reset(_endpoint);
             uri.AppendPath("/responses/", false);
             uri.AppendPath(responseId, true);
-            if (include != null && !(include is ChangeTrackingList<IncludedResponseProperty> changeTrackingList && changeTrackingList.IsUndefined))
+            if (includedProperties != null && !(includedProperties is ChangeTrackingList<ResponsesIncludedProperty> changeTrackingList && changeTrackingList.IsUndefined))
             {
-                foreach (var @param in include)
+                foreach (var @param in includedProperties)
                 {
                     string paramStr = @param.ToString();
                     if (paramStr != null)
@@ -49,21 +49,21 @@ namespace OpenAI.Responses
                     }
                 }
             }
-            if (stream != null)
+            if (streamingEnabled != null)
             {
-                uri.AppendQuery("stream", TypeFormatters.ConvertToString(stream), true);
+                uri.AppendQuery("stream", TypeFormatters.ConvertToString(streamingEnabled), true);
             }
-            if (startingAfter != null)
+            if (startingAfterSequenceNumber != null)
             {
-                uri.AppendQuery("starting_after", TypeFormatters.ConvertToString(startingAfter), true);
+                uri.AppendQuery("starting_after", TypeFormatters.ConvertToString(startingAfterSequenceNumber), true);
             }
-            if (includeObfuscation != null)
+            if (streamObfuscationEnabled != null)
             {
-                uri.AppendQuery("include_obfuscation", TypeFormatters.ConvertToString(includeObfuscation), true);
+                uri.AppendQuery("include_obfuscation", TypeFormatters.ConvertToString(streamObfuscationEnabled), true);
             }
             PipelineMessage message = Pipeline.CreateMessage(uri.ToUri(), "GET", PipelineMessageClassifier200);
             PipelineRequest request = message.Request;
-            request.Headers.Set("Accept", "application/json, text/event-stream");
+            request.Headers.Set("Accept", "application/json");
             message.Apply(options);
             return message;
         }
@@ -98,8 +98,9 @@ namespace OpenAI.Responses
             return message;
         }
 
+#pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
         // Plugin customization: make PipelineMessage creation methods virtual
-        internal virtual PipelineMessage CreateGetResponseInputItemsRequest(string responseId, int? pageSizeLimit, string order, string afterId, string beforeId, RequestOptions options)
+        internal virtual PipelineMessage CreateGetResponseInputItemsRequest(string responseId, int? pageSizeLimit, string order, string afterId, IEnumerable<ResponsesItemIncludedProperty> includedProperties, RequestOptions options)
         {
             ClientUriBuilder uri = new ClientUriBuilder();
             uri.Reset(_endpoint);
@@ -118,9 +119,16 @@ namespace OpenAI.Responses
             {
                 uri.AppendQuery("after", afterId, true);
             }
-            if (beforeId != null)
+            if (includedProperties != null && !(includedProperties is ChangeTrackingList<ResponsesItemIncludedProperty> changeTrackingList && changeTrackingList.IsUndefined))
             {
-                uri.AppendQuery("before", beforeId, true);
+                foreach (var @param in includedProperties)
+                {
+                    string paramStr = @param.ToString();
+                    if (paramStr != null)
+                    {
+                        uri.AppendQuery("include[]", paramStr, true);
+                    }
+                }
             }
             PipelineMessage message = Pipeline.CreateMessage(uri.ToUri(), "GET", PipelineMessageClassifier200);
             PipelineRequest request = message.Request;
@@ -128,16 +136,17 @@ namespace OpenAI.Responses
             message.Apply(options);
             return message;
         }
+#pragma warning restore OPENAI001 // This generated code depends on experimental functionality.
 
         // Plugin customization: make PipelineMessage creation methods virtual
-        internal virtual PipelineMessage CreateGetInputTokenCountRequest(BinaryContent content, string contentType, RequestOptions options)
+        internal virtual PipelineMessage CreateCountResponseInputTokensRequest(BinaryContent content, RequestOptions options)
         {
             ClientUriBuilder uri = new ClientUriBuilder();
             uri.Reset(_endpoint);
             uri.AppendPath("/responses/input_tokens", false);
             PipelineMessage message = Pipeline.CreateMessage(uri.ToUri(), "POST", PipelineMessageClassifier200);
             PipelineRequest request = message.Request;
-            request.Headers.Set("Content-Type", contentType);
+            request.Headers.Set("Content-Type", "application/json");
             request.Headers.Set("Accept", "application/json");
             request.Content = content;
             message.Apply(options);
@@ -145,14 +154,14 @@ namespace OpenAI.Responses
         }
 
         // Plugin customization: make PipelineMessage creation methods virtual
-        internal virtual PipelineMessage CreateCompactResponseRequest(BinaryContent content, string contentType, RequestOptions options)
+        internal virtual PipelineMessage CreateCompactResponseRequest(BinaryContent content, RequestOptions options)
         {
             ClientUriBuilder uri = new ClientUriBuilder();
             uri.Reset(_endpoint);
             uri.AppendPath("/responses/compact", false);
             PipelineMessage message = Pipeline.CreateMessage(uri.ToUri(), "POST", PipelineMessageClassifier200);
             PipelineRequest request = message.Request;
-            request.Headers.Set("Content-Type", contentType);
+            request.Headers.Set("Content-Type", "application/json");
             request.Headers.Set("Accept", "application/json");
             request.Content = content;
             message.Apply(options);

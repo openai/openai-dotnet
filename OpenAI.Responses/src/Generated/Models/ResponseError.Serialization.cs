@@ -12,10 +12,6 @@ namespace OpenAI.Responses
 {
     public partial class ResponseError : IJsonModel<ResponseError>
     {
-        public ResponseError()
-        {
-        }
-
         protected virtual ResponseError PersistableModelCreateCore(BinaryData data, ModelReaderWriterOptions options)
         {
             string format = options.Format == "W" ? ((IPersistableModel<ResponseError>)this).GetFormatFromOptions(options) : options.Format;
@@ -72,29 +68,53 @@ namespace OpenAI.Responses
                 throw new FormatException($"The model {nameof(ResponseError)} does not support writing '{format}' format.");
             }
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
-            if (!Patch.Contains("$.code"u8))
+            if (Optional.IsDefined(Kind, _kindIsDefined) && !Patch.Contains("$.type"u8))
             {
-                writer.WritePropertyName("code"u8);
-                writer.WriteStringValue(Code.ToString());
+                if (Kind != null)
+                {
+                    writer.WritePropertyName("type"u8);
+                    writer.WriteStringValue(Kind);
+                }
+                else
+                {
+                    writer.WriteNull("type"u8);
+                }
             }
-            if (!Patch.Contains("$.message"u8))
+            if (Optional.IsDefined(Code, _codeIsDefined) && !Patch.Contains("$.code"u8))
             {
-                writer.WritePropertyName("message"u8);
-                writer.WriteStringValue(Message);
+                if (Code != null)
+                {
+                    writer.WritePropertyName("code"u8);
+                    writer.WriteStringValue(Code);
+                }
+                else
+                {
+                    writer.WriteNull("code"u8);
+                }
             }
-            if (Optional.IsDefined(Param) && !Patch.Contains("$.param"u8))
+            if (Optional.IsDefined(Message, _messageIsDefined) && !Patch.Contains("$.message"u8))
             {
-                writer.WritePropertyName("param"u8);
-                writer.WriteStringValue(Param);
+                if (Message != null)
+                {
+                    writer.WritePropertyName("message"u8);
+                    writer.WriteStringValue(Message);
+                }
+                else
+                {
+                    writer.WriteNull("message"u8);
+                }
             }
-            else if (!Patch.Contains("$.param"u8))
+            if (Optional.IsDefined(Param, _paramIsDefined) && !Patch.Contains("$.param"u8))
             {
-                writer.WriteNull("param"u8);
-            }
-            if (!Patch.Contains("$.type"u8))
-            {
-                writer.WritePropertyName("type"u8);
-                writer.WriteStringValue(Kind);
+                if (Param != null)
+                {
+                    writer.WritePropertyName("param"u8);
+                    writer.WriteStringValue(Param);
+                }
+                else
+                {
+                    writer.WriteNull("param"u8);
+                }
             }
 
             Patch.WriteTo(writer);
@@ -120,27 +140,55 @@ namespace OpenAI.Responses
             {
                 return null;
             }
-            ResponseErrorCode code = default;
-            string message = default;
-            string @param = default;
+            bool kindIsDefined = false;
             string kind = default;
+            bool codeIsDefined = false;
+            string code = default;
+            bool messageIsDefined = false;
+            string message = default;
+            bool paramIsDefined = false;
+            string @param = default;
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
             JsonPatch patch = new JsonPatch(data is null ? ReadOnlyMemory<byte>.Empty : data.ToMemory());
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
             foreach (var prop in element.EnumerateObject())
             {
+                if (prop.NameEquals("type"u8))
+                {
+                    kindIsDefined = true;
+                    if (prop.Value.ValueKind == JsonValueKind.Null)
+                    {
+                        kind = null;
+                        continue;
+                    }
+                    kind = prop.Value.GetString();
+                    continue;
+                }
                 if (prop.NameEquals("code"u8))
                 {
-                    code = new ResponseErrorCode(prop.Value.GetString());
+                    codeIsDefined = true;
+                    if (prop.Value.ValueKind == JsonValueKind.Null)
+                    {
+                        code = null;
+                        continue;
+                    }
+                    code = prop.Value.GetString();
                     continue;
                 }
                 if (prop.NameEquals("message"u8))
                 {
+                    messageIsDefined = true;
+                    if (prop.Value.ValueKind == JsonValueKind.Null)
+                    {
+                        message = null;
+                        continue;
+                    }
                     message = prop.Value.GetString();
                     continue;
                 }
                 if (prop.NameEquals("param"u8))
                 {
+                    paramIsDefined = true;
                     if (prop.Value.ValueKind == JsonValueKind.Null)
                     {
                         @param = null;
@@ -149,14 +197,15 @@ namespace OpenAI.Responses
                     @param = prop.Value.GetString();
                     continue;
                 }
-                if (prop.NameEquals("type"u8))
-                {
-                    kind = prop.Value.GetString();
-                    continue;
-                }
                 patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
             }
-            return new ResponseError(code, message, @param, kind, patch);
+            return new ResponseError(kind, code, message, @param, patch)
+            {
+                _kindIsDefined = kindIsDefined,
+                _codeIsDefined = codeIsDefined,
+                _messageIsDefined = messageIsDefined,
+                _paramIsDefined = paramIsDefined
+            };
         }
     }
 }

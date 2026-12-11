@@ -388,7 +388,7 @@ namespace OpenAI.Responses
             ResponseToolChoice toolChoice = default;
             ResponseTruncationMode? truncationMode = default;
             IList<ResponseItem> inputItems = default;
-            IList<IncludedResponseProperty> includedProperties = new ChangeTrackingList<IncludedResponseProperty>();
+            IList<ResponsesIncludedProperty> includedProperties = new ChangeTrackingList<ResponsesIncludedProperty>();
             bool? parallelToolCallsEnabled = default;
             bool? storedOutputEnabled = default;
             bool instructionsIsDefined = false;
@@ -593,10 +593,10 @@ namespace OpenAI.Responses
                         includedProperties = null;
                         continue;
                     }
-                    List<IncludedResponseProperty> array = new List<IncludedResponseProperty>();
+                    List<ResponsesIncludedProperty> array = new List<ResponsesIncludedProperty>();
                     foreach (var item in prop.Value.EnumerateArray())
                     {
-                        array.Add(new IncludedResponseProperty(item.GetString()));
+                        array.Add(new ResponsesIncludedProperty(item.GetString()));
                     }
                     includedProperties = array;
                     continue;

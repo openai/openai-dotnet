@@ -748,7 +748,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
         Assert.That(annotation.Filename, Is.EqualTo(testFile.Filename));
         Assert.That(annotation.Index, Is.GreaterThan(0));
 
-        await foreach (ResponseItem inputItem in client.GetResponseInputItemsAsync(new ResponseItemCollectionOptions(response.Id)))
+        await foreach (ResponseItem inputItem in client.GetResponseInputItemsAsync(response.Id))
         {
             Console.WriteLine(ModelReaderWriter.Write(inputItem).ToString());
         }
@@ -1559,7 +1559,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
                 }
             },
             ToolChoice = new ResponseWebSearchToolChoice(),
-            IncludedProperties = { IncludedResponseProperty.WebSearchCallActionSources }
+            IncludedProperties = { ResponsesIncludedProperty.WebSearchCallActionSources }
         };
 
         ResponseResult response = await client.CreateResponseAsync(createResponseOptions);
@@ -1603,7 +1603,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
             Tools = { new WebSearchTool() },
             ToolChoice = new ResponseWebSearchPreviewToolChoice(),
             ReasoningOptions = new() { ReasoningEffortLevel = ResponseReasoningEffortLevel.High },
-            IncludedProperties = { IncludedResponseProperty.WebSearchCallActionSources }
+            IncludedProperties = { ResponsesIncludedProperty.WebSearchCallActionSources }
         };
 
         ResponseResult response = await client.CreateResponseAsync(createResponseOptions);
@@ -1653,7 +1653,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
         {
             Tools = { new WebSearchPreviewTool() },
             ToolChoice = new ResponseWebSearchPreviewToolChoice(),
-            IncludedProperties = { IncludedResponseProperty.WebSearchCallActionSources }
+            IncludedProperties = { ResponsesIncludedProperty.WebSearchCallActionSources }
         };
 
         ResponseResult response = await client.CreateResponseAsync(createResponseOptions);

@@ -94,7 +94,7 @@ public class ResponsesStreamingTests
         ResponsesClient client = CreateClient(server);
 
         await using AsyncStreamingResult<StreamingResponseUpdate> result = useOptions
-            ? await client.GetResponseStreamingAsync(new GetResponseOptions("resp_1") { StreamingEnabled = true, StartingAfter = 2 })
+            ? await client.GetResponseStreamingAsync("resp_1", new ResponseRetrievalOptions() { StreamingEnabled = true, StartingAfterSequenceNumber = 2 })
             : await client.GetResponseStreamingAsync("resp_1");
 
         Assert.That(server.RequestCount, Is.EqualTo(1));
