@@ -11,11 +11,13 @@ namespace OpenAI.Realtime
     [Experimental("OPENAI002")]
     public partial class RealtimeCustomMcpToolChoice : RealtimeCustomToolChoice
     {
-        public RealtimeCustomMcpToolChoice(string serverLabel) : base(InternalToolChoiceBaseTypeGA.Mcp)
+        public RealtimeCustomMcpToolChoice(string serverLabel, string mcpToolName) : base(InternalToolChoiceBaseTypeGA.Mcp)
         {
             Argument.AssertNotNull(serverLabel, nameof(serverLabel));
+            Argument.AssertNotNull(mcpToolName, nameof(mcpToolName));
 
             ServerLabel = serverLabel;
+            McpToolName = mcpToolName;
         }
 
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
