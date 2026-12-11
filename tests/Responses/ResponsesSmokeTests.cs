@@ -52,7 +52,7 @@ public partial class ResponsesSmokeTests
 
         OpenAIClient topLevelClient = new(new ApiKeyCredential("mock-credential"), options);
         ResponsesClient responsesClient = topLevelClient.GetResponsesClient();
-        ClientResult result = responsesClient.CreateResponse(BinaryContent.Create(BinaryData.FromString("{}")));
+        ClientResult result = responsesClient.CreateResponse(BinaryContent.Create(BinaryData.FromString("{}")), requestOptions: null);
 
         Assert.That(result, Is.Not.Null);
         Assert.That(observedEndpoint, Is.Not.Null);
