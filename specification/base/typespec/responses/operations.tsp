@@ -20,6 +20,7 @@ namespace OpenAI.Responses;
 @route("/responses")
 op createResponse(
   @body body: CreateResponse,
+  @header accept: ResponseAccept,
 ):
   | Response
   | (BadRequestResponse & ResponseErrorResponse)
@@ -73,6 +74,8 @@ model DotNetResponseRetrievalOptions {
   @query(#{ explode: true }) include_obfuscation?: boolean,
 }
 
+alias ResponseAccept = "application/json" | "text/event-stream";
+
 @tag("Responses")
 @operationId("getResponse")
 @summary("Get a model response")
@@ -80,6 +83,7 @@ model DotNetResponseRetrievalOptions {
 @route("/responses/{response_id}")
 op getResponse(
   @path response_id: string,
+  @header accept: ResponseAccept,
   ...DotNetResponseRetrievalOptions
 ):
   | Response

@@ -356,7 +356,9 @@ public class ResponsesTelemetryTests
         using var meterListener = new TestMeterListener(ActivitySourceName);
         var client = CreateClient(CompletedResponseBody);
 
-        client.CreateResponse(BinaryContent.Create(BinaryData.FromString("""{"model":"request-model","input":"hello"}""")));
+        client.CreateResponse(
+            BinaryContent.Create(BinaryData.FromString("""{"model":"request-model","input":"hello"}""")),
+            requestOptions: null);
 
         Assert.That(activityListener.Activities, Is.Empty);
         Assert.That(meterListener.GetMeasurements("gen_ai.client.operation.duration"), Is.Null);

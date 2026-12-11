@@ -1002,7 +1002,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
             """u8.ToArray());
 
         using BinaryContent requestContent = BinaryContent.Create(inputTokensRequestBody);
-        ClientResult result = await client.CountResponseInputTokensAsync(requestContent);
+        ClientResult result = await client.CountResponseInputTokensAsync(requestContent, requestOptions: null);
 
         Assert.That(result, Is.Not.Null);
 
@@ -1050,7 +1050,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
             """);
 
         using BinaryContent requestContent = BinaryContent.Create(compactRequestBody);
-        ClientResult result = await client.CompactResponseAsync(requestContent);
+        ClientResult result = await client.CompactResponseAsync(requestContent, requestOptions: null);
 
         Assert.That(result, Is.Not.Null);
 

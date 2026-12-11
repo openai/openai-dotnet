@@ -29,36 +29,36 @@ namespace OpenAI.Responses
 
         public ClientPipeline Pipeline { get; }
 
-        public virtual ClientResult CreateResponse(BinaryContent content, RequestOptions options = null)
+        public virtual ClientResult CreateResponse(BinaryContent content, RequestOptions requestOptions)
         {
             Argument.AssertNotNull(content, nameof(content));
 
-            using PipelineMessage message = CreateCreateResponseRequest(content, options);
-            return ClientResult.FromResponse(Pipeline.ProcessMessage(message, options));
+            using PipelineMessage message = CreateCreateResponseRequest(content, requestOptions);
+            return ClientResult.FromResponse(Pipeline.ProcessMessage(message, requestOptions));
         }
 
-        public virtual async Task<ClientResult> CreateResponseAsync(BinaryContent content, RequestOptions options = null)
+        public virtual async Task<ClientResult> CreateResponseAsync(BinaryContent content, RequestOptions requestOptions)
         {
             Argument.AssertNotNull(content, nameof(content));
 
-            using PipelineMessage message = CreateCreateResponseRequest(content, options);
-            return ClientResult.FromResponse(await Pipeline.ProcessMessageAsync(message, options).ConfigureAwait(false));
+            using PipelineMessage message = CreateCreateResponseRequest(content, requestOptions);
+            return ClientResult.FromResponse(await Pipeline.ProcessMessageAsync(message, requestOptions).ConfigureAwait(false));
         }
 
-        public virtual ClientResult DeleteResponse(string responseId, RequestOptions options)
+        public virtual ClientResult DeleteResponse(string responseId, RequestOptions requestOptions)
         {
             Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
 
-            using PipelineMessage message = CreateDeleteResponseRequest(responseId, options);
-            return ClientResult.FromResponse(Pipeline.ProcessMessage(message, options));
+            using PipelineMessage message = CreateDeleteResponseRequest(responseId, requestOptions);
+            return ClientResult.FromResponse(Pipeline.ProcessMessage(message, requestOptions));
         }
 
-        public virtual async Task<ClientResult> DeleteResponseAsync(string responseId, RequestOptions options)
+        public virtual async Task<ClientResult> DeleteResponseAsync(string responseId, RequestOptions requestOptions)
         {
             Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
 
-            using PipelineMessage message = CreateDeleteResponseRequest(responseId, options);
-            return ClientResult.FromResponse(await Pipeline.ProcessMessageAsync(message, options).ConfigureAwait(false));
+            using PipelineMessage message = CreateDeleteResponseRequest(responseId, requestOptions);
+            return ClientResult.FromResponse(await Pipeline.ProcessMessageAsync(message, requestOptions).ConfigureAwait(false));
         }
 
         public virtual ClientResult<ResponseDeletionResult> DeleteResponse(string responseId, CancellationToken cancellationToken = default)
@@ -77,20 +77,20 @@ namespace OpenAI.Responses
             return ClientResult.FromValue((ResponseDeletionResult)result, result.GetRawResponse());
         }
 
-        public virtual ClientResult CancelResponse(string responseId, RequestOptions options)
+        public virtual ClientResult CancelResponse(string responseId, RequestOptions requestOptions)
         {
             Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
 
-            using PipelineMessage message = CreateCancelResponseRequest(responseId, options);
-            return ClientResult.FromResponse(Pipeline.ProcessMessage(message, options));
+            using PipelineMessage message = CreateCancelResponseRequest(responseId, requestOptions);
+            return ClientResult.FromResponse(Pipeline.ProcessMessage(message, requestOptions));
         }
 
-        public virtual async Task<ClientResult> CancelResponseAsync(string responseId, RequestOptions options)
+        public virtual async Task<ClientResult> CancelResponseAsync(string responseId, RequestOptions requestOptions)
         {
             Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
 
-            using PipelineMessage message = CreateCancelResponseRequest(responseId, options);
-            return ClientResult.FromResponse(await Pipeline.ProcessMessageAsync(message, options).ConfigureAwait(false));
+            using PipelineMessage message = CreateCancelResponseRequest(responseId, requestOptions);
+            return ClientResult.FromResponse(await Pipeline.ProcessMessageAsync(message, requestOptions).ConfigureAwait(false));
         }
 
         public virtual ClientResult<ResponseResult> CancelResponse(string responseId, CancellationToken cancellationToken = default)
@@ -109,36 +109,36 @@ namespace OpenAI.Responses
             return ClientResult.FromValue((ResponseResult)result, result.GetRawResponse());
         }
 
-        public virtual ClientResult CountResponseInputTokens(BinaryContent content, RequestOptions options = null)
+        public virtual ClientResult CountResponseInputTokens(BinaryContent content, RequestOptions requestOptions)
         {
             Argument.AssertNotNull(content, nameof(content));
 
-            using PipelineMessage message = CreateCountResponseInputTokensRequest(content, options);
-            return ClientResult.FromResponse(Pipeline.ProcessMessage(message, options));
+            using PipelineMessage message = CreateCountResponseInputTokensRequest(content, requestOptions);
+            return ClientResult.FromResponse(Pipeline.ProcessMessage(message, requestOptions));
         }
 
-        public virtual async Task<ClientResult> CountResponseInputTokensAsync(BinaryContent content, RequestOptions options = null)
+        public virtual async Task<ClientResult> CountResponseInputTokensAsync(BinaryContent content, RequestOptions requestOptions)
         {
             Argument.AssertNotNull(content, nameof(content));
 
-            using PipelineMessage message = CreateCountResponseInputTokensRequest(content, options);
-            return ClientResult.FromResponse(await Pipeline.ProcessMessageAsync(message, options).ConfigureAwait(false));
+            using PipelineMessage message = CreateCountResponseInputTokensRequest(content, requestOptions);
+            return ClientResult.FromResponse(await Pipeline.ProcessMessageAsync(message, requestOptions).ConfigureAwait(false));
         }
 
-        public virtual ClientResult CompactResponse(BinaryContent content, RequestOptions options = null)
+        public virtual ClientResult CompactResponse(BinaryContent content, RequestOptions requestOptions)
         {
             Argument.AssertNotNull(content, nameof(content));
 
-            using PipelineMessage message = CreateCompactResponseRequest(content, options);
-            return ClientResult.FromResponse(Pipeline.ProcessMessage(message, options));
+            using PipelineMessage message = CreateCompactResponseRequest(content, requestOptions);
+            return ClientResult.FromResponse(Pipeline.ProcessMessage(message, requestOptions));
         }
 
-        public virtual async Task<ClientResult> CompactResponseAsync(BinaryContent content, RequestOptions options = null)
+        public virtual async Task<ClientResult> CompactResponseAsync(BinaryContent content, RequestOptions requestOptions)
         {
             Argument.AssertNotNull(content, nameof(content));
 
-            using PipelineMessage message = CreateCompactResponseRequest(content, options);
-            return ClientResult.FromResponse(await Pipeline.ProcessMessageAsync(message, options).ConfigureAwait(false));
+            using PipelineMessage message = CreateCompactResponseRequest(content, requestOptions);
+            return ClientResult.FromResponse(await Pipeline.ProcessMessageAsync(message, requestOptions).ConfigureAwait(false));
         }
     }
 }

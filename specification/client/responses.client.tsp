@@ -202,6 +202,7 @@ namespace Customizations {
   @route("/responses/{response_id}")
   op customGetResponse(
     @path response_id: string,
+    @header accept: OpenAI.Responses.ResponseAccept,
     retrieval_options?: OpenAI.Responses.DotNetResponseRetrievalOptions
   ):
     | OpenAI.Responses.Response

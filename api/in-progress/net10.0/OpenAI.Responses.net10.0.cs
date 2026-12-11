@@ -1610,29 +1610,29 @@ namespace OpenAI.Responses {
         [Experimental("OPENAI001")]
         public virtual Uri Endpoint { get; }
         public ClientPipeline Pipeline { get; }
-        public virtual ClientResult CancelResponse(string responseId, RequestOptions options);
+        public virtual ClientResult CancelResponse(string responseId, RequestOptions requestOptions);
         public virtual ClientResult<ResponseResult> CancelResponse(string responseId, CancellationToken cancellationToken = default);
-        public virtual Task<ClientResult> CancelResponseAsync(string responseId, RequestOptions options);
+        public virtual Task<ClientResult> CancelResponseAsync(string responseId, RequestOptions requestOptions);
         public virtual Task<ClientResult<ResponseResult>> CancelResponseAsync(string responseId, CancellationToken cancellationToken = default);
-        public virtual ClientResult CompactResponse(BinaryContent content, RequestOptions options = null);
-        public virtual Task<ClientResult> CompactResponseAsync(BinaryContent content, RequestOptions options = null);
-        public virtual ClientResult CountResponseInputTokens(BinaryContent content, RequestOptions options = null);
-        public virtual Task<ClientResult> CountResponseInputTokensAsync(BinaryContent content, RequestOptions options = null);
+        public virtual ClientResult CompactResponse(BinaryContent content, RequestOptions requestOptions);
+        public virtual Task<ClientResult> CompactResponseAsync(BinaryContent content, RequestOptions requestOptions);
+        public virtual ClientResult CountResponseInputTokens(BinaryContent content, RequestOptions requestOptions);
+        public virtual Task<ClientResult> CountResponseInputTokensAsync(BinaryContent content, RequestOptions requestOptions);
         public virtual ClientResult<ResponseResult> CreateResponse(CreateResponseOptions options, CancellationToken cancellationToken = default);
-        public virtual ClientResult CreateResponse(BinaryContent content, RequestOptions options = null);
+        public virtual ClientResult CreateResponse(BinaryContent content, RequestOptions requestOptions);
         public virtual ClientResult<ResponseResult> CreateResponse(string model, IEnumerable<ResponseItem> inputItems, string previousResponseId = null, CancellationToken cancellationToken = default);
         public virtual ClientResult<ResponseResult> CreateResponse(string model, string userInputText, string previousResponseId = null, CancellationToken cancellationToken = default);
         public virtual Task<ClientResult<ResponseResult>> CreateResponseAsync(CreateResponseOptions options, CancellationToken cancellationToken = default);
-        public virtual Task<ClientResult> CreateResponseAsync(BinaryContent content, RequestOptions options = null);
+        public virtual Task<ClientResult> CreateResponseAsync(BinaryContent content, RequestOptions requestOptions);
         public virtual Task<ClientResult<ResponseResult>> CreateResponseAsync(string model, IEnumerable<ResponseItem> inputItems, string previousResponseId = null, CancellationToken cancellationToken = default);
         public virtual Task<ClientResult<ResponseResult>> CreateResponseAsync(string model, string userInputText, string previousResponseId = null, CancellationToken cancellationToken = default);
         public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> CreateResponseStreamingAsync(CreateResponseOptions options, CancellationToken cancellationToken = default);
         public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> CreateResponseStreamingAsync(string model, IEnumerable<ResponseItem> inputItems, string previousResponseId = null, CancellationToken cancellationToken = default);
         public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> CreateResponseStreamingAsync(string model, string userInputText, string previousResponseId = null, CancellationToken cancellationToken = default);
         protected virtual AsyncStreamingResult<StreamingResponseUpdate> CreateStreamingResult(PipelineResponse response, Func<Stream, CancellationToken, IAsyncEnumerable<StreamingResponseUpdate>> updateProducer, CancellationToken cancellationToken);
-        public virtual ClientResult DeleteResponse(string responseId, RequestOptions options);
+        public virtual ClientResult DeleteResponse(string responseId, RequestOptions requestOptions);
         public virtual ClientResult<ResponseDeletionResult> DeleteResponse(string responseId, CancellationToken cancellationToken = default);
-        public virtual Task<ClientResult> DeleteResponseAsync(string responseId, RequestOptions options);
+        public virtual Task<ClientResult> DeleteResponseAsync(string responseId, RequestOptions requestOptions);
         public virtual Task<ClientResult<ResponseDeletionResult>> DeleteResponseAsync(string responseId, CancellationToken cancellationToken = default);
         public virtual ClientResult GetResponse(string responseId, ResponseRetrievalOptions retrievalOptions, RequestOptions requestOptions);
         public virtual ClientResult<ResponseResult> GetResponse(string responseId, ResponseRetrievalOptions retrievalOptions = null, CancellationToken cancellationToken = default);
