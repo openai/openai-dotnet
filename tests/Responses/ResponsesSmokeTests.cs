@@ -5,6 +5,7 @@ using System;
 using System.ClientModel;
 using System.ClientModel.Primitives;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
@@ -1074,6 +1075,82 @@ public partial class ResponsesSmokeTests
             McpTool tool = ModelReaderWriter.Read<McpTool>(data);
             Assert.That(tool.AllowedTools, Is.Null);
         }
+    }
+
+    [TestCase(null)]
+    [TestCase(false)]
+    [TestCase(true)]
+    public void CustomToolAsyncRoundTrips(bool? isAsync)
+    {
+        ResponseTool tool = new CustomTool("lookup") { IsAsync = isAsync };
+        ModelReaderWriterOptions wire = new("W");
+        BinaryData data = ModelReaderWriter.Write(tool, wire);
+
+        using JsonDocument json = JsonDocument.Parse(data);
+        Assert.That(json.RootElement.TryGetProperty("async", out JsonElement value) ? value.GetBoolean() : (bool?)null, Is.EqualTo(isAsync));
+        Assert.That(((CustomTool)ModelReaderWriter.Read<ResponseTool>(data, wire)).IsAsync, Is.EqualTo(isAsync));
+    }
+
+    [TestCase(null)]
+    [TestCase(false)]
+    [TestCase(true)]
+    public void CustomToolCallAsyncRoundTrips(bool? isAsync)
+    {
+        ResponseItem item = new CustomToolCallItem("call_123", "hello", "lookup") { IsAsync = isAsync };
+        ModelReaderWriterOptions wire = new("W");
+        BinaryData data = ModelReaderWriter.Write(item, wire);
+
+        using JsonDocument json = JsonDocument.Parse(data);
+        Assert.That(json.RootElement.TryGetProperty("async", out JsonElement value) ? value.GetBoolean() : (bool?)null, Is.EqualTo(isAsync));
+        Assert.That(((CustomToolCallItem)ModelReaderWriter.Read<ResponseItem>(data, wire)).IsAsync, Is.EqualTo(isAsync));
+    }
+
+    [Test]
+    public void CreateResponseSendsAndReadsAsyncCustomTool()
+    {
+        byte[] requestBody = null;
+        using MockPipelineResponse response = new MockPipelineResponse(200).WithContent("""
+            {
+                "id": "resp_123",
+                "tools": [{"type":"custom","name":"lookup","async":true}],
+                "output": [{"type":"custom_tool_call","call_id":"call_123","name":"lookup","input":"catalog","async":true}]
+            }
+            """);
+        ResponsesClient client = new(new ApiKeyCredential("mock-credential"), new ResponsesClientOptions
+        {
+            Transport = new MockPipelineTransport(message =>
+            {
+                using MemoryStream buffer = new();
+                message.Request.Content.WriteTo(buffer);
+                requestBody = buffer.ToArray();
+                return response;
+            }),
+        });
+
+        CreateResponseOptions options = new("model", [ResponseItem.CreateUserMessageItem("Look up the catalog.")])
+        {
+            Tools = { new CustomTool("lookup") { IsAsync = true } },
+        };
+        ResponseResult result = client.CreateResponse(options);
+
+        using JsonDocument request = JsonDocument.Parse(requestBody);
+        Assert.That(request.RootElement.GetProperty("tools")[0].GetProperty("async").GetBoolean(), Is.True);
+        Assert.That(((CustomTool)result.Tools.Single()).IsAsync, Is.True);
+        Assert.That(((CustomToolCallItem)result.OutputItems.Single()).IsAsync, Is.True);
+    }
+
+    [Test]
+    public void CustomToolCallPreservesNamespace()
+    {
+        ModelReaderWriterOptions wire = new("W");
+        ResponseItem item = ModelReaderWriter.Read<ResponseItem>(BinaryData.FromString("""
+            {"type":"custom_tool_call","call_id":"call_123","name":"lookup","namespace":"catalog","input":"{}"}
+            """), wire);
+        CreateResponseOptions continuation = new("model", [item]);
+        using JsonDocument json = JsonDocument.Parse(ModelReaderWriter.Write(continuation, wire));
+
+        Assert.That(item, Is.TypeOf<CustomToolCallItem>());
+        Assert.That(json.RootElement.GetProperty("input")[0].GetProperty("namespace").GetString(), Is.EqualTo("catalog"));
     }
 
     [TestCase(true)]

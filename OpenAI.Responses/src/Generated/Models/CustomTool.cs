@@ -24,10 +24,11 @@ namespace OpenAI.Responses
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
-        internal CustomTool(ResponseToolKind kind, in JsonPatch patch, string toolName, IList<InternalCallableToolAllowedCaller> allowedCallers, bool? deferLoading, string toolDescription, CustomToolFormat toolFormat) : base(kind, patch)
+        internal CustomTool(ResponseToolKind kind, in JsonPatch patch, string toolName, bool? isAsync, IList<InternalCallableToolAllowedCaller> allowedCallers, bool? deferLoading, string toolDescription, CustomToolFormat toolFormat) : base(kind, patch)
         {
             // Plugin customization: ensure initialization of collections
             ToolName = toolName;
+            IsAsync = isAsync;
             AllowedCallers = allowedCallers ?? new ChangeTrackingList<InternalCallableToolAllowedCaller>();
             DeferLoading = deferLoading;
             ToolDescription = toolDescription;
@@ -37,6 +38,8 @@ namespace OpenAI.Responses
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 
         public string ToolName { get; set; }
+
+        public bool? IsAsync { get; set; }
 
         internal IList<InternalCallableToolAllowedCaller> AllowedCallers { get; set; }
 

@@ -468,6 +468,7 @@ namespace OpenAI.Responses {
     public class CustomTool : ResponseTool, IJsonModel<CustomTool>, IPersistableModel<CustomTool> {
         public CustomTool() : base(default);
         public CustomTool(string toolName) : base(default);
+        public bool? IsAsync { get; set; }
         public string ToolDescription { get; set; }
         public CustomToolFormat ToolFormat { get; set; }
         public string ToolName { get; set; }
@@ -478,6 +479,7 @@ namespace OpenAI.Responses {
         public CustomToolCallItem(string callId, string input, string toolName) : base(default);
         public string CallId { get; set; }
         public string Input { get; set; }
+        public bool? IsAsync { get; set; }
         public CustomToolCallStatus? Status { get; set; }
         public string ToolName { get; set; }
     }
