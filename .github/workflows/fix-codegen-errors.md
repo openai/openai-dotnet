@@ -32,8 +32,8 @@ permissions:
   pull-requests: read
   actions: read
   issues: read
-  # Bill Copilot inference to the org via the Actions token instead of a COPILOT_GITHUB_TOKEN PAT.
-  copilot-requests: write
+  # Authenticate Copilot with the COPILOT_GITHUB_TOKEN fine-grained PAT; org-billed Copilot CLI is not enabled.
+  copilot-requests: none
 
 checkout:
   fetch-depth: 0
@@ -162,6 +162,16 @@ network:
     - node
 
 safe-outputs:
+  # Do not open [aw] issues for failures, no-ops, or detection runs; inspect the workflow run instead.
+  report-failure-as-issue: false
+  noop:
+    report-as-issue: false
+  threat-detection:
+    report-as-issue: false
+  missing-tool:
+    create-issue: false
+  report-incomplete:
+    create-issue: false
   max-patch-size: 10240
   max-patch-files: 1000
   needs: [detect_target]
