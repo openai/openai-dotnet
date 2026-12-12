@@ -12,7 +12,6 @@ using OpenAI;
 
 namespace OpenAI.Responses
 {
-    [Experimental("OPENAI001")]
     public partial class ResponsesClient
     {
         private readonly Uri _endpoint;
@@ -61,6 +60,7 @@ namespace OpenAI.Responses
             return ClientResult.FromResponse(await Pipeline.ProcessMessageAsync(message, requestOptions).ConfigureAwait(false));
         }
 
+        [Experimental("OPENAI001")]
         public virtual ClientResult<ResponseDeletionResult> DeleteResponse(string responseId, CancellationToken cancellationToken = default)
         {
             Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
@@ -69,6 +69,7 @@ namespace OpenAI.Responses
             return ClientResult.FromValue((ResponseDeletionResult)result, result.GetRawResponse());
         }
 
+        [Experimental("OPENAI001")]
         public virtual async Task<ClientResult<ResponseDeletionResult>> DeleteResponseAsync(string responseId, CancellationToken cancellationToken = default)
         {
             Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
@@ -93,6 +94,7 @@ namespace OpenAI.Responses
             return ClientResult.FromResponse(await Pipeline.ProcessMessageAsync(message, requestOptions).ConfigureAwait(false));
         }
 
+        [Experimental("OPENAI001")]
         public virtual ClientResult<ResponseResult> CancelResponse(string responseId, CancellationToken cancellationToken = default)
         {
             Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
@@ -101,6 +103,7 @@ namespace OpenAI.Responses
             return ClientResult.FromValue((ResponseResult)result, result.GetRawResponse());
         }
 
+        [Experimental("OPENAI001")]
         public virtual async Task<ClientResult<ResponseResult>> CancelResponseAsync(string responseId, CancellationToken cancellationToken = default)
         {
             Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));

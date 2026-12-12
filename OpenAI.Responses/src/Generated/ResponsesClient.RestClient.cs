@@ -30,7 +30,6 @@ namespace OpenAI.Responses
             return message;
         }
 
-#pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
         // Plugin customization: make PipelineMessage creation methods virtual
         internal virtual PipelineMessage CreateGetResponseRequest(string responseId, IEnumerable<ResponsesIncludedProperty> includedProperties, bool? streamingEnabled, int? startingAfterSequenceNumber, bool? streamObfuscationEnabled, RequestOptions options)
         {
@@ -67,7 +66,6 @@ namespace OpenAI.Responses
             message.Apply(options);
             return message;
         }
-#pragma warning restore OPENAI001 // This generated code depends on experimental functionality.
 
         // Plugin customization: make PipelineMessage creation methods virtual
         internal virtual PipelineMessage CreateDeleteResponseRequest(string responseId, RequestOptions options)
@@ -98,7 +96,6 @@ namespace OpenAI.Responses
             return message;
         }
 
-#pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
         // Plugin customization: make PipelineMessage creation methods virtual
         internal virtual PipelineMessage CreateGetResponseInputItemsRequest(string responseId, int? pageSizeLimit, string order, string afterId, IEnumerable<ResponsesItemIncludedProperty> includedProperties, RequestOptions options)
         {
@@ -136,7 +133,6 @@ namespace OpenAI.Responses
             message.Apply(options);
             return message;
         }
-#pragma warning restore OPENAI001 // This generated code depends on experimental functionality.
 
         // Plugin customization: make PipelineMessage creation methods virtual
         internal virtual PipelineMessage CreateCountResponseInputTokensRequest(BinaryContent content, RequestOptions options)

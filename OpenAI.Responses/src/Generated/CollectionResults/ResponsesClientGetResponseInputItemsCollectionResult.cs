@@ -11,19 +11,14 @@ namespace OpenAI.Responses
 {
     internal partial class ResponsesClientGetResponseInputItemsCollectionResult : CollectionResult
     {
-#pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
         private readonly ResponsesClient _client;
-#pragma warning restore OPENAI001 // This generated code depends on experimental functionality.
         private readonly string _responseId;
         private readonly int? _pageSizeLimit;
         private readonly string _order;
         private readonly string _afterId;
-#pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
         private readonly IEnumerable<ResponsesItemIncludedProperty> _includedProperties;
-#pragma warning restore OPENAI001 // This generated code depends on experimental functionality.
         private readonly RequestOptions _options;
 
-#pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
         public ResponsesClientGetResponseInputItemsCollectionResult(ResponsesClient client, string responseId, int? pageSizeLimit, string order, string afterId, IEnumerable<ResponsesItemIncludedProperty> includedProperties, RequestOptions options)
         {
             _client = client;
@@ -34,7 +29,6 @@ namespace OpenAI.Responses
             _includedProperties = includedProperties;
             _options = options;
         }
-#pragma warning restore OPENAI001 // This generated code depends on experimental functionality.
 
 #pragma warning disable SCME0001 // This generated code depends on experimental functionality.
         public override IEnumerable<ClientResult> GetRawPages()

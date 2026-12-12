@@ -11,7 +11,6 @@ using OpenAI;
 
 namespace OpenAI.Responses
 {
-    [Experimental("OPENAI001")]
     public partial class ResponseRetrievalOptions
     {
         [Experimental("SCME0001")]

@@ -416,7 +416,6 @@ public partial class OpenAIClient
     /// the same configuration details.
     /// </remarks>
     /// <returns> A new <see cref="ResponsesClient"/>. </returns>
-    [Experimental("OPENAI001")]
     public virtual ResponsesClient GetResponsesClient() => new TopLevelResponsesClient(Pipeline, new ResponsesClientOptions
     {
         // Transport settings are already baked into the shared pipeline; operation logging still needs its configuration.
