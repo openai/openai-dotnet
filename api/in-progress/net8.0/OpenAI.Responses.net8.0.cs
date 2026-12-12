@@ -420,42 +420,6 @@ namespace OpenAI.Responses {
         public int StartIndex { get; set; }
     }
     [Experimental("OPENAI001")]
-    public class CreateResponseOptions : IJsonModel<CreateResponseOptions>, IPersistableModel<CreateResponseOptions> {
-        public CreateResponseOptions();
-        public CreateResponseOptions(string model, IEnumerable<ResponseItem> inputItems);
-        public bool? BackgroundModeEnabled { get; set; }
-        public ResponseConversationOptions ConversationOptions { get; set; }
-        public string EndUserId { get; set; }
-        public IList<ResponsesIncludedProperty> IncludedProperties { get; }
-        public IList<ResponseItem> InputItems { get; }
-        public string Instructions { get; set; }
-        public int? MaxOutputTokenCount { get; set; }
-        public int? MaxToolCallCount { get; set; }
-        public IDictionary<string, string> Metadata { get; }
-        public string Model { get; set; }
-        public bool? ParallelToolCallsEnabled { get; set; }
-        [Serialization.JsonIgnore]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        [Experimental("SCME0001")]
-        public ref JsonPatch Patch { get; }
-        public string PreviousResponseId { get; set; }
-        public string PromptCacheKey { get; set; }
-        public ResponsePromptCacheRetentionPolicy? PromptCacheRetentionPolicy { get; set; }
-        public ResponseReasoningOptions ReasoningOptions { get; set; }
-        public string SafetyIdentifier { get; set; }
-        public ResponseServiceTier? ServiceTier { get; set; }
-        public bool? StoredOutputEnabled { get; set; }
-        public bool? StreamingEnabled { get; set; }
-        public float? Temperature { get; set; }
-        public ResponseTextOptions TextOptions { get; set; }
-        public ResponseToolChoice ToolChoice { get; set; }
-        public IList<ResponseTool> Tools { get; }
-        public int? TopLogProbabilityCount { get; set; }
-        public float? TopP { get; set; }
-        public ResponseTruncationMode? TruncationMode { get; set; }
-        public static implicit operator BinaryContent(CreateResponseOptions createResponseOptions);
-    }
-    [Experimental("OPENAI001")]
     public class CustomMcpToolCallApprovalPolicy : IJsonModel<CustomMcpToolCallApprovalPolicy>, IPersistableModel<CustomMcpToolCallApprovalPolicy> {
         [Serialization.JsonIgnore]
         [EditorBrowsable(EditorBrowsableState.Never)]
@@ -1223,6 +1187,42 @@ namespace OpenAI.Responses {
         public ref JsonPatch Patch { get; }
     }
     [Experimental("OPENAI001")]
+    public class ResponseCreationOptions : IJsonModel<ResponseCreationOptions>, IPersistableModel<ResponseCreationOptions> {
+        public ResponseCreationOptions();
+        public ResponseCreationOptions(string model, IEnumerable<ResponseItem> inputItems);
+        public bool? BackgroundModeEnabled { get; set; }
+        public ResponseConversationOptions ConversationOptions { get; set; }
+        public string EndUserId { get; set; }
+        public IList<ResponsesIncludedProperty> IncludedProperties { get; }
+        public IList<ResponseItem> InputItems { get; }
+        public string Instructions { get; set; }
+        public int? MaxOutputTokenCount { get; set; }
+        public int? MaxToolCallCount { get; set; }
+        public IDictionary<string, string> Metadata { get; }
+        public string Model { get; set; }
+        public bool? ParallelToolCallsEnabled { get; set; }
+        [Serialization.JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Experimental("SCME0001")]
+        public ref JsonPatch Patch { get; }
+        public string PreviousResponseId { get; set; }
+        public string PromptCacheKey { get; set; }
+        public ResponsePromptCacheRetentionPolicy? PromptCacheRetentionPolicy { get; set; }
+        public ResponseReasoningOptions ReasoningOptions { get; set; }
+        public string SafetyIdentifier { get; set; }
+        public ResponseServiceTier? ServiceTier { get; set; }
+        public bool? StoredOutputEnabled { get; set; }
+        public bool? StreamingEnabled { get; set; }
+        public float? Temperature { get; set; }
+        public ResponseTextOptions TextOptions { get; set; }
+        public ResponseToolChoice ToolChoice { get; set; }
+        public IList<ResponseTool> Tools { get; }
+        public int? TopLogProbabilityCount { get; set; }
+        public float? TopP { get; set; }
+        public ResponseTruncationMode? TruncationMode { get; set; }
+        public static implicit operator BinaryContent(ResponseCreationOptions responseCreationOptions);
+    }
+    [Experimental("OPENAI001")]
     public class ResponseCustomToolChoice : ResponseToolChoiceObject, IJsonModel<ResponseCustomToolChoice>, IPersistableModel<ResponseCustomToolChoice> {
         public ResponseCustomToolChoice() : base(default);
         public ResponseCustomToolChoice(string toolName) : base(default);
@@ -1618,15 +1618,15 @@ namespace OpenAI.Responses {
         public virtual Task<ClientResult> CompactResponseAsync(BinaryContent content, RequestOptions requestOptions);
         public virtual ClientResult CountResponseInputTokens(BinaryContent content, RequestOptions requestOptions);
         public virtual Task<ClientResult> CountResponseInputTokensAsync(BinaryContent content, RequestOptions requestOptions);
-        public virtual ClientResult<ResponseResult> CreateResponse(CreateResponseOptions options, CancellationToken cancellationToken = default);
+        public virtual ClientResult<ResponseResult> CreateResponse(ResponseCreationOptions options, CancellationToken cancellationToken = default);
         public virtual ClientResult CreateResponse(BinaryContent content, RequestOptions requestOptions);
         public virtual ClientResult<ResponseResult> CreateResponse(string model, IEnumerable<ResponseItem> inputItems, string previousResponseId = null, CancellationToken cancellationToken = default);
         public virtual ClientResult<ResponseResult> CreateResponse(string model, string userInputText, string previousResponseId = null, CancellationToken cancellationToken = default);
-        public virtual Task<ClientResult<ResponseResult>> CreateResponseAsync(CreateResponseOptions options, CancellationToken cancellationToken = default);
+        public virtual Task<ClientResult<ResponseResult>> CreateResponseAsync(ResponseCreationOptions options, CancellationToken cancellationToken = default);
         public virtual Task<ClientResult> CreateResponseAsync(BinaryContent content, RequestOptions requestOptions);
         public virtual Task<ClientResult<ResponseResult>> CreateResponseAsync(string model, IEnumerable<ResponseItem> inputItems, string previousResponseId = null, CancellationToken cancellationToken = default);
         public virtual Task<ClientResult<ResponseResult>> CreateResponseAsync(string model, string userInputText, string previousResponseId = null, CancellationToken cancellationToken = default);
-        public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> CreateResponseStreamingAsync(CreateResponseOptions options, CancellationToken cancellationToken = default);
+        public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> CreateResponseStreamingAsync(ResponseCreationOptions options, CancellationToken cancellationToken = default);
         public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> CreateResponseStreamingAsync(string model, IEnumerable<ResponseItem> inputItems, string previousResponseId = null, CancellationToken cancellationToken = default);
         public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> CreateResponseStreamingAsync(string model, string userInputText, string previousResponseId = null, CancellationToken cancellationToken = default);
         protected virtual AsyncStreamingResult<StreamingResponseUpdate> CreateStreamingResult(PipelineResponse response, Func<Stream, CancellationToken, IAsyncEnumerable<StreamingResponseUpdate>> updateProducer, CancellationToken cancellationToken);

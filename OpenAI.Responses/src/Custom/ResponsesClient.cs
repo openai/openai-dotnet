@@ -105,14 +105,14 @@ public partial class ResponsesClient
     #region CreateResponse
 
     // CUSTOM: Added protocol model method.
-    public virtual ClientResult<ResponseResult> CreateResponse(CreateResponseOptions options, CancellationToken cancellationToken = default)
+    public virtual ClientResult<ResponseResult> CreateResponse(ResponseCreationOptions options, CancellationToken cancellationToken = default)
     {
         Argument.AssertNotNull(options, nameof(options));
 
         if (options.StreamingEnabled == true)
         {
             throw new InvalidOperationException(
-                $"{nameof(CreateResponseOptions.StreamingEnabled)} must not be set to true when calling {nameof(CreateResponse)}. "
+                $"{nameof(ResponseCreationOptions.StreamingEnabled)} must not be set to true when calling {nameof(CreateResponse)}. "
                 + $"For streaming scenarios, call {nameof(CreateResponseStreamingAsync)} instead.");
         }
 
@@ -132,12 +132,12 @@ public partial class ResponsesClient
     }
 
     // CUSTOM: Added protocol model method.
-    public virtual Task<ClientResult<ResponseResult>> CreateResponseAsync(CreateResponseOptions options, CancellationToken cancellationToken = default)
+    public virtual Task<ClientResult<ResponseResult>> CreateResponseAsync(ResponseCreationOptions options, CancellationToken cancellationToken = default)
     {
         return CreateResponseAsync(options, cancellationToken.ToRequestOptions() ?? new RequestOptions());
     }
 
-    internal virtual async Task<ClientResult<ResponseResult>> CreateResponseAsync(CreateResponseOptions options, RequestOptions requestOptions)
+    internal virtual async Task<ClientResult<ResponseResult>> CreateResponseAsync(ResponseCreationOptions options, RequestOptions requestOptions)
     {
         Argument.AssertNotNull(options, nameof(options));
         Argument.AssertNotNull(requestOptions, nameof(requestOptions));
@@ -145,7 +145,7 @@ public partial class ResponsesClient
         if (options.StreamingEnabled == true)
         {
             throw new InvalidOperationException(
-                $"{nameof(CreateResponseOptions.StreamingEnabled)} must not be set to true when calling {nameof(CreateResponseAsync)} "
+                $"{nameof(ResponseCreationOptions.StreamingEnabled)} must not be set to true when calling {nameof(CreateResponseAsync)} "
                 + $"For streaming scenarios, call {nameof(CreateResponseStreamingAsync)} instead.");
         }
 
@@ -175,7 +175,7 @@ public partial class ResponsesClient
         Argument.AssertNotNullOrEmpty(model, nameof(model));
         Argument.AssertNotNull(inputItems, nameof(inputItems));
 
-        var options = new CreateResponseOptions
+        var options = new ResponseCreationOptions
         {
             Model = model,
         };
@@ -198,7 +198,7 @@ public partial class ResponsesClient
         Argument.AssertNotNullOrEmpty(model, nameof(model));
         Argument.AssertNotNull(inputItems, nameof(inputItems));
 
-        var options = new CreateResponseOptions
+        var options = new ResponseCreationOptions
         {
             Model = model,
         };
@@ -221,7 +221,7 @@ public partial class ResponsesClient
         Argument.AssertNotNullOrEmpty(model, nameof(model));
         Argument.AssertNotNullOrEmpty(userInputText, nameof(userInputText));
 
-        var options = new CreateResponseOptions
+        var options = new ResponseCreationOptions
         {
             Model = model,
         };
@@ -241,7 +241,7 @@ public partial class ResponsesClient
         Argument.AssertNotNullOrEmpty(model, nameof(model));
         Argument.AssertNotNullOrEmpty(userInputText, nameof(userInputText));
 
-        var options = new CreateResponseOptions
+        var options = new ResponseCreationOptions
         {
             Model = model,
         };
@@ -256,12 +256,12 @@ public partial class ResponsesClient
     }
 
     // CUSTOM: Added protocol model method.
-    public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> CreateResponseStreamingAsync(CreateResponseOptions options, CancellationToken cancellationToken = default)
+    public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> CreateResponseStreamingAsync(ResponseCreationOptions options, CancellationToken cancellationToken = default)
     {
         return CreateResponseStreamingAsync(options, cancellationToken.ToRequestOptions(streaming: true));
     }
 
-    internal Task<AsyncStreamingResult<StreamingResponseUpdate>> CreateResponseStreamingAsync(CreateResponseOptions options, RequestOptions requestOptions)
+    internal Task<AsyncStreamingResult<StreamingResponseUpdate>> CreateResponseStreamingAsync(ResponseCreationOptions options, RequestOptions requestOptions)
     {
         Argument.AssertNotNull(options, nameof(options));
         Argument.AssertNotNull(requestOptions, nameof(requestOptions));
@@ -269,7 +269,7 @@ public partial class ResponsesClient
         if (options.StreamingEnabled != true)
         {
             throw new InvalidOperationException(
-                $"{nameof(CreateResponseOptions.StreamingEnabled)} must be set to true when calling {nameof(CreateResponseStreamingAsync)}. "
+                $"{nameof(ResponseCreationOptions.StreamingEnabled)} must be set to true when calling {nameof(CreateResponseStreamingAsync)}. "
                 + $"For non-streaming scenarios, call {nameof(CreateResponseAsync)} instead.");
         }
 
@@ -292,7 +292,7 @@ public partial class ResponsesClient
         Argument.AssertNotNullOrEmpty(model, nameof(model));
         Argument.AssertNotNull(inputItems, nameof(inputItems));
 
-        var options = new CreateResponseOptions
+        var options = new ResponseCreationOptions
         {
             Model = model,
             StreamingEnabled = true,
@@ -316,7 +316,7 @@ public partial class ResponsesClient
         Argument.AssertNotNullOrEmpty(model, nameof(model));
         Argument.AssertNotNullOrEmpty(userInputText, nameof(userInputText));
 
-        var options = new CreateResponseOptions
+        var options = new ResponseCreationOptions
         {
             Model = model,
             StreamingEnabled = true,

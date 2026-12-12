@@ -321,7 +321,7 @@ public class InferenceTokenMetricsTests
                 Endpoint = s_endpoint,
                 Transport = transport,
             });
-            var options = new CreateResponseOptions("request-model", [ResponseItem.CreateUserMessageItem("input")]);
+            var options = new ResponseCreationOptions("request-model", [ResponseItem.CreateUserMessageItem("input")]);
 
             if (useAsync)
             {
@@ -361,7 +361,7 @@ public class InferenceTokenMetricsTests
 
     private OpenTelemetryScope Start(OpenTelemetrySource source)
         => _responses
-            ? source.StartResponsesScope(new CreateResponseOptions("request-model", []))
+            ? source.StartResponsesScope(new ResponseCreationOptions("request-model", []))
             : source.StartChatScope(new ChatCompletionOptions());
 
     private void Record(OpenTelemetryScope scope, string usage)

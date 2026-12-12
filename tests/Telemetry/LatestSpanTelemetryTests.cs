@@ -501,7 +501,7 @@ public class LatestSpanTelemetryTests
         }
     }
 
-    private static CreateResponseOptions Options(bool streaming = false)
+    private static ResponseCreationOptions Options(bool streaming = false)
         => new("request-model", [ResponseItem.CreateUserMessageItem("sensitive input")])
         {
             StreamingEnabled = streaming,

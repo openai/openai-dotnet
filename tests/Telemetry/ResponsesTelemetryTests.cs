@@ -310,7 +310,7 @@ public class ResponsesTelemetryTests
         using var meterListener = new TestMeterListener(ActivitySourceName);
         var client = CreateClient(CompletedResponseBody);
 
-        client.CreateResponse(new CreateResponseOptions());
+        client.CreateResponse(new ResponseCreationOptions());
 
         var activity = activityListener.Activities.Single();
         Assert.That(activity.DisplayName, Is.EqualTo("chat"));
@@ -1054,9 +1054,9 @@ public class ResponsesTelemetryTests
         return new ResponsesClient(new ApiKeyCredential("not-a-real-key"), options);
     }
 
-    private static CreateResponseOptions CreateOptions()
+    private static ResponseCreationOptions CreateOptions()
     {
-        var options = new CreateResponseOptions(RequestModel, [ResponseItem.CreateUserMessageItem(SensitiveInput)])
+        var options = new ResponseCreationOptions(RequestModel, [ResponseItem.CreateUserMessageItem(SensitiveInput)])
         {
             ConversationOptions = new ResponseConversationOptions
             {

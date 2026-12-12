@@ -38,7 +38,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
 
         List<ResponseItem> inputItems = [ResponseItem.CreateUserMessageItem("What should I wear for the weather in San Francisco, CA?")];
 
-        CreateResponseOptions options = new(TestModel.Responses, inputItems)
+        ResponseCreationOptions options = new(TestModel.Responses, inputItems)
         {
             Tools = { s_GetWeatherAtLocationTool },
             ToolChoice = new ResponseFunctionToolChoice(s_GetWeatherAtLocationToolName),
@@ -112,7 +112,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
 
         List<ResponseItem> inputItems = [ResponseItem.CreateUserMessageItem("What should I wear for the weather in San Francisco, CA?")];
 
-        CreateResponseOptions options = new(TestModel.Responses, inputItems)
+        ResponseCreationOptions options = new(TestModel.Responses, inputItems)
         {
             Tools = { s_GetWeatherAtLocationTool },
             ToolChoice = new ResponseFunctionToolChoice(s_GetWeatherAtLocationToolName),
@@ -183,7 +183,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
             ToolFormat = new CustomToolTextFormat(),
         };
 
-        CreateResponseOptions options = new("gpt-5.6", inputItems)
+        ResponseCreationOptions options = new("gpt-5.6", inputItems)
         {
             Tools = { customTool },
             ToolChoice = ResponseToolChoiceEnum.Required,
@@ -258,7 +258,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
             ToolFormat = new CustomToolTextFormat(),
         };
 
-        CreateResponseOptions options = new("gpt-5.6", inputItems)
+        ResponseCreationOptions options = new("gpt-5.6", inputItems)
         {
             Tools = { customTool },
             ToolChoice = ResponseToolChoiceEnum.Required,
@@ -321,7 +321,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
             ToolFormat = new CustomToolGrammarFormat(grammarDefinition, CustomToolGrammarFormatSyntax.Regex),
         };
 
-        CreateResponseOptions options = new("gpt-5.6", inputItems)
+        ResponseCreationOptions options = new("gpt-5.6", inputItems)
         {
             Tools = { customTool },
             ToolChoice = ResponseToolChoiceEnum.Required,
@@ -361,7 +361,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
 
         McpToolCallApprovalPolicy approvalPolicy = new McpToolCallApprovalPolicy(DefaultMcpToolCallApprovalPolicy.NeverRequireApproval);
 
-        CreateResponseOptions options = new("gpt-5.6", [ResponseItem.CreateUserMessageItem("Search Microsoft Learn documentation for the OpenAI service.")])
+        ResponseCreationOptions options = new("gpt-5.6", [ResponseItem.CreateUserMessageItem("Search Microsoft Learn documentation for the OpenAI service.")])
         {
             Tools = {
                 new McpTool(serverLabel, serverUri)
@@ -416,7 +416,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
 
         McpToolCallApprovalPolicy approvalPolicy = new McpToolCallApprovalPolicy(DefaultMcpToolCallApprovalPolicy.NeverRequireApproval);
 
-        CreateResponseOptions options = new("gpt-5.6", [ResponseItem.CreateUserMessageItem("Search Microsoft Learn documentation for the OpenAI service.")])
+        ResponseCreationOptions options = new("gpt-5.6", [ResponseItem.CreateUserMessageItem("Search Microsoft Learn documentation for the OpenAI service.")])
         {
             Tools = {
                 new McpTool(serverLabel, serverUri)
@@ -533,7 +533,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
                     }
                 });
 
-        CreateResponseOptions options = new("gpt-5.6", [ResponseItem.CreateUserMessageItem("Search Microsoft Learn documentation for the OpenAI service.")])
+        ResponseCreationOptions options = new("gpt-5.6", [ResponseItem.CreateUserMessageItem("Search Microsoft Learn documentation for the OpenAI service.")])
         {
             Tools = {
                 new McpTool(serverLabel, serverUri)
@@ -582,7 +582,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
                     }
                 });
 
-        CreateResponseOptions options = new("gpt-5.6", [ResponseItem.CreateUserMessageItem("Search Microsoft Learn documentation for the OpenAI service.")])
+        ResponseCreationOptions options = new("gpt-5.6", [ResponseItem.CreateUserMessageItem("Search Microsoft Learn documentation for the OpenAI service.")])
         {
             Tools = {
                 new McpTool(serverLabel, serverUri)
@@ -631,7 +631,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
 
         McpToolCallApprovalPolicy approvalPolicy = new McpToolCallApprovalPolicy(DefaultMcpToolCallApprovalPolicy.NeverRequireApproval);
 
-        CreateResponseOptions options = new("gpt-5.6", [ResponseItem.CreateUserMessageItem("Search Microsoft Learn documentation for the OpenAI service.")])
+        ResponseCreationOptions options = new("gpt-5.6", [ResponseItem.CreateUserMessageItem("Search Microsoft Learn documentation for the OpenAI service.")])
         {
             Tools = {
                 new McpTool(serverLabel, serverUri)
@@ -674,7 +674,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
 
         McpToolCallApprovalPolicy approvalPolicy = new McpToolCallApprovalPolicy(DefaultMcpToolCallApprovalPolicy.NeverRequireApproval);
 
-        CreateResponseOptions options = new("gpt-5.6", [ResponseItem.CreateUserMessageItem("Search Microsoft Learn documentation for the OpenAI service.")])
+        ResponseCreationOptions options = new("gpt-5.6", [ResponseItem.CreateUserMessageItem("Search Microsoft Learn documentation for the OpenAI service.")])
         {
             Tools = {
                 new McpTool(serverLabel, serverUri)
@@ -727,7 +727,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
         ResponsesClient client = GetProxiedResponsesClient();
 
         ResponseResult response = await client.CreateResponseAsync(
-            new CreateResponseOptions(TestModel.Responses, [ResponseItem.CreateUserMessageItem("Using the file search tool, what's Travis's favorite food?")])
+            new ResponseCreationOptions(TestModel.Responses, [ResponseItem.CreateUserMessageItem("Using the file search tool, what's Travis's favorite food?")])
             {
                 Tools =
                 {
@@ -784,7 +784,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
 
         ResponsesClient client = GetProxiedResponsesClient();
 
-        CreateResponseOptions responseOptions = new(TestModel.Responses, [ResponseItem.CreateUserMessageItem("Using the file search tool, what's Travis's favorite food?")])
+        ResponseCreationOptions responseOptions = new(TestModel.Responses, [ResponseItem.CreateUserMessageItem("Using the file search tool, what's Travis's favorite food?")])
         {
             Tools =
             {
@@ -873,7 +873,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
         ResponsesClient client = GetProxiedResponsesClient();
 
         ResponseTool codeInterpreterTool = ResponseTool.CreateCodeInterpreterTool(new CodeInterpreterToolContainer(CodeInterpreterToolContainerConfiguration.CreateAutomaticContainerConfiguration()));
-        CreateResponseOptions responseOptions = new(TestModel.Responses, [ResponseItem.CreateUserMessageItem("Calculate the factorial of 5 using Python code.")])
+        ResponseCreationOptions responseOptions = new(TestModel.Responses, [ResponseItem.CreateUserMessageItem("Calculate the factorial of 5 using Python code.")])
         {
             Tools = { codeInterpreterTool },
         };
@@ -903,7 +903,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
         ResponsesClient client = GetProxiedResponsesClient();
 
         ResponseTool codeInterpreterTool = ResponseTool.CreateCodeInterpreterTool(new(new AutomaticCodeInterpreterToolContainerConfiguration()));
-        CreateResponseOptions responseOptions = new(TestModel.Responses, [ResponseItem.CreateUserMessageItem("Generate a simple chart using matplotlib. Ensure you emit debug logging and include any resulting log file output.")])
+        ResponseCreationOptions responseOptions = new(TestModel.Responses, [ResponseItem.CreateUserMessageItem("Generate a simple chart using matplotlib. Ensure you emit debug logging and include any resulting log file output.")])
         {
             Tools = { codeInterpreterTool },
         };
@@ -946,7 +946,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
         {
             // Create CodeInterpreter tool with the container ID
             ResponseTool codeInterpreterTool = ResponseTool.CreateCodeInterpreterTool(new(containerId));
-            CreateResponseOptions responseOptions = new(TestModel.Responses, [ResponseItem.CreateUserMessageItem("Calculate the factorial of 5 using Python code.")])
+            ResponseCreationOptions responseOptions = new(TestModel.Responses, [ResponseItem.CreateUserMessageItem("Calculate the factorial of 5 using Python code.")])
             {
                 Tools = { codeInterpreterTool },
             };
@@ -1011,7 +1011,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
 
             // Create CodeInterpreter tool with uploaded file IDs
             ResponseTool codeInterpreterTool = ResponseTool.CreateCodeInterpreterTool(new(CodeInterpreterToolContainerConfiguration.CreateAutomaticContainerConfiguration(fileIds)));
-            CreateResponseOptions responseOptions = new(TestModel.Responses, [ResponseItem.CreateUserMessageItem("Analyze the CSV data in the uploaded file and create a simple visualization. Also run the Python script that was uploaded.")])
+            ResponseCreationOptions responseOptions = new(TestModel.Responses, [ResponseItem.CreateUserMessageItem("Analyze the CSV data in the uploaded file and create a simple visualization. Also run the Python script that was uploaded.")])
             {
                 Tools = { codeInterpreterTool },
             };
@@ -1052,7 +1052,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
         ResponsesClient client = GetProxiedResponsesClient();
 
         ResponseTool codeInterpreterTool = ResponseTool.CreateCodeInterpreterTool(new CodeInterpreterToolContainer(new AutomaticCodeInterpreterToolContainerConfiguration()));
-        CreateResponseOptions responseOptions = new(TestModel.Responses, [ResponseItem.CreateUserMessageItem("Calculate the factorial of 5 using Python code and show me the code step by step.")])
+        ResponseCreationOptions responseOptions = new(TestModel.Responses, [ResponseItem.CreateUserMessageItem("Calculate the factorial of 5 using Python code and show me the code step by step.")])
         {
             Tools = { codeInterpreterTool },
             StreamingEnabled = true,
@@ -1101,7 +1101,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
 
             // Create CodeInterpreter tool with uploaded file IDs
             ResponseTool codeInterpreterTool = ResponseTool.CreateCodeInterpreterTool(new CodeInterpreterToolContainer(CodeInterpreterToolContainerConfiguration.CreateAutomaticContainerConfiguration(fileIds)));
-            CreateResponseOptions responseOptions = new(TestModel.Responses, [ResponseItem.CreateUserMessageItem("Load the CSV file and create a simple plot visualization showing the relationship between x and y values.")])
+            ResponseCreationOptions responseOptions = new(TestModel.Responses, [ResponseItem.CreateUserMessageItem("Load the CSV file and create a simple plot visualization showing the relationship between x and y values.")])
             {
                 Tools = { codeInterpreterTool },
                 StreamingEnabled = true,
@@ -1151,7 +1151,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
     {
         ResponsesClient client = GetProxiedResponsesClient();
         ResponseTool computerTool = ResponseTool.CreateComputerTool(ComputerToolEnvironment.Windows, 1024, 768);
-        CreateResponseOptions responseOptions = new(
+        ResponseCreationOptions responseOptions = new(
             "computer-use-preview-2025-03-11",
             [
                 ResponseItem.CreateDeveloperMessageItem("Call tools when the user asks to perform computer-related tasks like clicking interface elements."),
@@ -1215,7 +1215,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
     {
         ResponsesClient client = GetProxiedResponsesClient();
 
-        CreateResponseOptions options = new(
+        ResponseCreationOptions options = new(
             TestModel.Responses,
             [ResponseItem.CreateUserMessageItem("Generate an image of gray tabby cat hugging an otter with an orange scarf")])
         {
@@ -1262,7 +1262,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
             background: ImageGenerationToolBackground.Transparent,
             action: ImageGenerationToolAction.Generate);
 
-        CreateResponseOptions options = new(
+        ResponseCreationOptions options = new(
             TestModel.Responses,
             [ResponseItem.CreateUserMessageItem("Generate an image of a golden retriever playing fetch in a sunny park")])
         {
@@ -1298,7 +1298,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
 
         const string message = "Draw a gorgeous image of a river made of white owl feathers, snaking its way through a serene winter landscape";
 
-        CreateResponseOptions responseOptions = new(TestModel.Responses, [ResponseItem.CreateUserMessageItem(message)])
+        ResponseCreationOptions responseOptions = new(TestModel.Responses, [ResponseItem.CreateUserMessageItem(message)])
         {
             Tools =
             {
@@ -1396,7 +1396,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
             ResponseItem.CreateUserMessageItem([ResponseContentPart.CreateInputImagePart(imageBytes)])
         ];
 
-        CreateResponseOptions options = new(TestModel.Responses, inputItems)
+        ResponseCreationOptions options = new(TestModel.Responses, inputItems)
         {
             Tools =
             {
@@ -1440,7 +1440,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
             ResponseItem.CreateUserMessageItem([ResponseContentPart.CreateInputImagePart(imageUri)])
         ];
 
-        CreateResponseOptions options = new(TestModel.Responses, inputItems)
+        ResponseCreationOptions options = new(TestModel.Responses, inputItems)
         {
             Tools =
             {
@@ -1510,7 +1510,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
             ResponseItem.CreateUserMessageItem([ResponseContentPart.CreateInputImagePart(imageFileId: imageFile.Id)])
         ];
 
-        CreateResponseOptions options = new(TestModel.Responses, inputItems)
+        ResponseCreationOptions options = new(TestModel.Responses, inputItems)
         {
             Tools =
             {
@@ -1550,7 +1550,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
             ResponseItem.CreateUserMessageItem("Searching the internet, tell me about something good that happened today.")
         ];
 
-        CreateResponseOptions createResponseOptions = new(TestModel.Responses, inputItems)
+        ResponseCreationOptions createResponseOptions = new(TestModel.Responses, inputItems)
         {
             Tools =
             {
@@ -1600,7 +1600,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
         ];
 
         // NOTE: The "open page" and "find in page" actions are only support by reasoning models.
-        CreateResponseOptions createResponseOptions = new("gpt-5.1", inputItems)
+        ResponseCreationOptions createResponseOptions = new("gpt-5.1", inputItems)
         {
             Tools = { new WebSearchTool() },
             ToolChoice = new ResponseWebSearchPreviewToolChoice(),
@@ -1651,7 +1651,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
             ResponseItem.CreateUserMessageItem("Searching the internet, tell me about something good that happened today.")
         ];
 
-        CreateResponseOptions createResponseOptions = new(TestModel.Responses, inputItems)
+        ResponseCreationOptions createResponseOptions = new(TestModel.Responses, inputItems)
         {
             Tools = { new WebSearchPreviewTool() },
             ToolChoice = new ResponseWebSearchPreviewToolChoice(),
@@ -1694,7 +1694,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
             ResponseItem.CreateUserMessageItem("Searching the internet, tell me about something good that happened today.")
         ];
 
-        CreateResponseOptions createResponseOptions = new(TestModel.Responses, inputItems)
+        ResponseCreationOptions createResponseOptions = new(TestModel.Responses, inputItems)
         {
             Tools =
             {
@@ -1820,7 +1820,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
             ResponseItem.CreateUserMessageItem(prompt),
         ];
 
-        CreateResponseOptions responseOptions = new("gpt-5.1", inputItems)
+        ResponseCreationOptions responseOptions = new("gpt-5.1", inputItems)
         {
             Tools = { ResponseTool.CreateApplyPatchTool() },
             ToolChoice = ResponseToolChoiceEnum.Required,

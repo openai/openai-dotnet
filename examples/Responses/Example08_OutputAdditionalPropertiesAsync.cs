@@ -24,7 +24,7 @@ public partial class ResponseExamples
             ResponseItem.CreateUserMessageItem("Generate an image of gray tabby cat hugging an otter with an orange scarf."),
         ];
 
-        CreateResponseOptions options = new("gpt-5", inputItems)
+        ResponseCreationOptions options = new("gpt-5", inputItems)
         {
             Tools =
             {

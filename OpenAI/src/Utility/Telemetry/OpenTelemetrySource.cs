@@ -55,14 +55,14 @@ internal class OpenTelemetrySource
             : null;
     }
 
-    public OpenTelemetryScope StartResponsesScope(CreateResponseOptions options)
+    public OpenTelemetryScope StartResponsesScope(ResponseCreationOptions options)
     {
         return _isOTelEnabled
             ? OpenTelemetryScope.StartResponses(options?.Model, ChatOperationName, _serverAddress, _serverPort, options, _providerAttributeKey, _useLatestSemanticConventions, exceptionLogger: _exceptionLogger)
             : null;
     }
 
-    public SseLifecycle<StreamingResponseUpdate> StartResponsesStreamingScope(CreateResponseOptions options)
+    public SseLifecycle<StreamingResponseUpdate> StartResponsesStreamingScope(ResponseCreationOptions options)
     {
         if (!_isOTelEnabled)
         {

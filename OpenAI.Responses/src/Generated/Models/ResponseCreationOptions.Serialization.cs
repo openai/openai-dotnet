@@ -12,51 +12,51 @@ using OpenAI;
 
 namespace OpenAI.Responses
 {
-    public partial class CreateResponseOptions : IJsonModel<CreateResponseOptions>
+    public partial class ResponseCreationOptions : IJsonModel<ResponseCreationOptions>
     {
-        protected virtual CreateResponseOptions PersistableModelCreateCore(BinaryData data, ModelReaderWriterOptions options)
+        protected virtual ResponseCreationOptions PersistableModelCreateCore(BinaryData data, ModelReaderWriterOptions options)
         {
-            string format = options.Format == "W" ? ((IPersistableModel<CreateResponseOptions>)this).GetFormatFromOptions(options) : options.Format;
+            string format = options.Format == "W" ? ((IPersistableModel<ResponseCreationOptions>)this).GetFormatFromOptions(options) : options.Format;
             switch (format)
             {
                 case "J":
                     using (JsonDocument document = JsonDocument.Parse(data, ModelSerializationExtensions.JsonDocumentOptions))
                     {
-                        return DeserializeCreateResponseOptions(document.RootElement, data, options);
+                        return DeserializeResponseCreationOptions(document.RootElement, data, options);
                     }
                 default:
-                    throw new FormatException($"The model {nameof(CreateResponseOptions)} does not support reading '{options.Format}' format.");
+                    throw new FormatException($"The model {nameof(ResponseCreationOptions)} does not support reading '{options.Format}' format.");
             }
         }
 
         protected virtual BinaryData PersistableModelWriteCore(ModelReaderWriterOptions options)
         {
-            string format = options.Format == "W" ? ((IPersistableModel<CreateResponseOptions>)this).GetFormatFromOptions(options) : options.Format;
+            string format = options.Format == "W" ? ((IPersistableModel<ResponseCreationOptions>)this).GetFormatFromOptions(options) : options.Format;
             switch (format)
             {
                 case "J":
                     return ModelReaderWriter.Write(this, options, OpenAIContext.Default);
                 default:
-                    throw new FormatException($"The model {nameof(CreateResponseOptions)} does not support writing '{options.Format}' format.");
+                    throw new FormatException($"The model {nameof(ResponseCreationOptions)} does not support writing '{options.Format}' format.");
             }
         }
 
-        BinaryData IPersistableModel<CreateResponseOptions>.Write(ModelReaderWriterOptions options) => PersistableModelWriteCore(options);
+        BinaryData IPersistableModel<ResponseCreationOptions>.Write(ModelReaderWriterOptions options) => PersistableModelWriteCore(options);
 
-        CreateResponseOptions IPersistableModel<CreateResponseOptions>.Create(BinaryData data, ModelReaderWriterOptions options) => PersistableModelCreateCore(data, options);
+        ResponseCreationOptions IPersistableModel<ResponseCreationOptions>.Create(BinaryData data, ModelReaderWriterOptions options) => PersistableModelCreateCore(data, options);
 
-        string IPersistableModel<CreateResponseOptions>.GetFormatFromOptions(ModelReaderWriterOptions options) => "J";
+        string IPersistableModel<ResponseCreationOptions>.GetFormatFromOptions(ModelReaderWriterOptions options) => "J";
 
-        public static implicit operator BinaryContent(CreateResponseOptions createResponseOptions)
+        public static implicit operator BinaryContent(ResponseCreationOptions responseCreationOptions)
         {
-            if (createResponseOptions == null)
+            if (responseCreationOptions == null)
             {
                 return null;
             }
-            return BinaryContent.Create(createResponseOptions, ModelSerializationExtensions.WireOptions);
+            return BinaryContent.Create(responseCreationOptions, ModelSerializationExtensions.WireOptions);
         }
 
-        void IJsonModel<CreateResponseOptions>.Write(Utf8JsonWriter writer, ModelReaderWriterOptions options)
+        void IJsonModel<ResponseCreationOptions>.Write(Utf8JsonWriter writer, ModelReaderWriterOptions options)
         {
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
             if (Patch.Contains("$"u8))
@@ -73,10 +73,10 @@ namespace OpenAI.Responses
 
         protected virtual void JsonModelWriteCore(Utf8JsonWriter writer, ModelReaderWriterOptions options)
         {
-            string format = options.Format == "W" ? ((IPersistableModel<CreateResponseOptions>)this).GetFormatFromOptions(options) : options.Format;
+            string format = options.Format == "W" ? ((IPersistableModel<ResponseCreationOptions>)this).GetFormatFromOptions(options) : options.Format;
             if (format != "J")
             {
-                throw new FormatException($"The model {nameof(CreateResponseOptions)} does not support writing '{format}' format.");
+                throw new FormatException($"The model {nameof(ResponseCreationOptions)} does not support writing '{format}' format.");
             }
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
             if (Optional.IsCollectionDefined(Metadata) && !Patch.Contains("$.metadata"u8))
@@ -348,20 +348,20 @@ namespace OpenAI.Responses
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
         }
 
-        CreateResponseOptions IJsonModel<CreateResponseOptions>.Create(ref Utf8JsonReader reader, ModelReaderWriterOptions options) => JsonModelCreateCore(ref reader, options);
+        ResponseCreationOptions IJsonModel<ResponseCreationOptions>.Create(ref Utf8JsonReader reader, ModelReaderWriterOptions options) => JsonModelCreateCore(ref reader, options);
 
-        protected virtual CreateResponseOptions JsonModelCreateCore(ref Utf8JsonReader reader, ModelReaderWriterOptions options)
+        protected virtual ResponseCreationOptions JsonModelCreateCore(ref Utf8JsonReader reader, ModelReaderWriterOptions options)
         {
-            string format = options.Format == "W" ? ((IPersistableModel<CreateResponseOptions>)this).GetFormatFromOptions(options) : options.Format;
+            string format = options.Format == "W" ? ((IPersistableModel<ResponseCreationOptions>)this).GetFormatFromOptions(options) : options.Format;
             if (format != "J")
             {
-                throw new FormatException($"The model {nameof(CreateResponseOptions)} does not support reading '{format}' format.");
+                throw new FormatException($"The model {nameof(ResponseCreationOptions)} does not support reading '{format}' format.");
             }
             using JsonDocument document = JsonDocument.ParseValue(ref reader);
-            return DeserializeCreateResponseOptions(document.RootElement, null, options);
+            return DeserializeResponseCreationOptions(document.RootElement, null, options);
         }
 
-        internal static CreateResponseOptions DeserializeCreateResponseOptions(JsonElement element, BinaryData data, ModelReaderWriterOptions options)
+        internal static ResponseCreationOptions DeserializeResponseCreationOptions(JsonElement element, BinaryData data, ModelReaderWriterOptions options)
         {
             if (element.ValueKind == JsonValueKind.Null)
             {
@@ -667,7 +667,7 @@ namespace OpenAI.Responses
                 }
                 patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
             }
-            return new CreateResponseOptions(
+            return new ResponseCreationOptions(
                 metadata ?? new ChangeTrackingDictionary<string, string>(),
                 temperature,
                 topLogProbabilityCount,
@@ -725,7 +725,7 @@ namespace OpenAI.Responses
                 }
                 return TextOptions.Patch.TryGetEncodedValue([.. "$"u8, .. local.Slice("text"u8.Length)], out value);
             }
-            if (local.StartsWith("tool_choice"u8) && !local.SequenceEqual("tool_choice"u8))
+            if (local.StartsWith("tool_choice"u8))
             {
                 if (ToolChoice == null)
                 {
@@ -812,7 +812,7 @@ namespace OpenAI.Responses
                 TextOptions.Patch.Set([.. "$"u8, .. local.Slice("text"u8.Length)], value);
                 return true;
             }
-            if (local.StartsWith("tool_choice"u8) && !local.SequenceEqual("tool_choice"u8))
+            if (local.StartsWith("tool_choice"u8))
             {
                 if (ToolChoice == null)
                 {

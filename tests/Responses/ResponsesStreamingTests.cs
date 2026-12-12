@@ -67,7 +67,7 @@ public class ResponsesStreamingTests
         AsyncStreamingResult<StreamingResponseUpdate> result = overload switch
         {
             CreateOverload.Options => await client.CreateResponseStreamingAsync(
-                new CreateResponseOptions("mock", [ResponseItem.CreateUserMessageItem("hello")]) { StreamingEnabled = true }),
+                new ResponseCreationOptions("mock", [ResponseItem.CreateUserMessageItem("hello")]) { StreamingEnabled = true }),
             CreateOverload.InputItems => await client.CreateResponseStreamingAsync("mock", [ResponseItem.CreateUserMessageItem("hello")]),
             _ => await client.CreateResponseStreamingAsync("mock", "hello"),
         };

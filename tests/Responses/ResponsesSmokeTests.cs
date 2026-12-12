@@ -81,7 +81,7 @@ public partial class ResponsesSmokeTests
             },
         };
         ResponsesClient client = new(new ApiKeyCredential("key"), options);
-        CreateResponseOptions createOptions = new()
+        ResponseCreationOptions createOptions = new()
         {
             Model = "model",
             StreamingEnabled = true,
@@ -295,8 +295,8 @@ public partial class ResponsesSmokeTests
     [TestCase(false)]
     public void ToolChoicePropagatesJsonPatchToObjectComponent(bool fromRawJson)
     {
-        CreateResponseOptions options = fromRawJson
-            ? ModelReaderWriter.Read<CreateResponseOptions>(
+        ResponseCreationOptions options = fromRawJson
+            ? ModelReaderWriter.Read<ResponseCreationOptions>(
                 BinaryData.FromString("""{"tool_choice":{"type":"function","name":"search","extra":true}}"""))
             : new() { ToolChoice = new ResponseFunctionToolChoice("search") };
 
@@ -318,8 +318,8 @@ public partial class ResponsesSmokeTests
     [TestCase(false)]
     public void ToolChoicePropagatesJsonPatchLookupFromObjectComponent(bool fromRawJson)
     {
-        CreateResponseOptions options = fromRawJson
-            ? ModelReaderWriter.Read<CreateResponseOptions>(
+        ResponseCreationOptions options = fromRawJson
+            ? ModelReaderWriter.Read<ResponseCreationOptions>(
                 BinaryData.FromString("""{"tool_choice":{"type":"function","name":"search"}}"""))
             : new() { ToolChoice = new ResponseFunctionToolChoice("search") };
 
@@ -331,8 +331,8 @@ public partial class ResponsesSmokeTests
     [TestCase(false)]
     public void ToolChoicePreservesTypedChanges(bool fromRawJson)
     {
-        CreateResponseOptions options = fromRawJson
-            ? ModelReaderWriter.Read<CreateResponseOptions>(
+        ResponseCreationOptions options = fromRawJson
+            ? ModelReaderWriter.Read<ResponseCreationOptions>(
                 BinaryData.FromString("""{"tool_choice":{"type":"function","name":"search","extra":true}}"""))
             : new() { ToolChoice = new ResponseFunctionToolChoice("search") };
         ((ResponseFunctionToolChoice)options.ToolChoice.CustomToolChoice).FunctionName = "updated";
@@ -351,8 +351,8 @@ public partial class ResponsesSmokeTests
         [Values] bool fromRawJson, [Values] bool replaceWithString)
     {
         string original = replaceWithString ? """{"type":"function","name":"search"}""" : "\"auto\"";
-        CreateResponseOptions options = fromRawJson
-            ? ModelReaderWriter.Read<CreateResponseOptions>(BinaryData.FromString($$"""{"tool_choice":{{original}}}"""))
+        ResponseCreationOptions options = fromRawJson
+            ? ModelReaderWriter.Read<ResponseCreationOptions>(BinaryData.FromString($$"""{"tool_choice":{{original}}}"""))
             : new()
             {
                 ToolChoice = replaceWithString
@@ -372,7 +372,7 @@ public partial class ResponsesSmokeTests
     public void ToolChoiceCanBeRemovedWithJsonPatch(string toolChoice)
     {
         BinaryData input = BinaryData.FromString($$"""{"tool_choice":{{toolChoice}}}""");
-        CreateResponseOptions options = ModelReaderWriter.Read<CreateResponseOptions>(input);
+        ResponseCreationOptions options = ModelReaderWriter.Read<ResponseCreationOptions>(input);
         ResponseResult response = ModelReaderWriter.Read<ResponseResult>(input);
 
         options.Patch.Remove("$.tool_choice"u8);
@@ -388,8 +388,8 @@ public partial class ResponsesSmokeTests
     [TestCase(false)]
     public void ToolChoicePropagatesJsonPatchThroughAllowedTools(bool fromRawJson)
     {
-        CreateResponseOptions options = fromRawJson
-            ? ModelReaderWriter.Read<CreateResponseOptions>(BinaryData.FromString(
+        ResponseCreationOptions options = fromRawJson
+            ? ModelReaderWriter.Read<ResponseCreationOptions>(BinaryData.FromString(
                 """{"tool_choice":{"type":"allowed_tools","mode":"required","tools":[{"type":"custom","name":"search"}]}}"""))
             : new()
             {

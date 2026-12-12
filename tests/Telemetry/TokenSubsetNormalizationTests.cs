@@ -97,7 +97,7 @@ public class TokenSubsetNormalizationTests
                 Endpoint = s_endpoint,
                 Transport = transport,
             });
-            var request = new CreateResponseOptions("request-model", [ResponseItem.CreateUserMessageItem("input")])
+            var request = new ResponseCreationOptions("request-model", [ResponseItem.CreateUserMessageItem("input")])
             {
                 StreamingEnabled = api == "stream",
             };

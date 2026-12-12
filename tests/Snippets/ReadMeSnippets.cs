@@ -568,13 +568,13 @@ public class ReadMeSnippets
 
         clientMock
             .Setup(c => c.CreateResponseAsync(
-                It.IsAny<CreateResponseOptions>(),
+                It.IsAny<ResponseCreationOptions>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(ClientResult.FromValue(new ResponseResult(), new MockPipelineResponse()));
 
         clientMock
             .Setup(c => c.CreateResponseStreamingAsync(
-                It.IsAny<CreateResponseOptions>(),
+                It.IsAny<ResponseCreationOptions>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => AsyncStreamingResult.Create(
                 new MockPipelineResponse(200).WithContent(string.Empty),
@@ -588,7 +588,7 @@ public class ReadMeSnippets
         ResponsesClient client = clientMock.Object;
 #endif
 
-        CreateResponseOptions options = new()
+        ResponseCreationOptions options = new()
         {
             Model = "gpt-5.1",
             ReasoningOptions = new ResponseReasoningOptions()
@@ -600,7 +600,7 @@ public class ReadMeSnippets
         options.InputItems.Add(ResponseItem.CreateUserMessageItem("What's the optimal strategy to win at poker?"));
         ResponseResult response = await client.CreateResponseAsync(options);
 
-        CreateResponseOptions streamingOptions = new()
+        ResponseCreationOptions streamingOptions = new()
         {
             Model = "gpt-5.1",
             ReasoningOptions = new ResponseReasoningOptions()
@@ -640,7 +640,7 @@ public class ReadMeSnippets
 
         clientMock
             .Setup(c => c.CreateResponseAsync(
-                It.IsAny<CreateResponseOptions>(),
+                It.IsAny<ResponseCreationOptions>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(ClientResult.FromValue(new ResponseResult(), new MockPipelineResponse()));
 
@@ -656,7 +656,7 @@ public class ReadMeSnippets
         ResponseTool fileSearchTool
             = ResponseTool.CreateFileSearchTool(vectorStoreIds: [vectorStoreId]);
 
-        CreateResponseOptions options = new()
+        ResponseCreationOptions options = new()
         {
             Model = "gpt-5.1",
             Tools = { fileSearchTool }
@@ -690,7 +690,7 @@ public class ReadMeSnippets
 
         clientMock
             .Setup(c => c.CreateResponseAsync(
-                It.IsAny<CreateResponseOptions>(),
+                It.IsAny<ResponseCreationOptions>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(ClientResult.FromValue(new ResponseResult(), new MockPipelineResponse()));
 
@@ -701,7 +701,7 @@ public class ReadMeSnippets
         ResponsesClient client = clientMock.Object;
 #endif
 
-        CreateResponseOptions options = new()
+        ResponseCreationOptions options = new()
         {
             Model = "gpt-5.1",
             Tools = { ResponseTool.CreateWebSearchTool() },

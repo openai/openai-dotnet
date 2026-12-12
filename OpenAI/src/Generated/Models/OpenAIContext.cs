@@ -127,7 +127,6 @@ namespace OpenAI
 #pragma warning disable OPENAI002 // global::OpenAI.Realtime.CreateClientSecretResult is experimental and may change in future versions.
     [ModelReaderWriterBuildable(typeof(CreateClientSecretResult))]
 #pragma warning restore OPENAI002 // global::OpenAI.Realtime.CreateClientSecretResult is experimental and may change in future versions.
-    [ModelReaderWriterBuildable(typeof(CreateResponseOptions))]
     [ModelReaderWriterBuildable(typeof(CustomMcpToolCallApprovalPolicy))]
     [ModelReaderWriterBuildable(typeof(CustomTool))]
     [ModelReaderWriterBuildable(typeof(CustomToolCallItem))]
@@ -660,6 +659,7 @@ namespace OpenAI
     [ModelReaderWriterBuildable(typeof(ResponseComputerUsePreviewToolChoice))]
     [ModelReaderWriterBuildable(typeof(ResponseContentPart))]
     [ModelReaderWriterBuildable(typeof(ResponseConversationOptions))]
+    [ModelReaderWriterBuildable(typeof(ResponseCreationOptions))]
     [ModelReaderWriterBuildable(typeof(ResponseCustomToolChoice))]
     [ModelReaderWriterBuildable(typeof(ResponseDeletionResult))]
     [ModelReaderWriterBuildable(typeof(ResponseError))]

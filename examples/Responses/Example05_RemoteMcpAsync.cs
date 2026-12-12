@@ -20,7 +20,7 @@ public partial class ResponseExamples
             ResponseItem.CreateUserMessageItem("Roll 2d4+1"),
         ];
 
-        CreateResponseOptions options = new("gpt-5", inputItems)
+        ResponseCreationOptions options = new("gpt-5", inputItems)
         {
             Tools = {
                 new McpTool(serverLabel: "dmcp", serverUri: new Uri("https://dmcp-server.deno.dev/sse"))
