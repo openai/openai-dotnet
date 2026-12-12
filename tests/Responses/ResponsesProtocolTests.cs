@@ -13,8 +13,6 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Responses;
 
-#pragma warning disable OPENAI001
-
 [Category("Responses")]
 public partial class ResponsesProtocolTests : OpenAIRecordedTestBase
 {
@@ -433,5 +431,3 @@ public partial class ResponsesProtocolTests : OpenAIRecordedTestBase
         return stopAfter?.Invoke(sseEvent) == true;
     }
 }
-
-#pragma warning restore OPENAI001

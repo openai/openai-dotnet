@@ -99,12 +99,12 @@ public partial class ResponsesClient
     /// <summary>
     /// Gets the endpoint URI for the service.
     /// </summary>
-    [Experimental("OPENAI001")]
     public virtual Uri Endpoint => _endpoint;
 
     #region CreateResponse
 
     // CUSTOM: Added protocol model method.
+    [Experimental("OPENAI001")]
     public virtual ClientResult<ResponseResult> CreateResponse(ResponseCreationOptions options, CancellationToken cancellationToken = default)
     {
         Argument.AssertNotNull(options, nameof(options));
@@ -132,6 +132,7 @@ public partial class ResponsesClient
     }
 
     // CUSTOM: Added protocol model method.
+    [Experimental("OPENAI001")]
     public virtual Task<ClientResult<ResponseResult>> CreateResponseAsync(ResponseCreationOptions options, CancellationToken cancellationToken = default)
     {
         return CreateResponseAsync(options, cancellationToken.ToRequestOptions() ?? new RequestOptions());
@@ -170,6 +171,7 @@ public partial class ResponsesClient
     }
 
     // CUSTOM: Added convenience method with no options.
+    [Experimental("OPENAI001")]
     public virtual ClientResult<ResponseResult> CreateResponse(string model, IEnumerable<ResponseItem> inputItems, string previousResponseId = null, CancellationToken cancellationToken = default)
     {
         Argument.AssertNotNullOrEmpty(model, nameof(model));
@@ -193,6 +195,7 @@ public partial class ResponsesClient
     }
 
     // CUSTOM: Added convenience method with no options.
+    [Experimental("OPENAI001")]
     public virtual Task<ClientResult<ResponseResult>> CreateResponseAsync(string model, IEnumerable<ResponseItem> inputItems, string previousResponseId = null, CancellationToken cancellationToken = default)
     {
         Argument.AssertNotNullOrEmpty(model, nameof(model));
@@ -216,6 +219,7 @@ public partial class ResponsesClient
     }
 
     // CUSTOM: Added convenience method with no options.
+    [Experimental("OPENAI001")]
     public virtual ClientResult<ResponseResult> CreateResponse(string model, string userInputText, string previousResponseId = null, CancellationToken cancellationToken = default)
     {
         Argument.AssertNotNullOrEmpty(model, nameof(model));
@@ -236,6 +240,7 @@ public partial class ResponsesClient
     }
 
     // CUSTOM: Added convenience method with no options.
+    [Experimental("OPENAI001")]
     public virtual Task<ClientResult<ResponseResult>> CreateResponseAsync(string model, string userInputText, string previousResponseId = null, CancellationToken cancellationToken = default)
     {
         Argument.AssertNotNullOrEmpty(model, nameof(model));
@@ -256,6 +261,7 @@ public partial class ResponsesClient
     }
 
     // CUSTOM: Added protocol model method.
+    [Experimental("OPENAI001")]
     public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> CreateResponseStreamingAsync(ResponseCreationOptions options, CancellationToken cancellationToken = default)
     {
         return CreateResponseStreamingAsync(options, cancellationToken.ToRequestOptions(streaming: true));
@@ -287,6 +293,7 @@ public partial class ResponsesClient
     }
 
     // CUSTOM: Added convenience method with no options.
+    [Experimental("OPENAI001")]
     public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> CreateResponseStreamingAsync(string model, IEnumerable<ResponseItem> inputItems, string previousResponseId = null, CancellationToken cancellationToken = default)
     {
         Argument.AssertNotNullOrEmpty(model, nameof(model));
@@ -311,6 +318,7 @@ public partial class ResponsesClient
     }
 
     // CUSTOM: Added convenience method with no options.
+    [Experimental("OPENAI001")]
     public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> CreateResponseStreamingAsync(string model, string userInputText, string previousResponseId = null, CancellationToken cancellationToken = default)
     {
         Argument.AssertNotNullOrEmpty(model, nameof(model));
@@ -370,6 +378,7 @@ public partial class ResponsesClient
     }
 
     // CUSTOM: Added guard against enabling streaming for a non-streaming method.
+    [Experimental("OPENAI001")]
     public virtual ClientResult<ResponseResult> GetResponse(string responseId, ResponseRetrievalOptions retrievalOptions = default, CancellationToken cancellationToken = default)
     {
         Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
@@ -386,6 +395,7 @@ public partial class ResponsesClient
     }
 
     // CUSTOM: Added guard against enabling streaming for a non-streaming method.
+    [Experimental("OPENAI001")]
     public virtual async Task<ClientResult<ResponseResult>> GetResponseAsync(string responseId, ResponseRetrievalOptions retrievalOptions = default, CancellationToken cancellationToken = default)
     {
         Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
@@ -402,12 +412,14 @@ public partial class ResponsesClient
     }
 
     // CUSTOM: Added convenience method with streaming.
+    [Experimental("OPENAI001")]
     public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> GetResponseStreamingAsync(string responseId, ResponseRetrievalOptions retrievalOptions, CancellationToken cancellationToken = default)
     {
         return GetResponseStreamingAsync(responseId, retrievalOptions, cancellationToken.ToRequestOptions(streaming: true));
     }
 
     // CUSTOM: Added convenience method with streaming and no options.
+    [Experimental("OPENAI001")]
     public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> GetResponseStreamingAsync(string responseId, CancellationToken cancellationToken = default)
     {
         Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
@@ -484,6 +496,7 @@ public partial class ResponsesClient
     }
 
     // CUSTOM: Added protocol model method that does not paginate.
+    [Experimental("OPENAI001")]
     public virtual ClientResult<ResponsesItemCollectionPage> GetResponseInputItemCollectionPage(string responseId, ResponsesItemCollectionOptions collectionOptions = default, CancellationToken cancellationToken = default)
     {
         Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
@@ -493,6 +506,7 @@ public partial class ResponsesClient
     }
 
     // CUSTOM: Added protocol model method that does not paginate.
+    [Experimental("OPENAI001")]
     public virtual async Task<ClientResult<ResponsesItemCollectionPage>> GetResponseInputItemCollectionPageAsync(string responseId, ResponsesItemCollectionOptions collectionOptions = default, CancellationToken cancellationToken = default)
     {
         Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
@@ -503,6 +517,7 @@ public partial class ResponsesClient
 
     // CUSTOM: Temporary workaround for https://github.com/microsoft/typespec/issues/12818
     // TODO: Remove this customization this codegen issue is fixed.
+    [Experimental("OPENAI001")]
     public virtual CollectionResult<ResponseItem> GetResponseInputItems(string responseId, ResponsesItemCollectionOptions collectionOptions = default, CancellationToken cancellationToken = default)
     {
         Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
@@ -519,6 +534,7 @@ public partial class ResponsesClient
 
     // CUSTOM: Temporary workaround for https://github.com/microsoft/typespec/issues/12818
     // TODO: Remove this customization this codegen issue is fixed.
+    [Experimental("OPENAI001")]
     public virtual AsyncCollectionResult<ResponseItem> GetResponseInputItemsAsync(string responseId, ResponsesItemCollectionOptions collectionOptions = default, CancellationToken cancellationToken = default)
     {
         Argument.AssertNotNullOrEmpty(responseId, nameof(responseId));
@@ -547,6 +563,7 @@ public partial class ResponsesClient
     /// <param name="updateProducer"> Reads the updates from the content stream of <paramref name="response"/>. </param>
     /// <param name="cancellationToken"> The cancellation token of the streaming operation. </param>
     /// <returns> A result that can be enumerated once and that owns <paramref name="response"/>. </returns>
+    [Experimental("OPENAI001")]
     protected virtual AsyncStreamingResult<StreamingResponseUpdate> CreateStreamingResult(
         PipelineResponse response,
         Func<Stream, CancellationToken, IAsyncEnumerable<StreamingResponseUpdate>> updateProducer,

@@ -11,7 +11,6 @@ using OpenAI;
 
 namespace OpenAI.Responses
 {
-    [Experimental("OPENAI001")]
     public partial class ResponsesItemCollectionOptions
     {
         [Experimental("SCME0001")]

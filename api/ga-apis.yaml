@@ -91,6 +91,13 @@ stableClasses:
   - OpenAI.Moderations.OpenAIModerationsModelFactory
   - OpenAI.OpenAIClient
   - OpenAI.OpenAIClientOptions
+  - OpenAI.Responses.ResponseRetrievalOptions
+  - OpenAI.Responses.ResponsesClient
+  - OpenAI.Responses.ResponsesClientOptions
+  - OpenAI.Responses.ResponsesIncludedProperty
+  - OpenAI.Responses.ResponsesItemCollectionOptions
+  - OpenAI.Responses.ResponsesItemCollectionOrder
+  - OpenAI.Responses.ResponsesItemIncludedProperty
 
 stableProperties:
   - AssistantChatMessage.FunctionCall
@@ -285,6 +292,38 @@ stableProperties:
   - OpenAIModel.Id
   - OpenAIModel.OwnedBy
   - OpenAIModelClient.Pipeline
+  - ResponseRetrievalOptions.IncludedProperties
+  - ResponseRetrievalOptions.StartingAfterSequenceNumber
+  - ResponseRetrievalOptions.StreamingEnabled
+  - ResponseRetrievalOptions.StreamObfuscationEnabled
+  - ResponsesClient.Endpoint
+  - ResponsesClient.Pipeline
+  - ResponsesClientOptions.Endpoint
+  - ResponsesClientOptions.OrganizationId
+  - ResponsesClientOptions.ProjectId
+  - ResponsesClientOptions.UserAgentApplicationId
+  - ResponsesIncludedProperty.CodeInterpreterCallOutputs
+  - ResponsesIncludedProperty.ComputerCallOutputImageUri
+  - ResponsesIncludedProperty.FileSearchCallResults
+  - ResponsesIncludedProperty.MessageInputImageUri
+  - ResponsesIncludedProperty.MessageOutputTextLogProbabilities
+  - ResponsesIncludedProperty.ReasoningEncryptedContent
+  - ResponsesIncludedProperty.WebSearchCallActionSources
+  - ResponsesIncludedProperty.WebSearchCallResults
+  - ResponsesItemCollectionOptions.AfterId
+  - ResponsesItemCollectionOptions.IncludedProperties
+  - ResponsesItemCollectionOptions.Order
+  - ResponsesItemCollectionOptions.PageSizeLimit
+  - ResponsesItemCollectionOrder.Ascending
+  - ResponsesItemCollectionOrder.Descending
+  - ResponsesItemIncludedProperty.CodeInterpreterCallOutputs
+  - ResponsesItemIncludedProperty.ComputerCallOutputImageUri
+  - ResponsesItemIncludedProperty.FileSearchCallResults
+  - ResponsesItemIncludedProperty.MessageInputImageUri
+  - ResponsesItemIncludedProperty.MessageOutputTextLogProbabilities
+  - ResponsesItemIncludedProperty.ReasoningEncryptedContent
+  - ResponsesItemIncludedProperty.WebSearchCallActionSources
+  - ResponsesItemIncludedProperty.WebSearchCallResults
   - SpeechGenerationOptions.ResponseFormat
   - SpeechGenerationOptions.SpeedRatio
   - StreamingChatCompletionUpdate.CompletionId
@@ -524,6 +563,7 @@ stableMethods:
   - OpenAIClient.GetModerationClient|string
   - OpenAIClient.GetOpenAIFileClient
   - OpenAIClient.GetOpenAIModelClient
+  - OpenAIClient.GetResponsesClient
   - OpenAIEmbedding.ToFloats
   - OpenAIEmbeddingsModelFactory.EmbeddingTokenUsage|int|int
   - OpenAIEmbeddingsModelFactory.OpenAIEmbedding|int|IEnumerable<float>
@@ -577,3 +617,46 @@ stableMethods:
   - OpenAIModerationsModelFactory.ModerationCategory|bool|float
   - OpenAIModerationsModelFactory.ModerationResult|bool|ModerationCategory|ModerationCategory|ModerationCategory|ModerationCategory|ModerationCategory|ModerationCategory|ModerationCategory|ModerationCategory|ModerationCategory|ModerationCategory|ModerationCategory
   - OpenAIModerationsModelFactory.ModerationResultCollection|string|string|IEnumerable<ModerationResult>
+  - ResponseRetrievalOptions.JsonModelCreateCore|Utf8JsonReader|ModelReaderWriterOptions
+  - ResponseRetrievalOptions.JsonModelWriteCore|Utf8JsonWriter|ModelReaderWriterOptions
+  - ResponseRetrievalOptions.PersistableModelCreateCore|BinaryData|ModelReaderWriterOptions
+  - ResponseRetrievalOptions.PersistableModelWriteCore|ModelReaderWriterOptions
+  - ResponsesClient.CancelResponse|string|RequestOptions
+  - ResponsesClient.CancelResponseAsync|string|RequestOptions
+  - ResponsesClient.CompactResponse|BinaryContent|RequestOptions
+  - ResponsesClient.CompactResponseAsync|BinaryContent|RequestOptions
+  - ResponsesClient.CountResponseInputTokens|BinaryContent|RequestOptions
+  - ResponsesClient.CountResponseInputTokensAsync|BinaryContent|RequestOptions
+  - ResponsesClient.CreateResponse|BinaryContent|RequestOptions
+  - ResponsesClient.CreateResponseAsync|BinaryContent|RequestOptions
+  - ResponsesClient.DeleteResponse|string|RequestOptions
+  - ResponsesClient.DeleteResponseAsync|string|RequestOptions
+  - ResponsesClient.GetResponse|string|ResponseRetrievalOptions|RequestOptions
+  - ResponsesClient.GetResponseAsync|string|ResponseRetrievalOptions|RequestOptions
+  - ResponsesClient.GetResponseInputItemCollectionPage|string|ResponsesItemCollectionOptions|RequestOptions
+  - ResponsesClient.GetResponseInputItemCollectionPageAsync|string|ResponsesItemCollectionOptions|RequestOptions
+  - ResponsesIncludedProperty.Equals|ResponsesIncludedProperty
+  - ResponsesIncludedProperty.Equals|object
+  - ResponsesIncludedProperty.GetHashCode
+  - ResponsesIncludedProperty.operator !=|ResponsesIncludedProperty|ResponsesIncludedProperty
+  - ResponsesIncludedProperty.operator ==|ResponsesIncludedProperty|ResponsesIncludedProperty
+  - ResponsesIncludedProperty.operator implicit ResponsesIncludedProperty|string
+  - ResponsesIncludedProperty.ToString
+  - ResponsesItemCollectionOptions.JsonModelCreateCore|Utf8JsonReader|ModelReaderWriterOptions
+  - ResponsesItemCollectionOptions.JsonModelWriteCore|Utf8JsonWriter|ModelReaderWriterOptions
+  - ResponsesItemCollectionOptions.PersistableModelCreateCore|BinaryData|ModelReaderWriterOptions
+  - ResponsesItemCollectionOptions.PersistableModelWriteCore|ModelReaderWriterOptions
+  - ResponsesItemCollectionOrder.Equals|ResponsesItemCollectionOrder
+  - ResponsesItemCollectionOrder.Equals|object
+  - ResponsesItemCollectionOrder.GetHashCode
+  - ResponsesItemCollectionOrder.operator !=|ResponsesItemCollectionOrder|ResponsesItemCollectionOrder
+  - ResponsesItemCollectionOrder.operator ==|ResponsesItemCollectionOrder|ResponsesItemCollectionOrder
+  - ResponsesItemCollectionOrder.operator implicit ResponsesItemCollectionOrder|string
+  - ResponsesItemCollectionOrder.ToString
+  - ResponsesItemIncludedProperty.Equals|ResponsesItemIncludedProperty
+  - ResponsesItemIncludedProperty.Equals|object
+  - ResponsesItemIncludedProperty.GetHashCode
+  - ResponsesItemIncludedProperty.operator !=|ResponsesItemIncludedProperty|ResponsesItemIncludedProperty
+  - ResponsesItemIncludedProperty.operator ==|ResponsesItemIncludedProperty|ResponsesItemIncludedProperty
+  - ResponsesItemIncludedProperty.operator implicit ResponsesItemIncludedProperty|string
+  - ResponsesItemIncludedProperty.ToString

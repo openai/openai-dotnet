@@ -44,7 +44,6 @@ namespace OpenAI {
         public virtual Models.OpenAIModelClient GetOpenAIModelClient();
         [Experimental("OPENAI002")]
         public virtual Realtime.RealtimeClient GetRealtimeClient();
-        [Experimental("OPENAI001")]
         public virtual Responses.ResponsesClient GetResponsesClient();
         [Experimental("OPENAI001")]
         public virtual Skills.SkillClient GetSkillClient();

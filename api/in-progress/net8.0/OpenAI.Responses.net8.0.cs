@@ -1585,7 +1585,6 @@ namespace OpenAI.Responses {
         public string GetOutputText();
         public static explicit operator ResponseResult(ClientResult result);
     }
-    [Experimental("OPENAI001")]
     public class ResponseRetrievalOptions : IJsonModel<ResponseRetrievalOptions>, IPersistableModel<ResponseRetrievalOptions> {
         public IList<ResponsesIncludedProperty> IncludedProperties { get; }
         [Serialization.JsonIgnore]
@@ -1596,7 +1595,6 @@ namespace OpenAI.Responses {
         public bool? StreamingEnabled { get; set; }
         public bool? StreamObfuscationEnabled { get; set; }
     }
-    [Experimental("OPENAI001")]
     public class ResponsesClient {
         protected ResponsesClient();
         [Experimental("SCME0002")]
@@ -1607,47 +1605,67 @@ namespace OpenAI.Responses {
         public ResponsesClient(AuthenticationPolicy authenticationPolicy);
         protected internal ResponsesClient(ClientPipeline pipeline, ResponsesClientOptions options);
         public ResponsesClient(string apiKey);
-        [Experimental("OPENAI001")]
         public virtual Uri Endpoint { get; }
         public ClientPipeline Pipeline { get; }
         public virtual ClientResult CancelResponse(string responseId, RequestOptions requestOptions);
+        [Experimental("OPENAI001")]
         public virtual ClientResult<ResponseResult> CancelResponse(string responseId, CancellationToken cancellationToken = default);
         public virtual Task<ClientResult> CancelResponseAsync(string responseId, RequestOptions requestOptions);
+        [Experimental("OPENAI001")]
         public virtual Task<ClientResult<ResponseResult>> CancelResponseAsync(string responseId, CancellationToken cancellationToken = default);
         public virtual ClientResult CompactResponse(BinaryContent content, RequestOptions requestOptions);
         public virtual Task<ClientResult> CompactResponseAsync(BinaryContent content, RequestOptions requestOptions);
         public virtual ClientResult CountResponseInputTokens(BinaryContent content, RequestOptions requestOptions);
         public virtual Task<ClientResult> CountResponseInputTokensAsync(BinaryContent content, RequestOptions requestOptions);
+        [Experimental("OPENAI001")]
         public virtual ClientResult<ResponseResult> CreateResponse(ResponseCreationOptions options, CancellationToken cancellationToken = default);
         public virtual ClientResult CreateResponse(BinaryContent content, RequestOptions requestOptions);
+        [Experimental("OPENAI001")]
         public virtual ClientResult<ResponseResult> CreateResponse(string model, IEnumerable<ResponseItem> inputItems, string previousResponseId = null, CancellationToken cancellationToken = default);
+        [Experimental("OPENAI001")]
         public virtual ClientResult<ResponseResult> CreateResponse(string model, string userInputText, string previousResponseId = null, CancellationToken cancellationToken = default);
+        [Experimental("OPENAI001")]
         public virtual Task<ClientResult<ResponseResult>> CreateResponseAsync(ResponseCreationOptions options, CancellationToken cancellationToken = default);
         public virtual Task<ClientResult> CreateResponseAsync(BinaryContent content, RequestOptions requestOptions);
+        [Experimental("OPENAI001")]
         public virtual Task<ClientResult<ResponseResult>> CreateResponseAsync(string model, IEnumerable<ResponseItem> inputItems, string previousResponseId = null, CancellationToken cancellationToken = default);
+        [Experimental("OPENAI001")]
         public virtual Task<ClientResult<ResponseResult>> CreateResponseAsync(string model, string userInputText, string previousResponseId = null, CancellationToken cancellationToken = default);
+        [Experimental("OPENAI001")]
         public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> CreateResponseStreamingAsync(ResponseCreationOptions options, CancellationToken cancellationToken = default);
+        [Experimental("OPENAI001")]
         public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> CreateResponseStreamingAsync(string model, IEnumerable<ResponseItem> inputItems, string previousResponseId = null, CancellationToken cancellationToken = default);
+        [Experimental("OPENAI001")]
         public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> CreateResponseStreamingAsync(string model, string userInputText, string previousResponseId = null, CancellationToken cancellationToken = default);
+        [Experimental("OPENAI001")]
         protected virtual AsyncStreamingResult<StreamingResponseUpdate> CreateStreamingResult(PipelineResponse response, Func<Stream, CancellationToken, IAsyncEnumerable<StreamingResponseUpdate>> updateProducer, CancellationToken cancellationToken);
         public virtual ClientResult DeleteResponse(string responseId, RequestOptions requestOptions);
+        [Experimental("OPENAI001")]
         public virtual ClientResult<ResponseDeletionResult> DeleteResponse(string responseId, CancellationToken cancellationToken = default);
         public virtual Task<ClientResult> DeleteResponseAsync(string responseId, RequestOptions requestOptions);
+        [Experimental("OPENAI001")]
         public virtual Task<ClientResult<ResponseDeletionResult>> DeleteResponseAsync(string responseId, CancellationToken cancellationToken = default);
         public virtual ClientResult GetResponse(string responseId, ResponseRetrievalOptions retrievalOptions, RequestOptions requestOptions);
+        [Experimental("OPENAI001")]
         public virtual ClientResult<ResponseResult> GetResponse(string responseId, ResponseRetrievalOptions retrievalOptions = null, CancellationToken cancellationToken = default);
         public virtual Task<ClientResult> GetResponseAsync(string responseId, ResponseRetrievalOptions retrievalOptions, RequestOptions requestOptions);
+        [Experimental("OPENAI001")]
         public virtual Task<ClientResult<ResponseResult>> GetResponseAsync(string responseId, ResponseRetrievalOptions retrievalOptions = null, CancellationToken cancellationToken = default);
         public virtual ClientResult GetResponseInputItemCollectionPage(string responseId, ResponsesItemCollectionOptions collectionOptions, RequestOptions requestOptions);
+        [Experimental("OPENAI001")]
         public virtual ClientResult<ResponsesItemCollectionPage> GetResponseInputItemCollectionPage(string responseId, ResponsesItemCollectionOptions collectionOptions = null, CancellationToken cancellationToken = default);
         public virtual Task<ClientResult> GetResponseInputItemCollectionPageAsync(string responseId, ResponsesItemCollectionOptions collectionOptions, RequestOptions requestOptions);
+        [Experimental("OPENAI001")]
         public virtual Task<ClientResult<ResponsesItemCollectionPage>> GetResponseInputItemCollectionPageAsync(string responseId, ResponsesItemCollectionOptions collectionOptions = null, CancellationToken cancellationToken = default);
+        [Experimental("OPENAI001")]
         public virtual CollectionResult<ResponseItem> GetResponseInputItems(string responseId, ResponsesItemCollectionOptions collectionOptions = null, CancellationToken cancellationToken = default);
+        [Experimental("OPENAI001")]
         public virtual AsyncCollectionResult<ResponseItem> GetResponseInputItemsAsync(string responseId, ResponsesItemCollectionOptions collectionOptions = null, CancellationToken cancellationToken = default);
+        [Experimental("OPENAI001")]
         public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> GetResponseStreamingAsync(string responseId, ResponseRetrievalOptions retrievalOptions, CancellationToken cancellationToken = default);
+        [Experimental("OPENAI001")]
         public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> GetResponseStreamingAsync(string responseId, CancellationToken cancellationToken = default);
     }
-    [Experimental("OPENAI001")]
     public class ResponsesClientOptions : ClientPipelineOptions {
         public Uri Endpoint { get; set; }
         public string OrganizationId { get; set; }
@@ -1681,7 +1699,6 @@ namespace OpenAI.Responses {
     public class ResponseShellToolChoice : ResponseToolChoiceObject, IJsonModel<ResponseShellToolChoice>, IPersistableModel<ResponseShellToolChoice> {
         public ResponseShellToolChoice() : base(default);
     }
-    [Experimental("OPENAI001")]
     public readonly partial struct ResponsesIncludedProperty : IEquatable<ResponsesIncludedProperty> {
         public ResponsesIncludedProperty(string value);
         public static ResponsesIncludedProperty CodeInterpreterCallOutputs { get; }
@@ -1703,7 +1720,6 @@ namespace OpenAI.Responses {
         public static bool operator !=(ResponsesIncludedProperty left, ResponsesIncludedProperty right);
         public override readonly string ToString();
     }
-    [Experimental("OPENAI001")]
     public class ResponsesItemCollectionOptions : IJsonModel<ResponsesItemCollectionOptions>, IPersistableModel<ResponsesItemCollectionOptions> {
         public string AfterId { get; set; }
         public IList<ResponsesItemIncludedProperty> IncludedProperties { get; }
@@ -1714,7 +1730,6 @@ namespace OpenAI.Responses {
         [Experimental("SCME0001")]
         public ref JsonPatch Patch { get; }
     }
-    [Experimental("OPENAI001")]
     public readonly partial struct ResponsesItemCollectionOrder : IEquatable<ResponsesItemCollectionOrder> {
         public ResponsesItemCollectionOrder(string value);
         public static ResponsesItemCollectionOrder Ascending { get; }
@@ -1744,7 +1759,6 @@ namespace OpenAI.Responses {
         public ref JsonPatch Patch { get; }
         public static explicit operator ResponsesItemCollectionPage(ClientResult result);
     }
-    [Experimental("OPENAI001")]
     public readonly partial struct ResponsesItemIncludedProperty : IEquatable<ResponsesItemIncludedProperty> {
         public ResponsesItemIncludedProperty(string value);
         public static ResponsesItemIncludedProperty CodeInterpreterCallOutputs { get; }

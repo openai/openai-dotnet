@@ -6,6 +6,8 @@
 
 ### Features Added
 
+- The raw Responses protocol methods and their supporting options are stable. Typed Responses APIs and SCME-marked features remain experimental.
+
 ### Bugs Fixed
 
 - File content parts in Chat and Responses now accept bare Base64 file data and round-trip data URIs for empty files.

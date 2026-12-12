@@ -4,12 +4,10 @@
 
 using System;
 using System.ComponentModel;
-using System.Diagnostics.CodeAnalysis;
 using OpenAI;
 
 namespace OpenAI.Responses
 {
-    [Experimental("OPENAI001")]
     public readonly partial struct ResponsesIncludedProperty : IEquatable<ResponsesIncludedProperty>
     {
         private readonly string _value;
