@@ -416,8 +416,12 @@ public class PaginationVisitor : ScmLibraryVisitor
         // Only internal GetContinuationToken overrides on generated collection results are handled.
         // Their body reads ((PageType)page).LastId into nextPage and returns a token when it is
         // non-empty; the page type also carries HasMore.
+        // Scoped to the Responses collection results that are regenerated with this change. The
+        // other ~50 checked-in pagers keep the previous shape, so modifying them here would leave
+        // the generator and the checked-in generated code out of sync; they are tracked separately.
         if (method.Signature.Name != "GetContinuationToken"
-            || !method.EnclosingType.DeclarationModifiers.HasFlag(TypeSignatureModifiers.Internal))
+            || !method.EnclosingType.DeclarationModifiers.HasFlag(TypeSignatureModifiers.Internal)
+            || method.EnclosingType.Type.Namespace != "OpenAI.Responses")
         {
             return false;
         }
