@@ -6,11 +6,17 @@
 
 ### Features Added
 
+- OpenAI.Realtime:
+  - Removed a redundant copy of serialized WebSocket commands when their existing memory can be sent directly, reducing allocations for audio uploads.
+
 ### Bugs Fixed
 
 - File content parts in Chat and Responses now accept bare Base64 file data and round-trip data URIs for empty files.
 
 ### Other Changes
+
+- OpenAI.Images:
+  - Marked all `ImageClient` image variation overloads obsolete because the endpoint is retired. To create a variation, use `GenerateImageEdit` or `GenerateImageEditAsync` with a GPT Image model and a prompt.
 
 ### Breaking Changes in Experimental APIs
 

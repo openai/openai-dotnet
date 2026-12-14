@@ -14,7 +14,7 @@ namespace OpenAI.Responses
 {
     public partial class ResponsesItemCollectionPage : IJsonModel<ResponsesItemCollectionPage>
     {
-        public ResponsesItemCollectionPage() : this(null, null, default, null, null, default)
+        public ResponsesItemCollectionPage() : this(null, null, default, null, "list", default)
         {
         }
 
