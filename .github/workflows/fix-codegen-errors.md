@@ -164,6 +164,7 @@ network:
 safe-outputs:
   # Do not open [aw] issues for failures, no-ops, or detection runs; inspect the workflow run instead.
   report-failure-as-issue: false
+  report-failed-jobs: false
   noop:
     report-as-issue: false
   threat-detection:
