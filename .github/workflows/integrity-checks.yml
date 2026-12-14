@@ -78,6 +78,33 @@ jobs:
           name: build-artifacts
           path: ${{github.workspace}}/artifacts
 
+  validate-released-api:
+    name: Validate released API listings
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Compare released listings with the recorded release
+        shell: bash
+        run: |
+          version=$(cat api/api-version.txt)
+          if [[ ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error file=api/api-version.txt::Expected a release version"
+            exit 1
+          fi
+
+          tag="refs/tags/OpenAI_$version"
+          git fetch --depth=1 --no-tags origin "$tag"
+          # Older releases stored their listings directly under api/.
+          source=FETCH_HEAD:api/in-progress
+          if ! git cat-file -e "$source" 2>/dev/null; then
+            source=FETCH_HEAD:api
+          fi
+
+          echo "Comparing api/released with $tag (${source#*:})"
+          git diff --exit-code --name-status "$source" HEAD:api/released -- '*.cs'
+
   validate-api-export:
     name: Validate API export
     runs-on: ubuntu-latest
