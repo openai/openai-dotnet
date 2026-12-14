@@ -23,6 +23,16 @@ on:
 
 timeout-minutes: 30
 
+# Give each run its own conclusion-job concurrency slot so manual dispatches don't queue behind each other.
+concurrency:
+  job-discriminator: ${{ github.run_id }}
+
+# COPILOT_GITHUB_TOKEN is stored as a secret in this environment rather than as a repository
+# secret. Jobs that read it (activation, agent, detection) run in this environment.
+environment:
+  name: codegen-agent
+  deployment: false
+
 if: >
   github.event_name == 'workflow_dispatch' ||
   github.event.workflow_run.conclusion != 'success'
@@ -147,8 +157,10 @@ jobs:
             exit 1
           fi
 
-          # The PR handler maps each pull request to its own patch or bundle. This workflow allows
-          # one pull request, so require at most one of each to verify the same changes it publishes.
+          # The PR handler selects the patch or bundle named for the pull request's branch and prefers
+          # the bundle. This workflow allows one pull request, so require every patch and bundle to
+          # share one name. Then the handler either publishes exactly these files or finds none for
+          # the branch and publishes nothing, so verification and publication see the same changes.
           jq '[(.items // [])[] | select(.type == "create_pull_request")] | length' /tmp/gh-aw/agent_output.json > /tmp/gh-aw/pr-count.txt
           read -r PR_COUNT < /tmp/gh-aw/pr-count.txt
           bundles=(/tmp/gh-aw/aw-*.bundle)
@@ -161,15 +173,22 @@ jobs:
             echo "No agent changes found; nothing to verify."
             exit 0
           fi
+          if [ ${#bundles[@]} -eq 1 ] && [ ${#patches[@]} -eq 1 ] && [ "${bundles[0]%.bundle}" != "${patches[0]%.patch}" ]; then
+            echo "::error::The agent bundle and patch belong to different branches; refusing to verify unrelated changes."
+            exit 1
+          fi
 
           # Rebuild the agent's final tree the same way the PR handler does: prefer the bundle, else apply the patch.
           if [ ${#bundles[@]} -eq 1 ]; then
-            # Resolve the advertised head explicitly; a bundle may advertise only HEAD, which refs/* would not match.
-            git bundle list-heads "${bundles[0]}" > /tmp/gh-aw/bundle-heads.txt
+            # The handler imports the branch ref from the bundle. Require every advertised ref, including
+            # a HEAD-only bundle, to point at one commit so the verified tree is the published tree.
+            git bundle list-heads "${bundles[0]}" | awk '{ print $1 }' | sort -u > /tmp/gh-aw/bundle-heads.txt
+            wc -l < /tmp/gh-aw/bundle-heads.txt > /tmp/gh-aw/bundle-head-count.txt
+            read -r HEAD_COUNT < /tmp/gh-aw/bundle-head-count.txt
             AGENT_HEAD=""
-            read -r AGENT_HEAD _ < /tmp/gh-aw/bundle-heads.txt || true
-            if [[ ! "$AGENT_HEAD" =~ ^[0-9a-f]{40}$ ]]; then
-              echo "::error::Could not resolve the head commit advertised by the agent bundle."
+            read -r AGENT_HEAD < /tmp/gh-aw/bundle-heads.txt || true
+            if [ "$HEAD_COUNT" -ne 1 ] || [[ ! "$AGENT_HEAD" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::The agent bundle must advertise exactly one commit; found $HEAD_COUNT."
               exit 1
             fi
             git fetch --no-tags "${bundles[0]}" "+$AGENT_HEAD:refs/aw-bundle/head"
@@ -199,9 +218,12 @@ jobs:
           fi
 
           # Regenerate with the exact command the agent is instructed to use, using trusted npm config only.
+          # npm rejects loading one file as both user and global config, so use two distinct empty files.
           git show HEAD:package-lock.json > /tmp/gh-aw/agent-package-lock.json
           rm -rf node_modules codegen/node_modules package-lock.json
-          NPM_CONFIG_USERCONFIG=/dev/null NPM_CONFIG_GLOBALCONFIG=/dev/null \
+          : > /tmp/gh-aw/npm-user.npmrc
+          : > /tmp/gh-aw/npm-global.npmrc
+          NPM_CONFIG_USERCONFIG=/tmp/gh-aw/npm-user.npmrc NPM_CONFIG_GLOBALCONFIG=/tmp/gh-aw/npm-global.npmrc \
             npm install --package-lock-only --ignore-scripts --no-audit --no-fund
 
           # Report only that the files differ; never log lockfile contents.
@@ -231,8 +253,11 @@ steps:
         exit 1
       fi
 
-      # The safe-output server uses this as the patch base instead of the PR tool's base argument.
-      echo "GH_AW_CUSTOM_BASE_BRANCH=$BRANCH" >> "$GITHUB_ENV"
+      # Re-validate the branch name resolved by the detect_target job before using it.
+      if [[ ! "$BRANCH" =~ ^typespec/update-http-client-csharp-[A-Za-z0-9._-]+$ ]]; then
+        echo "::error::Target branch must match typespec/update-http-client-csharp-*."
+        exit 1
+      fi
 
       echo "Checking out branch: $BRANCH"
 
@@ -274,7 +299,7 @@ safe-outputs:
     report-as-issue: false
   threat-detection:
     report-as-issue: false
-  missing-tool:
+  report-missing-tool:
     create-issue: false
   report-incomplete:
     create-issue: false
@@ -323,6 +348,8 @@ safe-outputs:
   create-pull-request:
     draft: true
     preserve-branch-name: true
+    # Use the detected generator update branch as the patch base and PR target.
+    base-branch: ${{ needs.detect_target.outputs.target-branch }}
     allowed-base-branches:
       - "typespec/update-http-client-csharp-*"
     labels: [codegen]
