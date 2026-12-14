@@ -205,12 +205,75 @@ safe-outputs:
         fi
 
         echo "All pull request outputs target '$EXPECTED_BASE'."
+    - name: Setup Node.js for lockfile verification
+      uses: actions/setup-node@v7
+      with:
+        node-version: '22.x'
+    - name: Verify package-lock.json was regenerated, not hand-edited
+      env:
+        EXPECTED_BASE: ${{ needs.detect_target.outputs.target-branch }}
+      run: |
+        set -euo pipefail
+        shopt -s nullglob
+
+        bundles=(/tmp/gh-aw/aw-*.bundle)
+        patches=(/tmp/gh-aw/aw-*.patch)
+        if [ ${#bundles[@]} -eq 0 ] && [ ${#patches[@]} -eq 0 ]; then
+          echo "No agent changes found; nothing to verify."
+          exit 0
+        fi
+
+        if [[ ! "$EXPECTED_BASE" =~ ^typespec/update-http-client-csharp-[A-Za-z0-9._-]+$ ]]; then
+          echo "::error::Invalid detected target branch."
+          exit 1
+        fi
+
+        BASE="refs/remotes/origin/$EXPECTED_BASE"
+        WORKTREE=/tmp/gh-aw/lockfile-verify
+        git fetch --no-tags origin "+refs/heads/$EXPECTED_BASE:$BASE"
+        rm -rf "$WORKTREE"
+        git worktree add --detach "$WORKTREE" "$BASE"
+
+        # Reconstruct the agent's final tree the same way the PR handler does: prefer the bundle, else apply the patch.
+        if [ ${#bundles[@]} -gt 0 ]; then
+          git -C "$WORKTREE" fetch --no-tags "${bundles[0]}" '+refs/*:refs/aw-bundle/*'
+          git -C "$WORKTREE" checkout --quiet --detach FETCH_HEAD
+        else
+          git -C "$WORKTREE" -c user.name=gh-aw -c user.email=gh-aw@users.noreply.github.com am --3way "${patches[@]}"
+        fi
+
+        if git -C "$WORKTREE" diff --quiet "$BASE" HEAD -- package-lock.json; then
+          echo "package-lock.json is unchanged."
+          exit 0
+        fi
+
+        # Regenerate with the exact command the agent is instructed to use and require an identical result.
+        cp "$WORKTREE/package-lock.json" /tmp/gh-aw/agent-package-lock.json
+        (
+          cd "$WORKTREE"
+          rm -rf node_modules codegen/node_modules package-lock.json
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+        )
+
+        if ! diff -u /tmp/gh-aw/agent-package-lock.json "$WORKTREE/package-lock.json" > /tmp/gh-aw/package-lock.diff; then
+          echo "::error::package-lock.json does not match a fresh regeneration from the changed package.json files. It must only be regenerated, never edited by hand. If a package was published between the agent run and this check, re-run the workflow."
+          head -n 200 /tmp/gh-aw/package-lock.diff
+          exit 1
+        fi
+
+        git worktree remove --force "$WORKTREE"
+        echo "package-lock.json matches a fresh regeneration."
   create-pull-request:
     draft: true
     preserve-branch-name: true
     allowed-base-branches:
       - "typespec/update-http-client-csharp-*"
     labels: [codegen]
+    protected-files:
+      policy: request-review
+      # Allow only the root lockfile; the step above rejects it unless it is an exact regeneration.
+      exclude:
+        - /package-lock.json
 ---
 
 # Fix TypeSpec Codegen Errors After Generator Update
@@ -260,6 +323,7 @@ Read `/tmp/gh-aw/agent/codegen-output.txt`, identify the failing phase, and appl
 
 **Triage by phase:**
 - `npm ci` or `npm run build` failure → **Category 3** (npm/plugin)
+- `tsp compile` import-not-found for `@typespec/*` or `@azure-tools/*` packages → **Category 3** (lockfile)
 - `tsp compile` error referencing a namespace → **Category 1** (prohibited-namespace)
 - `tsp compile` error on a decorator → **Category 2** (client TSP)
 - Codegen succeeds but `dotnet build` fails → **Category 4** (post-generation build)
