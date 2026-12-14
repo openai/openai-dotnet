@@ -30,6 +30,7 @@ model CustomTool extends Tool {
   // feat: programmatic tool calling
   allowed_callers?: CallableToolAllowedCaller[] | null;
 
+  // feat: tool search
   /** Whether this tool should be deferred and discovered via tool search. */
   defer_loading?: boolean;
 
