@@ -598,6 +598,24 @@ public class ResponsesWebSocketTransportTests
         Assert.That(client.Completion.IsCompleted, Is.False);
     }
 
+    [Test]
+    public async Task NormalServerCloseInterruptsAStalledWrite()
+    {
+        FakeSocket socket = new() { SendGate = Signal().Task };
+        await using TestClient client = new(socket);
+        Subscribe(client);
+        await client.ConnectAsync();
+        Task send = client.CreateResponseAsync(BinaryData.FromString("{}"));
+        await socket.SendStarted.Task.WaitAsync(Timeout);
+
+        socket.CloseFromServer();
+
+        await client.Completion.WaitAsync(TimeSpan.FromSeconds(30));
+        Assert.That(socket.Aborted.Task.IsCompleted, Is.True);
+        Assert.That(client.State, Is.EqualTo(ResponsesWebSocketConnectionState.Closed));
+        await Assert.CatchAsync<Exception>(async () => await send.WaitAsync(Timeout));
+    }
+
     [TestCase(false)]
     [TestCase(true)]
     public async Task FailedOrCanceledWriteCancelsBackpressuredReceive(bool cancelWrite)

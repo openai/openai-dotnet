@@ -399,6 +399,8 @@ public partial class ResponsesWebSocketClient
         writeFailure.TrySetResult(exception);
     }
 
+    private static readonly TimeSpan CloseHandshakeTimeout = TimeSpan.FromSeconds(10);
+
     /// <summary>Acknowledges an expected close or throws so an unexpected close follows transport failure handling.</summary>
     private async Task HandleCloseReceivedAsync(CancellationToken cancellationToken)
     {
@@ -408,20 +410,32 @@ public partial class ResponsesWebSocketClient
             throw new WebSocketException("The server closed the Responses WebSocket unexpectedly.");
         }
 
-        await _sendSemaphore.WaitAsync(cancellationToken).ConfigureAwait(false);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(CloseHandshakeTimeout);
         try
         {
-            if (_webSocket.State != WebSocketState.CloseReceived)
+            await _sendSemaphore.WaitAsync(timeout.Token).ConfigureAwait(false);
+            try
             {
-                return;
-            }
+                if (_webSocket.State != WebSocketState.CloseReceived)
+                {
+                    return;
+                }
 
-            await _webSocket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "Close acknowledged", cancellationToken)
-                .ConfigureAwait(false);
+                await _webSocket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "Close acknowledged", timeout.Token)
+                    .ConfigureAwait(false);
+            }
+            finally
+            {
+                _sendSemaphore.Release();
+            }
         }
-        finally
+        catch (Exception exception) when ((exception is OperationCanceledException || exception is WebSocketException)
+            && timeout.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
         {
-            _sendSemaphore.Release();
+            // The lifetime token isn't canceled until this returns, so a write stalled on an undrained peer would hold
+            // the send lock forever. Aborting interrupts that write and lets shutdown complete.
+            _webSocket.Abort();
         }
     }
 
@@ -739,7 +753,7 @@ public partial class ResponsesWebSocketClient
         using (operation)
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeout.CancelAfter(TimeSpan.FromSeconds(10));
+            timeout.CancelAfter(CloseHandshakeTimeout);
             try
             {
                 if (wasReconnecting || wasConnecting)
