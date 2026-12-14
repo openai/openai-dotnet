@@ -433,7 +433,7 @@ public partial class ResponsesClient
                 + $"For non-streaming scenarios, call {nameof(GetResponseAsync)} instead.");
         }
 
-        if (requestOptions.BufferResponse == true)
+        if (requestOptions.BufferResponse)
         {
             throw new InvalidOperationException(
                 $"{nameof(RequestOptions.BufferResponse)} must be set to false when calling {nameof(GetResponseStreamingAsync)}. "
