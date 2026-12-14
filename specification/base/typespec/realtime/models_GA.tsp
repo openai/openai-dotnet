@@ -491,8 +491,8 @@ model ToolChoiceMCP_GA extends ToolChoiceBase_GA {
   #suppress "@azure-tools/typespec-azure-core/casing-style" "Auto-suppressed warnings non-applicable rules during import."
   server_label: string;
 
-  #suppress "@azure-tools/typespec-azure-core/no-nullable" "Auto-suppressed warnings non-applicable rules during import."
-  name?: string | null;
+  /** The name of the tool to call on the MCP server. */
+  name: string; // CUSTOM: Required by the service; the OpenAPI spec marks it optional and nullable.
 }
 
 union RealtimeTruncationBaseType_GA {

@@ -263,7 +263,7 @@ namespace OpenAI.Realtime {
     }
     public class RealtimeCustomMcpToolChoice : RealtimeCustomToolChoice, IJsonModel<RealtimeCustomMcpToolChoice>, IPersistableModel<RealtimeCustomMcpToolChoice> {
         public RealtimeCustomMcpToolChoice();
-        public RealtimeCustomMcpToolChoice(string serverLabel);
+        public RealtimeCustomMcpToolChoice(string serverLabel, string mcpToolName);
         public string McpToolName { get; set; }
         public string ServerLabel { get; set; }
     }
