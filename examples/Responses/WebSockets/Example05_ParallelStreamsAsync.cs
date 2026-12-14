@@ -79,11 +79,13 @@ public partial class ResponsesWebSocketExamples
         await client.CreateResponseAsync(
             "gpt-6-astra",
             "Suggest one place to visit in Kyoto in one sentence.",
+            previousResponseId: null,
             new ResponsesWebSocketSendOptions { StreamId = "travel" },
             cancellationToken: cancellationToken);
         await client.CreateResponseAsync(
             "gpt-6-astra",
             "Suggest one dish to try in Kyoto in one sentence.",
+            previousResponseId: null,
             new ResponsesWebSocketSendOptions { StreamId = "food" },
             cancellationToken: cancellationToken);
 

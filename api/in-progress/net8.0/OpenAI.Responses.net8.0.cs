@@ -1798,9 +1798,9 @@ namespace OpenAI.Responses {
         public virtual Task CreateResponseAsync(CreateResponseOptions options, ResponsesWebSocketSendOptions webSocketOptions, CancellationToken cancellationToken = default);
         public virtual Task CreateResponseAsync(CreateResponseOptions options, CancellationToken cancellationToken = default);
         public virtual Task CreateResponseAsync(BinaryData command, CancellationToken cancellationToken = default);
-        public virtual Task CreateResponseAsync(string model, IEnumerable<ResponseItem> inputItems, ResponsesWebSocketSendOptions webSocketOptions, string previousResponseId = null, CancellationToken cancellationToken = default);
+        public virtual Task CreateResponseAsync(string model, IEnumerable<ResponseItem> inputItems, string previousResponseId, ResponsesWebSocketSendOptions webSocketOptions, CancellationToken cancellationToken = default);
         public virtual Task CreateResponseAsync(string model, IEnumerable<ResponseItem> inputItems, string previousResponseId = null, CancellationToken cancellationToken = default);
-        public virtual Task CreateResponseAsync(string model, string userInputText, ResponsesWebSocketSendOptions webSocketOptions, string previousResponseId = null, CancellationToken cancellationToken = default);
+        public virtual Task CreateResponseAsync(string model, string userInputText, string previousResponseId, ResponsesWebSocketSendOptions webSocketOptions, CancellationToken cancellationToken = default);
         public virtual Task CreateResponseAsync(string model, string userInputText, string previousResponseId = null, CancellationToken cancellationToken = default);
         public virtual void Dispose();
         public virtual ValueTask DisposeAsync();

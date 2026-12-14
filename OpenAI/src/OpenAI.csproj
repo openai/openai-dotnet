@@ -22,6 +22,7 @@
     <PackageReference Include="System.ClientModel" />
     <PackageReference Include="System.Diagnostics.DiagnosticSource" />
     <PackageReference Include="System.Net.ServerSentEvents" />
+    <PackageReference Include="System.Text.Json" />
   </ItemGroup>
 
   <!-- Transitive dependency override: System.ClientModel brings a vulnerable System.Text.Json package on these targets. -->

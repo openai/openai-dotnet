@@ -362,14 +362,31 @@ public class ResponsesWebSocketTransportTests
         ResponseItem[] items = [ResponseItem.CreateUserMessageItem("hello")];
         await ((useText, useSendOptions) switch
         {
-            (true, true) => client.CreateResponseAsync("test-model", "hello", sendOptions, previousResponseId),
+            (true, true) => client.CreateResponseAsync("test-model", "hello", previousResponseId, sendOptions),
             (true, false) => client.CreateResponseAsync("test-model", "hello", previousResponseId),
-            (false, true) => client.CreateResponseAsync("test-model", items, sendOptions, previousResponseId),
+            (false, true) => client.CreateResponseAsync("test-model", items, previousResponseId, sendOptions),
             _ => client.CreateResponseAsync("test-model", items, previousResponseId),
         });
 
         Assert.That(socket.Sent, Has.Count.EqualTo(2));
         Assert.That(socket.Sent.Last(), Is.EqualTo(socket.Sent.First()));
+    }
+
+    [Test]
+    public async Task ConvenienceCreateAcceptsPositionalNullPreviousResponseId()
+    {
+        FakeSocket socket = new();
+        await using TestClient client = new(socket);
+        Subscribe(client);
+        await client.ConnectAsync();
+
+        await client.CreateResponseAsync("test-model", "hello", null);
+        await client.CreateResponseAsync("test-model", new[] { ResponseItem.CreateUserMessageItem("hello") }, null);
+
+        Assert.That(socket.Sent, Has.Count.EqualTo(2));
+        Assert.That(socket.Sent.Last(), Is.EqualTo(socket.Sent.First()));
+        using JsonDocument command = JsonDocument.Parse(socket.Sent.First());
+        Assert.That(command.RootElement.TryGetProperty("previous_response_id", out _), Is.False);
     }
 
     [Test]
@@ -561,6 +578,28 @@ public class ResponsesWebSocketTransportTests
 
     [TestCase(false)]
     [TestCase(true)]
+    public async Task ReconnectInterruptsWritesOnTheRetiredSocket(bool abortCancelsWrite)
+    {
+        FakeSocket first = new() { SendGate = Signal().Task, AbortCancelsWrite = abortCancelsWrite };
+        FakeSocket second = new();
+        await using TestClient client = new(new[] { first, second });
+        Subscribe(client);
+        await client.ConnectAsync();
+        Task send = client.CreateResponseAsync(BinaryData.FromString("{}"));
+        await first.SendStarted.Task.WaitAsync(Timeout);
+
+        first.ServerCloseStatus = WebSocketCloseStatus.InternalServerError;
+        first.CloseFromServer();
+        await client.SecondConnectionStarted.Task.WaitAsync(Timeout);
+        await WaitUntilAsync(() => client.State == ResponsesWebSocketConnectionState.Connected);
+        await Assert.CatchAsync<Exception>(async () => await send.WaitAsync(Timeout));
+        await client.CreateResponseAsync(BinaryData.FromString("{}")).WaitAsync(Timeout);
+        Assert.That(second.Sent, Has.Count.EqualTo(1));
+        Assert.That(client.Completion.IsCompleted, Is.False);
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
     public async Task FailedOrCanceledWriteCancelsBackpressuredReceive(bool cancelWrite)
     {
         WebSocketException writeFailure = new("Write failed.");
@@ -728,6 +767,50 @@ public class ResponsesWebSocketTransportTests
         Assert.That(lateSocket.State, Is.EqualTo(WebSocketState.Closed));
     }
 
+    [TestCase(false, false)]
+    [TestCase(true, false)]
+    [TestCase(false, true)]
+    [TestCase(true, true)]
+    public async Task CloseHandshakeFailuresAreSuppressedOnlyAfterDisposal(bool canceled, bool dispose)
+    {
+        Exception failure = canceled ? new OperationCanceledException() : new WebSocketException("Close failed.");
+        FakeSocket socket = new() { CloseOutputFailure = failure };
+        await using TestClient client = new(socket);
+        Subscribe(client);
+        await client.ConnectAsync();
+        if (dispose)
+        {
+            socket.OnCloseOutput = client.Dispose;
+            await client.CloseAsync().WaitAsync(Timeout);
+            Assert.That(client.State, Is.EqualTo(ResponsesWebSocketConnectionState.Disposed));
+        }
+        else
+        {
+            Exception actual = await Assert.CatchAsync<Exception>(async () => await client.CloseAsync().WaitAsync(Timeout));
+            Assert.That(actual, Is.SameAs(failure));
+        }
+    }
+
+    [Test]
+    public async Task ClosePreservesCallerCancellationWhenDisposalRacesHandshake()
+    {
+        using CancellationTokenSource cancellation = new();
+        FakeSocket socket = new();
+        await using TestClient client = new(socket);
+        Subscribe(client);
+        await client.ConnectAsync();
+        socket.OnCloseOutput = () =>
+        {
+            client.Dispose();
+            cancellation.Cancel();
+        };
+        socket.CloseOutputFailure = new OperationCanceledException(cancellation.Token);
+
+        OperationCanceledException failure = await Assert.CatchAsync<OperationCanceledException>(
+            async () => await client.CloseAsync(cancellation.Token).WaitAsync(Timeout));
+        Assert.That(failure.CancellationToken, Is.EqualTo(cancellation.Token));
+    }
+
     [Test]
     public async Task CloseAndDisposeCanRace()
     {
@@ -866,6 +949,60 @@ public class ResponsesWebSocketTransportTests
             Assert.That(await reported.Task.WaitAsync(Timeout), Is.SameAs(failure));
             await (disposal ?? client.DisposeAsync().AsTask()).WaitAsync(Timeout);
             Assert.That(received, Is.EqualTo(new[] { 0, 1, 2 }));
+        }
+        finally
+        {
+            release.TrySetResult(true);
+        }
+    }
+
+    [Test]
+    public async Task AsyncDisposalDiscardsQueuedErrorsBeforeWaitingForTerminalReceive()
+    {
+        FakeSocket socket = new();
+        await using TestClient client = new(socket, new ResponsesWebSocketClientOptions { MaxBufferedMessages = 1 });
+        TaskCompletionSource<bool> entered = Signal();
+        TaskCompletionSource<bool> release = Signal();
+        TaskCompletionSource<bool> errorsQueued = Signal();
+        int errorCalls = 0;
+        int messageCalls = 0;
+        client.MessageReceivedAsync += _ =>
+        {
+            if (Interlocked.Increment(ref messageCalls) <= 2)
+            {
+                throw new InvalidOperationException("Callback failed.");
+            }
+            errorsQueued.TrySetResult(true);
+            return Task.CompletedTask;
+        };
+        client.ErrorOccurredAsync += async _ =>
+        {
+            Interlocked.Increment(ref errorCalls);
+            entered.TrySetResult(true);
+            await release.Task.WaitAsync(Timeout);
+        };
+        await client.ConnectAsync();
+        socket.Add("{\"type\":\"future.event\"}", true);
+        await entered.Task.WaitAsync(Timeout);
+        try
+        {
+            socket.Add("{\"type\":\"future.event\"}", true);
+            socket.Add("{\"type\":\"future.event\"}", true);
+            await errorsQueued.Task.WaitAsync(Timeout);
+            socket.Add("not json", true);
+            await Assert.CatchAsync<JsonException>(async () => await client.Completion.WaitAsync(Timeout));
+            FieldInfo subscriptionsField = typeof(ResponsesWebSocketClient).GetField(
+                "_errorOccurredSubscribers", BindingFlags.Instance | BindingFlags.NonPublic);
+            object subscription = ((System.Collections.IEnumerable)subscriptionsField.GetValue(client)).Cast<object>().Single();
+            object subscriber = subscription.GetType().GetProperty("Subscriber").GetValue(subscription);
+            FieldInfo pendingEnqueues = subscriber.GetType().GetField("_pendingEnqueues", BindingFlags.Instance | BindingFlags.NonPublic);
+            await WaitUntilAsync(() => (int)pendingEnqueues.GetValue(subscriber) > 0);
+
+            Task disposal = client.DisposeAsync().AsTask();
+            Assert.That(disposal.IsCompleted, Is.False);
+            release.TrySetResult(true);
+            await disposal.WaitAsync(Timeout);
+            Assert.That(errorCalls, Is.EqualTo(1));
         }
         finally
         {
@@ -1490,6 +1627,11 @@ public class ResponsesWebSocketTransportTests
         public Task SecondReceiveGate { get; set; }
         public Task SendGate { get; set; }
         public Exception SendFailure { get; set; }
+        public bool AbortCancelsWrite { get; set; }
+        public TaskCompletionSource<bool> Aborted { get; } = Signal();
+        public WebSocketCloseStatus ServerCloseStatus { get; set; } = WebSocketCloseStatus.NormalClosure;
+        public Exception CloseOutputFailure { get; set; }
+        public Action OnCloseOutput { get; set; }
         public ConcurrentQueue<string> Sent { get; } = new();
         public int MaximumConcurrentSends { get; private set; }
         public int CloseOutputCalls { get; private set; }
@@ -1536,9 +1678,9 @@ public class ResponsesWebSocketTransportTests
             if (Interlocked.Increment(ref _reads) == 3) ThirdRead.TrySetResult(true);
             if (frame.Data is null)
             {
-                _closeStatus = WebSocketCloseStatus.NormalClosure;
+                _closeStatus = ServerCloseStatus;
                 _state = _state == WebSocketState.CloseSent ? WebSocketState.Closed : WebSocketState.CloseReceived;
-                return new WebSocketReceiveResult(0, WebSocketMessageType.Close, true, WebSocketCloseStatus.NormalClosure, "");
+                return new WebSocketReceiveResult(0, WebSocketMessageType.Close, true, ServerCloseStatus, "");
             }
             Array.Copy(frame.Data, 0, buffer.Array, buffer.Offset, frame.Data.Length);
             OnTextReceived?.Invoke();
@@ -1553,7 +1695,15 @@ public class ResponsesWebSocketTransportTests
             {
                 await Task.Yield();
                 SendStarted.TrySetResult(true);
-                if (SendGate != null) await SendGate.WaitAsync(cancellationToken);
+                if (SendGate != null)
+                {
+                    await Task.WhenAny(SendGate, Aborted.Task).WaitAsync(cancellationToken);
+                    if (Aborted.Task.IsCompleted)
+                    {
+                        if (AbortCancelsWrite) throw new OperationCanceledException();
+                        throw new WebSocketException("The socket was aborted.");
+                    }
+                }
                 cancellationToken.ThrowIfCancellationRequested();
                 if (SendFailure != null) throw SendFailure;
                 Sent.Enqueue(Encoding.UTF8.GetString(buffer.Array, buffer.Offset, buffer.Count));
@@ -1563,6 +1713,8 @@ public class ResponsesWebSocketTransportTests
         public override Task CloseOutputAsync(WebSocketCloseStatus closeStatus, string statusDescription, CancellationToken cancellationToken)
         {
             CloseOutputCalls++;
+            OnCloseOutput?.Invoke();
+            if (CloseOutputFailure != null) throw CloseOutputFailure;
             if (_state == WebSocketState.CloseReceived)
             {
                 _state = WebSocketState.Closed;
@@ -1577,7 +1729,11 @@ public class ResponsesWebSocketTransportTests
         }
         public override Task CloseAsync(WebSocketCloseStatus closeStatus, string statusDescription, CancellationToken cancellationToken)
             => CloseOutputAsync(closeStatus, statusDescription, cancellationToken);
-        public override void Abort() => _state = WebSocketState.Aborted;
+        public override void Abort()
+        {
+            _state = WebSocketState.Aborted;
+            Aborted.TrySetResult(true);
+        }
         public override void Dispose() => _state = WebSocketState.Closed;
     }
 }

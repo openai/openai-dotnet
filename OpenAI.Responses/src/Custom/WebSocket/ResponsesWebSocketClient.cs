@@ -279,8 +279,8 @@ public partial class ResponsesWebSocketClient : IDisposable, IAsyncDisposable
     public virtual Task CreateResponseAsync(
         string model,
         IEnumerable<ResponseItem> inputItems,
+        string previousResponseId,
         ResponsesWebSocketSendOptions webSocketOptions,
-        string previousResponseId = null,
         CancellationToken cancellationToken = default)
         => CreateResponseAsync(CreateOptions(model, inputItems, previousResponseId), webSocketOptions, cancellationToken);
 
@@ -298,10 +298,10 @@ public partial class ResponsesWebSocketClient : IDisposable, IAsyncDisposable
     public virtual Task CreateResponseAsync(
         string model,
         string userInputText,
+        string previousResponseId,
         ResponsesWebSocketSendOptions webSocketOptions,
-        string previousResponseId = null,
         CancellationToken cancellationToken = default)
-        => CreateResponseAsync(model, new[] { ResponseItem.CreateUserMessageItem(userInputText) }, webSocketOptions, previousResponseId, cancellationToken);
+        => CreateResponseAsync(model, new[] { ResponseItem.CreateUserMessageItem(userInputText) }, previousResponseId, webSocketOptions, cancellationToken);
 
     /// <summary>Sends one UTF-8 JSON object, including fields or command types not yet modeled by the SDK.</summary>
     /// <remarks>A failed or canceled physical write has uncertain delivery. It must not be retried blindly.</remarks>
@@ -356,6 +356,7 @@ public partial class ResponsesWebSocketClient : IDisposable, IAsyncDisposable
     public virtual async ValueTask DisposeAsync()
     {
         StopTransport(drainAfterNormalClose: true);
+        Task subscriberCleanup = StopMessageReceivedSubscribers(drainAfterNormalClose: true);
         try
         {
             if (_receiveTask != null)
@@ -367,7 +368,7 @@ public partial class ResponsesWebSocketClient : IDisposable, IAsyncDisposable
         {
             try
             {
-                await StopMessageReceivedSubscribers(drainAfterNormalClose: true).ConfigureAwait(false);
+                await subscriberCleanup.ConfigureAwait(false);
             }
             finally
             {

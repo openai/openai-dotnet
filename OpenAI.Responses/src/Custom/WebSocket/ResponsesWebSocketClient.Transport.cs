@@ -273,6 +273,8 @@ public partial class ResponsesWebSocketClient
                         }
                         SetState(ResponsesWebSocketConnectionState.Reconnecting);
                     }
+                    // Retire the old transport before a replacement waits for its in-flight write.
+                    _webSocket.Abort();
                     await DispatchErrorAsync(new ResponsesWebSocketErrorEventArgs(exception, false, token), token).ConfigureAwait(false);
                     await ReconnectAsync(token).ConfigureAwait(false);
                 }
@@ -592,7 +594,10 @@ public partial class ResponsesWebSocketClient
         catch (OperationCanceledException)
         {
             // A canceled physical write has uncertain delivery and cannot safely be retried.
-            CancelLifetime();
+            if (linked.IsCancellationRequested || State != ResponsesWebSocketConnectionState.Reconnecting)
+            {
+                CancelLifetime();
+            }
             _webSocket?.Abort();
             throw;
         }
@@ -765,6 +770,14 @@ public partial class ResponsesWebSocketClient
                     }
                     await _receiveTask.ConfigureAwait(false);
                 }
+            }
+            catch (WebSocketException) when (_disposed && !cancellationToken.IsCancellationRequested)
+            {
+                // Concurrent disposal can abort an in-progress close handshake.
+            }
+            catch (OperationCanceledException) when (_disposed && !cancellationToken.IsCancellationRequested)
+            {
+                // Aborted close handshakes can also surface as cancellation.
             }
             finally
             {
