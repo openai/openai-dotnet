@@ -106,6 +106,111 @@ jobs:
           echo "target-branch=$BRANCH" >> "$GITHUB_OUTPUT"
           echo "Target branch resolved: $BRANCH"
 
+  # Verifies an agent-changed package-lock.json is an exact regeneration. Runs npm on the
+  # agent-controlled tree, so it runs in its own read-only job without persisted credentials;
+  # safe_outputs only publishes when this job succeeds.
+  verify_lockfile:
+    needs: [agent, detect_target]
+    if: ${{ !cancelled() && needs.agent.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out target branch
+        if: contains(needs.agent.outputs.output_types, 'create_pull_request')
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.detect_target.outputs.target-branch }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Download agent changes
+        if: contains(needs.agent.outputs.output_types, 'create_pull_request')
+        uses: actions/download-artifact@v8
+        with:
+          name: agent
+          path: /tmp/gh-aw/
+      - name: Setup Node.js
+        if: contains(needs.agent.outputs.output_types, 'create_pull_request')
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22.x'
+      - name: Verify package-lock.json was regenerated, not hand-edited
+        if: contains(needs.agent.outputs.output_types, 'create_pull_request')
+        env:
+          EXPECTED_BASE: ${{ needs.detect_target.outputs.target-branch }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+
+          if [[ ! "$EXPECTED_BASE" =~ ^typespec/update-http-client-csharp-[A-Za-z0-9._-]+$ ]]; then
+            echo "::error::Invalid detected target branch."
+            exit 1
+          fi
+
+          # The PR handler maps each pull request to its own patch or bundle. This workflow allows
+          # one pull request, so require at most one of each to verify the same changes it publishes.
+          jq '[(.items // [])[] | select(.type == "create_pull_request")] | length' /tmp/gh-aw/agent_output.json > /tmp/gh-aw/pr-count.txt
+          read -r PR_COUNT < /tmp/gh-aw/pr-count.txt
+          bundles=(/tmp/gh-aw/aw-*.bundle)
+          patches=(/tmp/gh-aw/aw-*.patch)
+          if [ "$PR_COUNT" -gt 1 ] || [ ${#bundles[@]} -gt 1 ] || [ ${#patches[@]} -gt 1 ]; then
+            echo "::error::Expected at most one pull request, one bundle, and one patch; found $PR_COUNT, ${#bundles[@]}, and ${#patches[@]}."
+            exit 1
+          fi
+          if [ ${#bundles[@]} -eq 0 ] && [ ${#patches[@]} -eq 0 ]; then
+            echo "No agent changes found; nothing to verify."
+            exit 0
+          fi
+
+          # Rebuild the agent's final tree the same way the PR handler does: prefer the bundle, else apply the patch.
+          if [ ${#bundles[@]} -eq 1 ]; then
+            # Resolve the advertised head explicitly; a bundle may advertise only HEAD, which refs/* would not match.
+            git bundle list-heads "${bundles[0]}" > /tmp/gh-aw/bundle-heads.txt
+            AGENT_HEAD=""
+            read -r AGENT_HEAD _ < /tmp/gh-aw/bundle-heads.txt || true
+            if [[ ! "$AGENT_HEAD" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::Could not resolve the head commit advertised by the agent bundle."
+              exit 1
+            fi
+            git fetch --no-tags "${bundles[0]}" "+$AGENT_HEAD:refs/aw-bundle/head"
+            git checkout --quiet --detach refs/aw-bundle/head
+          else
+            git -c user.name=gh-aw -c user.email=gh-aw@users.noreply.github.com am --3way "${patches[0]}"
+          fi
+
+          if git diff --quiet "origin/$EXPECTED_BASE" HEAD -- package-lock.json; then
+            echo "package-lock.json is unchanged."
+            exit 0
+          fi
+
+          # Only trust regular files: a symlinked manifest or lockfile could point at runner files.
+          for file in package-lock.json package.json codegen/package.json; do
+            git ls-tree HEAD -- "$file" > /tmp/gh-aw/tree-entry.txt
+            MODE=""
+            read -r MODE _ < /tmp/gh-aw/tree-entry.txt || true
+            if [ "$MODE" != "100644" ]; then
+              echo "::error::$file must be a regular file (mode 100644), found mode '$MODE'."
+              exit 1
+            fi
+          done
+          if git ls-files -- '*.npmrc' '.npmrc' | grep -q .; then
+            echo "::error::The agent's changes must not contain .npmrc files."
+            exit 1
+          fi
+
+          # Regenerate with the exact command the agent is instructed to use, using trusted npm config only.
+          git show HEAD:package-lock.json > /tmp/gh-aw/agent-package-lock.json
+          rm -rf node_modules codegen/node_modules package-lock.json
+          NPM_CONFIG_USERCONFIG=/dev/null NPM_CONFIG_GLOBALCONFIG=/dev/null \
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+          # Report only that the files differ; never log lockfile contents.
+          if ! cmp --silent /tmp/gh-aw/agent-package-lock.json package-lock.json; then
+            echo "::error::package-lock.json does not match a fresh regeneration from the changed package.json files. It must only be regenerated, never edited by hand. If a package was published between the agent run and this check, re-run the workflow."
+            exit 1
+          fi
+          echo "package-lock.json matches a fresh regeneration."
+
 steps:
   - name: Setup .NET SDK
     uses: actions/setup-dotnet@v6
@@ -175,7 +280,7 @@ safe-outputs:
     create-issue: false
   max-patch-size: 10240
   max-patch-files: 1000
-  needs: [detect_target]
+  needs: [detect_target, verify_lockfile]
   env:
     # The write job uses this as the default PR base instead of the repository default branch.
     GH_AW_CUSTOM_BASE_BRANCH: ${{ needs.detect_target.outputs.target-branch }}
@@ -205,12 +310,27 @@ safe-outputs:
         fi
 
         echo "All pull request outputs target '$EXPECTED_BASE'."
+    - name: Require lockfile verification
+      env:
+        VERIFY_LOCKFILE_RESULT: ${{ needs.verify_lockfile.result }}
+      run: |
+        set -euo pipefail
+        if [ "$VERIFY_LOCKFILE_RESULT" != "success" ]; then
+          echo "::error::The verify_lockfile job did not succeed ($VERIFY_LOCKFILE_RESULT); not publishing changes."
+          exit 1
+        fi
+        echo "Lockfile verification succeeded."
   create-pull-request:
     draft: true
     preserve-branch-name: true
     allowed-base-branches:
       - "typespec/update-http-client-csharp-*"
     labels: [codegen]
+    protected-files:
+      policy: request-review
+      # Allow only the root lockfile; the step above rejects it unless it is an exact regeneration.
+      exclude:
+        - /package-lock.json
 ---
 
 # Fix TypeSpec Codegen Errors After Generator Update
@@ -260,6 +380,7 @@ Read `/tmp/gh-aw/agent/codegen-output.txt`, identify the failing phase, and appl
 
 **Triage by phase:**
 - `npm ci` or `npm run build` failure → **Category 3** (npm/plugin)
+- `tsp compile` import-not-found for `@typespec/*` or `@azure-tools/*` packages → **Category 3** (lockfile)
 - `tsp compile` error referencing a namespace → **Category 1** (prohibited-namespace)
 - `tsp compile` error on a decorator → **Category 2** (client TSP)
 - Codegen succeeds but `dotnet build` fails → **Category 4** (post-generation build)
