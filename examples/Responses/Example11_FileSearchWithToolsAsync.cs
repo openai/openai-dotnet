@@ -86,11 +86,21 @@ public partial class ResponseExamples
                 ConversationOptions = new(conversationId),
                 Tools = { locationTool, ResponseTool.CreateFileSearchTool(vectorStoreIds: [storeId]) }
             });
+            if (response.Status != ResponseStatus.Completed)
+            {
+                string status = response.Status?.ToString() ?? "missing";
+                throw new InvalidOperationException($"Office lookup did not complete. Status: {status}");
+            }
 
             FunctionCallResponseItem[] calls = response.OutputItems.OfType<FunctionCallResponseItem>().ToArray();
             if (calls.Length == 0)
             {
-                Console.WriteLine(response.GetOutputText());
+                string answer = response.GetOutputText();
+                if (string.IsNullOrWhiteSpace(answer))
+                {
+                    throw new InvalidOperationException("The office lookup returned no answer.");
+                }
+                Console.WriteLine(answer);
                 return;
             }
 

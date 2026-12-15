@@ -21,13 +21,32 @@ public partial class ResponseExamples
         ]);
         CreateResponseOptions options = new("gpt-6.2-sol", [message]) { StreamingEnabled = true };
 
+        bool receivedText = false;
         await foreach (StreamingResponseUpdate update in await client.CreateResponseStreamingAsync(options))
         {
-            if (update is StreamingResponseOutputTextDeltaUpdate text)
+            switch (update)
             {
-                Console.Write(text.Delta);
+                case StreamingResponseOutputTextDeltaUpdate text:
+                    Console.Write(text.Delta);
+                    receivedText |= !string.IsNullOrWhiteSpace(text.Delta);
+                    break;
+                case StreamingResponseFailedUpdate failed:
+                    string code = failed.Response?.Error?.Code.ToString() ?? "unknown error";
+                    throw new InvalidOperationException($"Vision response failed: {code}");
+                case StreamingResponseIncompleteUpdate incomplete:
+                    string reason = incomplete.Response?.IncompleteStatusDetails?.Reason?.ToString() ?? "unknown reason";
+                    throw new InvalidOperationException($"Vision response incomplete: {reason}");
+                case StreamingResponseErrorUpdate error:
+                    throw new InvalidOperationException($"Vision stream error: {error.Code ?? "unknown error"}");
+                case StreamingResponseCompletedUpdate:
+                    if (!receivedText)
+                    {
+                        throw new InvalidOperationException("The response contained no image description.");
+                    }
+                    return;
             }
         }
+        throw new InvalidOperationException("The stream ended before the response completed.");
     }
 }
 
