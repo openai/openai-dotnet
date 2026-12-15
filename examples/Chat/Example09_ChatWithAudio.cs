@@ -15,8 +15,8 @@ public partial class ChatExamples
     [Test]
     public void Example09_ChatWithAudio()
     {
-        // Chat audio input and output is only supported on specific models, beginning with gpt-4o-audio-preview
-        ChatClient client = new("gpt-4o-audio-preview", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+        // Use a model that supports both audio input and output.
+        ChatClient client = new("gpt-audio-1.5", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 
         // Input audio is provided to a request by adding an audio content part to a user message
         string audioFilePath = Path.Combine("Assets", "realtime_whats_the_weather_pcm16_24khz_mono.wav");

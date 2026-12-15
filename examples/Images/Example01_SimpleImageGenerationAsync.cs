@@ -11,7 +11,7 @@ public partial class ImageExamples
     [Test]
     public async Task Example01_SimpleImageGenerationAsync()
     {
-        ImageClient client = new("dall-e-3", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+        ImageClient client = new("gpt-image-2.6-flare", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 
         string prompt = "The concept for a living room that blends Scandinavian simplicity with Japanese minimalism for"
             + " a serene and cozy atmosphere. It's a space that invites relaxation and mindfulness, with natural light"
@@ -23,10 +23,8 @@ public partial class ImageExamples
 
         ImageGenerationOptions options = new()
         {
-            Quality = GeneratedImageQuality.High,
-            Size = GeneratedImageSize.W1792xH1024,
-            Style = GeneratedImageStyle.Vivid,
-            ResponseFormat = GeneratedImageFormat.Bytes
+            Quality = GeneratedImageQuality.HighQuality,
+            Size = GeneratedImageSize.W1024xH1024
         };
 
         GeneratedImage image = await client.GenerateImageAsync(prompt, options);

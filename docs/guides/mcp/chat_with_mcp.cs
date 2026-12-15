@@ -1,6 +1,6 @@
 // SAMPLE: call the official MCP library for .NET
 
-#:package OpenAI@2.2.*-*
+#:package OpenAI@2.*
 #:package ModelContextProtocol.Core@*-*
 #:property PublishAot=false
 
@@ -12,10 +12,10 @@ using System.Text.Json;
 string mcpCommand = Environment.GetEnvironmentVariable("MCP_SERVER_COMMAND")!; // path to a stdio mcp server
 string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
 
-ChatClient chatClient = new("gpt-4.1", key);
+ChatClient chatClient = new("gpt-6-luna", key);
 
 // Create MCP client to connect to the server
-IMcpClient mcpClient = await McpClientFactory.CreateAsync(new StdioClientTransport(new StdioClientTransportOptions
+await using McpClient mcpClient = await McpClient.CreateAsync(new StdioClientTransport(new StdioClientTransportOptions
 {
     Name = "MyServer",
     Command = mcpCommand,
@@ -23,8 +23,10 @@ IMcpClient mcpClient = await McpClientFactory.CreateAsync(new StdioClientTranspo
 }));
 
 // get available tools and add them to completion options
-ChatCompletionOptions options = new();
-await foreach (McpClientTool tool in mcpClient.EnumerateToolsAsync())
+#pragma warning disable OPENAI001
+ChatCompletionOptions options = new() { ReasoningEffortLevel = ChatReasoningEffortLevel.None };
+#pragma warning restore OPENAI001
+foreach (McpClientTool tool in await mcpClient.ListToolsAsync())
 {
     options.Tools.Add(ChatTool.CreateFunctionTool(tool.Name, tool.Description, BinaryData.FromString(tool.JsonSchema.GetRawText())));
 }

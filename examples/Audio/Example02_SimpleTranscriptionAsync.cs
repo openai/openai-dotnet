@@ -11,7 +11,7 @@ public partial class AudioExamples
     [Test]
     public async Task Example02_SimpleTranscriptionAsync()
     {
-        AudioClient client = new("whisper-1", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+        AudioClient client = new("gpt-transcribe", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 
         string audioFilePath = Path.Combine("Assets", "audio_houseplant_care.mp3");
 

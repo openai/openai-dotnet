@@ -1,6 +1,6 @@
 # Guide for migrating to OpenAI 2.0.0-beta.1 or higher from OpenAI 1.11.0
 
-This guide is intended to assist in the migration to the official OpenAI library (2.0.0-beta.1 or higher) from [OpenAI 1.11.0][openai_1110], focusing on side-by-side comparisons for similar operations between libraries. Version 2.0.0-beta.1 will be used for comparison with 1.11.0 but this guide can still be safely used when migrating to higher versions.
+This guide is intended to assist in the migration to the official OpenAI library (2.0.0-beta.1 or higher) from [OpenAI 1.11.0][openai_1110], focusing on side-by-side comparisons for similar operations between libraries. The 1.11.0 snippets are historical. Use the latest 2.x package for the replacement examples, including Responses, Realtime and GPT Image.
 
 Prior to 2.0.0-beta.1, the OpenAI package was a community library not officially supported by OpenAI. See the [CHANGELOG][changelog] for more details.
 
@@ -29,9 +29,10 @@ OpenAIAPI api = new OpenAIAPI("<api-key>");
 ImageResult result = await api.ImageGenerations.CreateImageAsync("Draw a quick brown fox jumping over a lazy dog.", Model.DALLE3);
 ```
 
-OpenAI 2.0.0-beta.1:
+**Current OpenAI SDK**
+
 ```cs
-ImageClient client = new ImageClient("dall-e-3", "<api-key>");
+ImageClient client = new ImageClient("gpt-image-2.6-flare", "<api-key>");
 ClientResult<GeneratedImage> result = await client.GenerateImageAsync("Draw a quick brown fox jumping over a lazy dog.");
 ```
 
@@ -43,9 +44,9 @@ Old library's endpoint|New library's client
 |-|-
 |Chat | ChatClient
 |ImageGenerations | ImageClient
-|TextToSpeech | AudioClient
+|TextToSpeech | [RealtimeClient](#audio-text-to-speech)
 |Transcriptions | AudioClient
-|Translations | AudioClient
+|Translations | [Realtime translation](../examples/Audio/Example04_SimpleTranslationAsync.cs)
 |Moderation | ModerationClient
 |Embeddings | EmbeddingClient
 |Files | OpenAIFileClient
@@ -74,16 +75,16 @@ api = new OpenAIAPI(APIAuthentication.LoadFromEnv());
 api = new OpenAIAPI(APIAuthentication.LoadFromPath("<directory>", "<filename>"));
 ```
 
-OpenAI 2.0.0-beta.1 only supports setting it from a string or from an environment variable. The following snippet illustrates the behavior with the `ChatClient`, but other clients behave the same:
+Pass the API key to the client constructor. The following example shows both a placeholder and the `OPENAI_API_KEY` environment variable.
 
 ```cs
 ChatClient client;
 
 // Sets the API key directly from a string.
-client = new ChatClient("gpt-3.5-turbo", "<api-key>");
+client = new ChatClient("gpt-6-luna", "<api-key>");
 
-// When no API key string is specified, attempts to load the API key from the environment variable OPENAI_API_KEY.
-client = new ChatClient("gpt-3.5-turbo");
+// Read the API key from the environment.
+client = new ChatClient("gpt-6-luna", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 ```
 
 Note that, unlike the OpenAI 1.11.0, OpenAI 2.0.0-beta.1 will never attempt to load the API key from the `OPENAI_KEY` environment variable. Only `OPENAI_API_KEY` is supported.
@@ -115,9 +116,10 @@ foreach (ChatMessage message in conversation.Messages)
 }
 ```
 
-OpenAI 2.0.0-beta.1:
+**Current OpenAI SDK**
+
 ```cs
-ChatClient client = new ChatClient("gpt-3.5-turbo", "<api-key>");
+ChatClient client = new ChatClient("gpt-6-luna", "<api-key>");
 List<ChatMessage> messages = new List<ChatMessage>()
 {
     new SystemChatMessage("You are a helpful assistant."),
@@ -158,21 +160,20 @@ await foreach (string response in conversation.StreamResponseEnumerableFromChatb
 }
 ```
 
-OpenAI 2.0.0-beta.1:
-```cs
-ChatClient client = new ChatClient("gpt-3.5-turbo", "<api-key>");
-List<ChatMessage> messages = new List<ChatMessage>()
-{
-    new UserChatMessage("Give me a list of Nobel Prize winners of the last 5 years.")
-};
+Use `OpenAI.Responses` to stream a response with the current SDK.
 
-await foreach (StreamingChatCompletionUpdate chatUpdate in client.CompleteChatStreamingAsync(messages))
+```cs
+#pragma warning disable OPENAI001
+ResponsesClient client = new("<api-key>");
+await foreach (StreamingResponseUpdate update in await client.CreateResponseStreamingAsync(
+    "gpt-6.2-sol", "Give me a list of Nobel Prize winners of the last 5 years."))
 {
-    if (chatUpdate.ContentUpdate.Count > 0)
+    if (update is StreamingResponseOutputTextDeltaUpdate text)
     {
-        Console.Write(chatUpdate.ContentUpdate[0].Text);
+        Console.Write(text.Delta);
     }
 }
+#pragma warning restore OPENAI001
 ```
 
 ### Chat Completions: JSON mode
@@ -196,9 +197,10 @@ ChatResult result = await api.Chat.CreateChatCompletionAsync(request);
 Console.WriteLine(result);
 ```
 
-OpenAI 2.0.0-beta.1:
+**Current OpenAI SDK**
+
 ```cs
-ChatClient client = new ChatClient("gpt-3.5-turbo", "<api-key>");
+ChatClient client = new ChatClient("gpt-6-luna", "<api-key>");
 List<ChatMessage> messages = new List<ChatMessage>()
 {
     new SystemChatMessage("You are a helpful assistant designed to output JSON."),
@@ -206,7 +208,7 @@ List<ChatMessage> messages = new List<ChatMessage>()
 };
 ChatCompletionOptions options = new ChatCompletionOptions()
 {
-    ResponseFormat = ChatResponseFormat.JsonObject
+    ResponseFormat = ChatResponseFormat.CreateJsonObjectFormat()
 };
 
 ClientResult<ChatCompletion> result = await client.CompleteChatAsync(messages, options);
@@ -231,16 +233,17 @@ string response = await conversation.GetResponseFromChatbotAsync();
 Console.WriteLine(response);
 ```
 
-OpenAI 2.0.0-beta.1:
+**Current OpenAI SDK**
+
 ```cs
-ChatClient client = new ChatClient("gpt-4-vision-preview", "<api-key>");
+ChatClient client = new ChatClient("gpt-6.1-terra", "<api-key>");
 using FileStream file = File.OpenRead("<file-path>");
 BinaryData imageData = await BinaryData.FromStreamAsync(file);
 List<ChatMessage> messages = new List<ChatMessage>()
 {
     new UserChatMessage(
-        ChatMessageContentPart.CreateTextMessageContentPart("Describe this image."),
-        ChatMessageContentPart.CreateImageMessageContentPart(imageData, "image/png"))
+        ChatMessageContentPart.CreateTextPart("Describe this image."),
+        ChatMessageContentPart.CreateImagePart(imageData, "image/png"))
 };
 
 ClientResult<ChatCompletion> result = await client.CompleteChatAsync(messages);
@@ -259,9 +262,10 @@ string result = await api.Transcriptions.GetTextAsync("<file-path>", "fr");
 Console.WriteLine(result);
 ```
 
-OpenAI 2.0.0-beta.1:
+**Current OpenAI SDK**
+
 ```cs
-AudioClient client = new AudioClient("whisper-1", "<api-key>");
+AudioClient client = new AudioClient("gpt-transcribe", "<api-key>");
 AudioTranscriptionOptions options = new AudioTranscriptionOptions()
 {
     Language = "fr"
@@ -288,15 +292,7 @@ TextToSpeechRequest request = new TextToSpeechRequest()
 await api.TextToSpeech.SaveSpeechToFileAsync(request, "<file-path>");
 ```
 
-OpenAI 2.0.0-beta.1:
-```cs
-AudioClient client = new AudioClient("tts-1", "<api-key>");
-
-ClientResult<BinaryData> result = await client.GenerateSpeechFromTextAsync("Hasta la vista, baby.", GeneratedSpeechVoice.Alloy);
-BinaryData data = result.Value;
-
-await File.WriteAllBytesAsync("<file-path>", data.ToArray());
-```
+Use `RealtimeClient` with `gpt-realtime-2.1-mini` for speech synthesis. The [Realtime speech example](../examples/Audio/Example01_SimpleTextToSpeechAsync.cs) streams mono 24 kHz PCM16 audio. To play it as a WAV file, add a WAV header or use a player that accepts raw PCM.
 
 ### Image: Image generation
 
@@ -316,19 +312,18 @@ ImageResult result = await api.ImageGenerations.CreateImageAsync(request);
 Console.WriteLine(result.Data[0].Url);
 ```
 
-OpenAI 2.0.0-beta.1:
+**Current OpenAI SDK**
+
 ```cs
-ImageClient client = new ImageClient("dall-e-3", "<api-key>");
+ImageClient client = new ImageClient("gpt-image-2.6-flare", "<api-key>");
 ImageGenerationOptions options = new ImageGenerationOptions()
 {
-    Quality = GeneratedImageQuality.Standard,
+    Quality = GeneratedImageQuality.HighQuality,
     Size = GeneratedImageSize.W1024xH1024
 };
 
 ClientResult<GeneratedImage> result = await client.GenerateImageAsync("Draw a quick brown fox jumping over a lazy dog.", options);
-Uri imageUri = result.Value.ImageUri;
-
-Console.WriteLine(imageUri.AbsoluteUri);
+await File.WriteAllBytesAsync("fox.png", result.Value.ImageBytes.ToArray());
 ```
 
 ## Additional examples
