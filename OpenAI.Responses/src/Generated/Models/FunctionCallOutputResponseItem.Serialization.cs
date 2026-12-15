@@ -13,7 +13,7 @@ namespace OpenAI.Responses
 {
     public partial class FunctionCallOutputResponseItem : ResponseItem, IJsonModel<FunctionCallOutputResponseItem>
     {
-        public FunctionCallOutputResponseItem() : this(ResponseItemKind.FunctionCallOutput, null, default, default, null, null)
+        public FunctionCallOutputResponseItem() : this(ResponseItemKind.FunctionCallOutput, null, default, default, null, null, null)
         {
         }
 
@@ -84,6 +84,11 @@ namespace OpenAI.Responses
                 writer.WritePropertyName("call_id"u8);
                 writer.WriteStringValue(CallId);
             }
+            if (Optional.IsDefined(Namespace) && !Patch.Contains("$.namespace"u8))
+            {
+                writer.WritePropertyName("namespace"u8);
+                writer.WriteStringValue(Namespace);
+            }
             if (Patch.Contains("$.output"u8))
             {
                 if (!Patch.IsRemoved("$.output"u8))
@@ -139,6 +144,7 @@ namespace OpenAI.Responses
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
             FunctionCallOutputStatus? status = default;
             string callId = default;
+            string @namespace = default;
             IList<ResponseContentPart> functionOutput = default;
             foreach (var prop in element.EnumerateObject())
             {
@@ -166,6 +172,11 @@ namespace OpenAI.Responses
                     callId = prop.Value.GetString();
                     continue;
                 }
+                if (prop.NameEquals("namespace"u8))
+                {
+                    @namespace = prop.Value.GetString();
+                    continue;
+                }
                 if (prop.NameEquals("output"u8))
                 {
                     DeserializeFunctionOutputValue(prop, ref functionOutput, options);
@@ -179,6 +190,7 @@ namespace OpenAI.Responses
                 patch,
                 status,
                 callId,
+                @namespace,
                 functionOutput ?? new ChangeTrackingList<ResponseContentPart>());
         }
 

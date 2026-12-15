@@ -642,6 +642,7 @@ namespace OpenAI.Responses {
         public string CallId { get; set; }
         public BinaryData FunctionArguments { get; set; }
         public string FunctionName { get; set; }
+        public bool? IsAsync { get; set; }
         public FunctionCallStatus? Status { get; set; }
     }
     public readonly partial struct FunctionCallStatus : IEquatable<FunctionCallStatus> {
@@ -663,9 +664,11 @@ namespace OpenAI.Responses {
     public class FunctionTool : ResponseTool, IJsonModel<FunctionTool>, IPersistableModel<FunctionTool> {
         public FunctionTool() : base(default);
         public FunctionTool(string functionName, BinaryData functionParameters, bool? strictModeEnabled) : base(default);
+        public bool? AsyncEnabled { get; set; }
         public string FunctionDescription { get; set; }
         public string FunctionName { get; set; }
         public BinaryData FunctionParameters { get; set; }
+        public BinaryData OutputSchema { get; set; }
         public bool? StrictModeEnabled { get; set; }
     }
     public class GetResponseOptions : IJsonModel<GetResponseOptions>, IPersistableModel<GetResponseOptions> {

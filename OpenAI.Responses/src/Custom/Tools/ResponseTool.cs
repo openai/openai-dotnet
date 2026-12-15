@@ -13,15 +13,12 @@ public partial class ResponseTool
     // CUSTOM: Added factory method as a convenience.
     public static FunctionTool CreateFunctionTool(string functionName, BinaryData functionParameters, bool? strictModeEnabled, string functionDescription = null)
     {
-        Argument.AssertNotNull(functionName, nameof(functionName));
-
-        return new FunctionTool(
-            kind: ResponseToolKind.Function,
-            patch: default,
-            functionName: functionName,
-            functionDescription: functionDescription,
-            functionParameters: functionParameters,
-            strictModeEnabled: strictModeEnabled);
+        FunctionTool tool = new(functionName, functionParameters, strictModeEnabled);
+        if (functionDescription is not null)
+        {
+            tool.FunctionDescription = functionDescription;
+        }
+        return tool;
     }
 
     // CUSTOM: Added factory method as a convenience.

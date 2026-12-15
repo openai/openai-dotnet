@@ -26,11 +26,12 @@ namespace OpenAI.Responses
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
-        internal FunctionCallOutputResponseItem(ResponseItemKind kind, string id, in JsonPatch patch, FunctionCallOutputStatus? status, string callId, IList<ResponseContentPart> functionOutput) : base(kind, id, patch)
+        internal FunctionCallOutputResponseItem(ResponseItemKind kind, string id, in JsonPatch patch, FunctionCallOutputStatus? status, string callId, string @namespace, IList<ResponseContentPart> functionOutput) : base(kind, id, patch)
         {
             // Plugin customization: ensure initialization of collections
             Status = status;
             CallId = callId;
+            Namespace = @namespace;
             FunctionOutput = functionOutput ?? new ChangeTrackingList<ResponseContentPart>();
             Patch.SetPropagators(PropagateSet, PropagateGet);
         }
@@ -39,6 +40,8 @@ namespace OpenAI.Responses
         public FunctionCallOutputStatus? Status { get; set; }
 
         public string CallId { get; set; }
+
+        internal string Namespace { get; set; }
 
         public IList<ResponseContentPart> FunctionOutput { get; }
     }
