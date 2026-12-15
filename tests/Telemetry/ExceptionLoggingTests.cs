@@ -22,6 +22,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Telemetry;
 
+#pragma warning disable OPENAI001
+
 [NonParallelizable]
 [Category("Telemetry")]
 [Category("Smoke")]
@@ -63,7 +65,7 @@ public class ExceptionLoggingTests
         using var parent = ambient ? new Activity("caller").Start() : null;
         var options = new ClientLoggingOptions { LoggerFactory = capture.Factory };
         var source = responses ? new OpenTelemetrySource(s_endpoint, options) : new OpenTelemetrySource("model", s_endpoint, options);
-        using var scope = responses ? source.StartResponsesScope(new CreateResponseOptions { Model = "model" })
+        using var scope = responses ? source.StartResponsesScope(new ResponseCreationOptions { Model = "model" })
             : source.StartChatScope(new ChatCompletionOptions());
         Assert.That(scope, Is.Not.Null);
         Assert.That(Activity.Current, Is.SameAs(parent));
@@ -94,7 +96,7 @@ public class ExceptionLoggingTests
         };
         ActivitySource.AddActivityListener(listener);
         var source = new OpenTelemetrySource(s_endpoint, new ClientLoggingOptions { LoggerFactory = capture.Factory });
-        using var scope = source.StartResponsesScope(new CreateResponseOptions { Model = "model" });
+        using var scope = source.StartResponsesScope(new ResponseCreationOptions { Model = "model" });
         var current = Activity.Current;
         scope.RecordException(new IOException("sensitive body"));
         scope.Dispose();
@@ -125,7 +127,7 @@ public class ExceptionLoggingTests
             LoggerFactory = capture.Factory,
             EnableLogging = logging,
         });
-        using var scope = source.StartResponsesScope(new CreateResponseOptions { Model = "model" });
+        using var scope = source.StartResponsesScope(new ResponseCreationOptions { Model = "model" });
         Assert.That(scope, Is.Null);
         Assert.That(capture.Records, Is.Empty);
     }
@@ -136,7 +138,7 @@ public class ExceptionLoggingTests
         using var enabled = TestAppContextSwitchHelper.EnableOpenTelemetry();
         using var convention = TestSemanticConventionOptIn.SetLatestGenAiSemanticConvention(true);
         var source = new OpenTelemetrySource(s_endpoint, new ClientLoggingOptions { EnableLogging = true });
-        Assert.That(source.StartResponsesScope(new CreateResponseOptions { Model = "model" }), Is.Null);
+        Assert.That(source.StartResponsesScope(new ResponseCreationOptions { Model = "model" }), Is.Null);
     }
 
     [TestCase(false)]
@@ -179,7 +181,7 @@ public class ExceptionLoggingTests
         using var factory = new ThrowingLoggerFactory("is-enabled");
         var source = new OpenTelemetrySource(s_endpoint, new ClientLoggingOptions { LoggerFactory = factory });
 
-        Assert.That(source.StartResponsesScope(new CreateResponseOptions { Model = "model" }), Is.Null);
+        Assert.That(source.StartResponsesScope(new ResponseCreationOptions { Model = "model" }), Is.Null);
     }
 
     [TestCase("is-enabled")]
@@ -204,7 +206,7 @@ public class ExceptionLoggingTests
         });
 
         Assert.That(
-            () => client.CreateResponse(new CreateResponseOptions { Model = "model" }),
+            () => client.CreateResponse(new ResponseCreationOptions { Model = "model" }),
             Throws.Exception.SameAs(operationException));
     }
 
@@ -225,7 +227,7 @@ public class ExceptionLoggingTests
 
         if (responses)
         {
-            Assert.Throws<IOException>(() => client.GetResponsesClient().CreateResponse(new CreateResponseOptions { Model = "model" }));
+            Assert.Throws<IOException>(() => client.GetResponsesClient().CreateResponse(new ResponseCreationOptions { Model = "model" }));
         }
         else
         {
@@ -350,7 +352,7 @@ public class ExceptionLoggingTests
                 RetryPolicy = new ImmediateRetryPolicy(),
                 ClientLoggingOptions = logging,
             });
-            var request = new CreateResponseOptions { Model = "model", StreamingEnabled = api == "stream" };
+            var request = new ResponseCreationOptions { Model = "model", StreamingEnabled = api == "stream" };
 
             if (api == "stream")
             {
@@ -465,7 +467,7 @@ public class ExceptionLoggingTests
             var client = suppliedPipeline
                 ? new SuppliedResponsesClient(ClientPipeline.Create(options), options)
                 : new ResponsesClient(new ApiKeyCredential("not-a-key"), options);
-            var request = new CreateResponseOptions { Model = "model", StreamingEnabled = api == "stream" };
+            var request = new ResponseCreationOptions { Model = "model", StreamingEnabled = api == "stream" };
 
             if (api == "stream")
             {
@@ -520,7 +522,7 @@ public class ExceptionLoggingTests
             Transport = new MockPipelineTransport(_ => response) { ExpectSyncPipeline = false },
             ClientLoggingOptions = new ClientLoggingOptions { LoggerFactory = capture.Factory, EnableMessageLogging = false },
         });
-        var options = new CreateResponseOptions { Model = "model", StreamingEnabled = true };
+        var options = new ResponseCreationOptions { Model = "model", StreamingEnabled = true };
 
         async Task Consume()
         {
@@ -747,3 +749,5 @@ public class ExceptionLoggingTests
         throw new InvalidDataException("Invalid protobuf varint.");
     }
 }
+
+#pragma warning restore OPENAI001

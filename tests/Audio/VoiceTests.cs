@@ -10,6 +10,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Audio;
 
+#pragma warning disable OPENAI001
+
 [Category("Audio")]
 public partial class VoiceTests : OpenAIRecordedTestBase
 {
@@ -69,3 +71,5 @@ public partial class VoiceTests : OpenAIRecordedTestBase
         Assert.That(voiceRoot.GetProperty("created_at").GetInt64(), Is.GreaterThan(0));
     }
 }
+
+#pragma warning restore OPENAI001

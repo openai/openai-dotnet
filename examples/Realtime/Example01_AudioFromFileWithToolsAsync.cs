@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 namespace OpenAI.Examples;
 
 #pragma warning disable OPENAI002
+#pragma warning disable SCME0001
 
 public partial class RealtimeExamples
 {
@@ -289,3 +290,4 @@ public partial class RealtimeExamples
 }
 
 #pragma warning restore OPENAI002
+#pragma warning restore SCME0001

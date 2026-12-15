@@ -6,6 +6,8 @@ using System.Linq;
 
 namespace OpenAI.Tests.Images;
 
+#pragma warning disable OPENAI001
+
 [Parallelizable(ParallelScope.All)]
 [Category("Images")]
 [Category("Smoke")]
@@ -86,3 +88,5 @@ public class OpenAIImagesModelFactoryTests
         Assert.That(generatedImageCollection.SequenceEqual(items), Is.True);
     }
 }
+
+#pragma warning restore OPENAI001

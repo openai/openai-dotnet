@@ -11,6 +11,9 @@ using System.Text.Json;
 
 namespace OpenAI.Tests.Decisions;
 
+#pragma warning disable OPENAI001
+#pragma warning disable SCME0001
+
 [Category("Decisions")]
 [Category("Smoke")]
 public class DecisionsModelTests
@@ -456,3 +459,6 @@ public class DecisionsModelTests
     private sealed class ExternalQuestion() : DecisionsQuestion(new DecisionsQuestionKind("external_question")) { }
     private sealed class ExternalAnswer() : DecisionsAnswer(new DecisionsAnswerKind("external_answer")) { }
 }
+
+#pragma warning restore OPENAI001
+#pragma warning restore SCME0001

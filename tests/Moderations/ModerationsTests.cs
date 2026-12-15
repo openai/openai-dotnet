@@ -8,6 +8,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Moderations;
 
+#pragma warning disable OPENAI001
+
 [Category("Moderations")]
 public class ModerationsTests : OpenAIRecordedTestBase
 {
@@ -131,3 +133,5 @@ public class ModerationsTests : OpenAIRecordedTestBase
         Assert.That(moderation.Violence.ApplicableInputKinds, Is.EqualTo(ModerationApplicableInputKinds.Text | ModerationApplicableInputKinds.Image));
     }
 }
+
+#pragma warning restore OPENAI001

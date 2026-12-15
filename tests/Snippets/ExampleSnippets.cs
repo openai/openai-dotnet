@@ -49,3 +49,6 @@ public class ExampleSnippets
 public record ResponsesRequest(string Message);
 
 public record ResponsesResponse(string Response);
+
+#pragma warning restore OPENAI001
+#pragma warning restore SCME0002

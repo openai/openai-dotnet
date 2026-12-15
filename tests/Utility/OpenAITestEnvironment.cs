@@ -285,3 +285,7 @@ public class OpenAITestEnvironment : TestEnvironment
         public const string TestMode = "CLIENTMODEL_TEST_MODE";
     }
 }
+
+#pragma warning restore OPENAI001
+#pragma warning restore OPENAI002
+#pragma warning restore OPENAI003

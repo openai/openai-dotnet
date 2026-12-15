@@ -1,6 +1,8 @@
 using OpenAI;
 using OpenAI.Responses;
 
+#pragma warning disable OPENAI001
+
 var builder = WebApplication.CreateBuilder(args);
 builder.AddResponsesClient("Clients:ResponsesClient");
 
@@ -18,3 +20,5 @@ app.Run();
 public record ResponsesRequest(string Message);
 
 public record ResponsesResponse(string Response);
+
+#pragma warning restore OPENAI001

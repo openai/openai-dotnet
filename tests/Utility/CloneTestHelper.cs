@@ -8,6 +8,8 @@ using System.Reflection;
 
 namespace OpenAI.Tests;
 
+#pragma warning disable OPENAI001
+
 /// <summary>
 /// Provides utilities for testing Clone() methods on options types using reflection.
 /// Automatically populates all properties with test values and validates that cloning
@@ -560,3 +562,5 @@ internal static class CloneTestHelper
 
     #endregion
 }
+
+#pragma warning restore OPENAI001

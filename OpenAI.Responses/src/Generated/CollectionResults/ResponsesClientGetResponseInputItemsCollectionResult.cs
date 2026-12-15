@@ -18,18 +18,20 @@ namespace OpenAI.Responses
         private readonly int? _pageSizeLimit;
         private readonly string _order;
         private readonly string _afterId;
-        private readonly string _beforeId;
+#pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
+        private readonly IEnumerable<ResponsesItemIncludedProperty> _includedProperties;
+#pragma warning restore OPENAI001 // This generated code depends on experimental functionality.
         private readonly RequestOptions _options;
 
 #pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
-        public ResponsesClientGetResponseInputItemsCollectionResult(ResponsesClient client, string responseId, int? pageSizeLimit, string order, string afterId, string beforeId, RequestOptions options)
+        public ResponsesClientGetResponseInputItemsCollectionResult(ResponsesClient client, string responseId, int? pageSizeLimit, string order, string afterId, IEnumerable<ResponsesItemIncludedProperty> includedProperties, RequestOptions options)
         {
             _client = client;
             _responseId = responseId;
             _pageSizeLimit = pageSizeLimit;
             _order = order;
             _afterId = afterId;
-            _beforeId = beforeId;
+            _includedProperties = includedProperties;
             _options = options;
         }
 #pragma warning restore OPENAI001 // This generated code depends on experimental functionality.
@@ -37,7 +39,7 @@ namespace OpenAI.Responses
 #pragma warning disable SCME0001 // This generated code depends on experimental functionality.
         public override IEnumerable<ClientResult> GetRawPages()
         {
-            PipelineMessage message = _client.CreateGetResponseInputItemsRequest(_responseId, _pageSizeLimit, _order, _afterId, _beforeId, _options);
+            PipelineMessage message = _client.CreateGetResponseInputItemsRequest(_responseId, _pageSizeLimit, _order, _afterId, _includedProperties, _options);
             string nextToken = null;
             while (true)
             {
@@ -45,14 +47,14 @@ namespace OpenAI.Responses
                 yield return result;
 
                 // Plugin customization: add hasMore assignment
-                bool hasMore = ((ResponseItemCollectionPage)result).HasMore;
-                nextToken = ((ResponseItemCollectionPage)result).LastId;
+                bool hasMore = ((ResponsesItemCollectionPage)result).HasMore;
+                nextToken = ((ResponsesItemCollectionPage)result).LastId;
                 // Plugin customization: add hasMore == false check to pagination condition
                 if (string.IsNullOrEmpty(nextToken) || !hasMore)
                 {
                     yield break;
                 }
-                message = _client.CreateGetResponseInputItemsRequest(_responseId, _pageSizeLimit, _order, nextToken, _beforeId, _options);
+                message = _client.CreateGetResponseInputItemsRequest(_responseId, _pageSizeLimit, _order, nextToken, _includedProperties, _options);
             }
         }
 #pragma warning restore SCME0001 // This generated code depends on experimental functionality.
@@ -60,7 +62,7 @@ namespace OpenAI.Responses
 #pragma warning disable SCME0001 // This generated code depends on experimental functionality.
         public override ContinuationToken GetContinuationToken(ClientResult page)
         {
-            string nextPage = ((ResponseItemCollectionPage)page).LastId;
+            string nextPage = ((ResponsesItemCollectionPage)page).LastId;
             if (!string.IsNullOrEmpty(nextPage))
             {
                 return ContinuationToken.FromBytes(BinaryData.FromString(nextPage));

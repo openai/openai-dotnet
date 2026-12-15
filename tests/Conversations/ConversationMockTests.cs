@@ -87,3 +87,5 @@ public class ConversationMockTests
                 + "&include[]=web_search_call.action.sources"));
     }
 }
+
+#pragma warning restore OPENAI001

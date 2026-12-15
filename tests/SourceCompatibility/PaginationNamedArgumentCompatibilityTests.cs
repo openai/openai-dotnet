@@ -8,6 +8,8 @@ using OpenAI.Videos;
 
 namespace OpenAI.Tests.SourceCompatibility;
 
+#pragma warning disable OPENAI001
+
 public class PaginationNamedArgumentCompatibilityTests
 {
     [Test]
@@ -55,3 +57,5 @@ public class PaginationNamedArgumentCompatibilityTests
         _ = videoClient.GetVideosAsync(limit: null, order: null, after: null, options: null);
     }
 }
+
+#pragma warning restore OPENAI001

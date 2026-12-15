@@ -38,8 +38,8 @@
     <!-- Disable unused fields warnings -->
     <NoWarn>$(NoWarn);0169</NoWarn>
 
-    <!-- Disable warnings for experimental APIs -->
-    <NoWarn>$(NoWarn);OPENAI001;OPENAI002;SCME0001</NoWarn>
+    <!-- Disable warnings for experimental APIs in the SDK project only -->
+    <NoWarn Condition="'$(MSBuildProjectName)' == 'OpenAI'">$(NoWarn);OPENAI001;OPENAI002;SCME0001</NoWarn>
 
     <!-- Enable AOT for compatible target frameworks -->
     <IsAotCompatible Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net7.0'))">true</IsAotCompatible>
@@ -108,10 +108,7 @@
     <!-- SourceLink is not needed for test/example projects -->
     <EnableSourceLink>false</EnableSourceLink>
 
-    <!--
-      Reset the base ignores and reset to ignore XML doc comments
-      on test types and members and experimental APIs.
-    -->
-    <NoWarn>CS1591;OPENAI001;OPENAI002;SCME0001</NoWarn>
+    <!-- Reset the base ignores to only ignore missing XML doc comments. -->
+    <NoWarn>CS1591</NoWarn>
   </PropertyGroup>
 </Project>

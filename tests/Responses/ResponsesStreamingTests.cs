@@ -14,6 +14,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Responses;
 
+#pragma warning disable OPENAI001
+
 [Parallelizable(ParallelScope.All)]
 [Category("Responses")]
 [Category("Smoke")]
@@ -65,7 +67,7 @@ public class ResponsesStreamingTests
         AsyncStreamingResult<StreamingResponseUpdate> result = overload switch
         {
             CreateOverload.Options => await client.CreateResponseStreamingAsync(
-                new CreateResponseOptions("mock", [ResponseItem.CreateUserMessageItem("hello")]) { StreamingEnabled = true }),
+                new ResponseCreationOptions("mock", [ResponseItem.CreateUserMessageItem("hello")]) { StreamingEnabled = true }),
             CreateOverload.InputItems => await client.CreateResponseStreamingAsync("mock", [ResponseItem.CreateUserMessageItem("hello")]),
             _ => await client.CreateResponseStreamingAsync("mock", "hello"),
         };
@@ -94,7 +96,7 @@ public class ResponsesStreamingTests
         ResponsesClient client = CreateClient(server);
 
         await using AsyncStreamingResult<StreamingResponseUpdate> result = useOptions
-            ? await client.GetResponseStreamingAsync(new GetResponseOptions("resp_1") { StreamingEnabled = true, StartingAfter = 2 })
+            ? await client.GetResponseStreamingAsync("resp_1", new ResponseRetrievalOptions() { StreamingEnabled = true, StartingAfterSequenceNumber = 2 })
             : await client.GetResponseStreamingAsync("resp_1");
 
         Assert.That(server.RequestCount, Is.EqualTo(1));
@@ -322,3 +324,5 @@ public class ResponsesStreamingTests
         }
     }
 }
+
+#pragma warning restore OPENAI001

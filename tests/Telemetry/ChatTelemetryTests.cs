@@ -16,6 +16,8 @@ using static OpenAI.Tests.Telemetry.TestMeterListener;
 
 namespace OpenAI.Tests.Telemetry;
 
+#pragma warning disable OPENAI001
+
 [TestFixture]
 [NonParallelizable]
 [Category("Telemetry")]
@@ -390,3 +392,5 @@ public class ChatTelemetryTests
         return ModelReaderWriter.Read<ChatCompletion>(completion);
     }
 }
+
+#pragma warning restore OPENAI001

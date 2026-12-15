@@ -683,3 +683,6 @@ public class RealtimeUnitTests
         return (Uri)field.GetValue(client);
     }
 }
+
+#pragma warning restore OPENAI001
+#pragma warning restore OPENAI002

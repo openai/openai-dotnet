@@ -7,6 +7,9 @@ using System.Text.Json;
 
 namespace OpenAI.Tests.Chat;
 
+#pragma warning disable OPENAI001
+#pragma warning disable SCME0001
+
 [Category("Chat")]
 public class ChatCompletionOptionTests
 {
@@ -72,3 +75,6 @@ public class ChatCompletionOptionTests
         });
     }
 }
+
+#pragma warning restore OPENAI001
+#pragma warning restore SCME0001

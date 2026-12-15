@@ -473,3 +473,5 @@ public class RealtimeToolTests : RealtimeTestFixtureBase
         return setupUpdates;
     }
 }
+
+#pragma warning restore OPENAI002

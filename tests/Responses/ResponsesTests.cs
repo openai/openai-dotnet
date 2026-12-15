@@ -19,6 +19,7 @@ using System.Threading.Tasks;
 namespace OpenAI.Tests.Responses;
 
 #pragma warning disable OPENAI001
+#pragma warning disable SCME0001
 
 [Category("Responses")]
 public partial class ResponsesTests : OpenAIRecordedTestBase
@@ -121,7 +122,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
 
         ResponsesClient client = GetProxiedResponsesClient();
 
-        CreateResponseOptions options = new(
+        ResponseCreationOptions options = new(
             TestModel.Responses,
             [ResponseItem.CreateUserMessageItem("What are token log probabilities?")])
         {
@@ -130,7 +131,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
 
         if (includeLogProbabilities)
         {
-            options.IncludedProperties.Add(IncludedResponseProperty.MessageOutputTextLogProbabilities);
+            options.IncludedProperties.Add(ResponsesIncludedProperty.MessageOutputTextLogProbabilities);
             options.TopLogProbabilityCount = topLogProbabilityCount;
         }
 
@@ -220,7 +221,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
     {
         ResponsesClient client = GetProxiedResponsesClient();
 
-        CreateResponseOptions options = new(
+        ResponseCreationOptions options = new(
             model,
             [
                 ResponseItem.CreateUserMessageItem(
@@ -271,7 +272,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
 
         ResponsesClient client = GetProxiedResponsesClient();
 
-        CreateResponseOptions options = new("gpt-5.5", [ResponseItem.CreateUserMessageItem("Hello, world!")])
+        ResponseCreationOptions options = new("gpt-5.5", [ResponseItem.CreateUserMessageItem("Hello, world!")])
         {
             PromptCacheKey = expectedPromptCacheKey,
             PromptCacheRetentionPolicy = expectedPromptCacheRetentionPolicy,
@@ -292,7 +293,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
         ResponsesClient client = GetProxiedResponsesClient();
 
         List<ResponseItem> inputItems = [ResponseItem.CreateUserMessageItem("What is the best ice cream flavor: Chocolate or vanilla?")];
-        CreateResponseOptions options = new("gpt-5.6", inputItems)
+        ResponseCreationOptions options = new("gpt-5.6", inputItems)
         {
             ReasoningOptions = new()
             {
@@ -305,7 +306,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
         if (isStateless)
         {
             // This property is technically no longer needed; `encrypted_content` is included by default.
-            options.IncludedProperties.Add(IncludedResponseProperty.ReasoningEncryptedContent);
+            options.IncludedProperties.Add(ResponsesIncludedProperty.ReasoningEncryptedContent);
         }
 
         // First turn.
@@ -364,7 +365,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
         ResponsesClient client = GetProxiedResponsesClient();
 
         List<ResponseItem> inputItems = [ResponseItem.CreateUserMessageItem("What is the best ice cream flavor: Chocolate or vanilla?")];
-        CreateResponseOptions options = new("gpt-5.6", inputItems)
+        ResponseCreationOptions options = new("gpt-5.6", inputItems)
         {
             ReasoningOptions = new()
             {
@@ -428,7 +429,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
     {
         ResponsesClient client = GetProxiedResponsesClient();
         List<ResponseItem> inputItems = [ResponseItem.CreateUserMessageItem("What is the best ice cream flavor: Chocolate or vanilla?")];
-        CreateResponseOptions options = new("gpt-5.6", inputItems);
+        ResponseCreationOptions options = new("gpt-5.6", inputItems);
         ResponseResult response = await client.CreateResponseAsync(options);
 
         Assert.That(response.Usage, Is.Not.Null);
@@ -452,7 +453,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
             = ResponseContentPart.CreateInputTextPart("Hello, responses!");
         ResponseItem inputItem = ResponseItem.CreateUserMessageItem([contentPart]);
 
-        CreateResponseOptions options = new(model, [inputItem])
+        ResponseCreationOptions options = new(model, [inputItem])
         {
             TruncationMode = ResponseTruncationMode.Auto,
             StreamingEnabled = true,
@@ -473,7 +474,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
 
         async Task RetrieveThatResponseAsync()
         {
-            ResponseResult retrievedResponse = await client.GetResponseAsync(new GetResponseOptions(response.Id));
+            ResponseResult retrievedResponse = await client.GetResponseAsync(response.Id);
             Assert.That(retrievedResponse.Id, Is.EqualTo(response.Id));
         }
 
@@ -490,7 +491,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
     {
         ResponsesClient client = GetProxiedResponsesClient();
 
-        CreateResponseOptions options = new(TestModel.Responses, [ResponseItem.CreateUserMessageItem("Hello, model!")])
+        ResponseCreationOptions options = new(TestModel.Responses, [ResponseItem.CreateUserMessageItem("Hello, model!")])
         {
             StoredOutputEnabled = false,
         };
@@ -498,7 +499,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
         ResponseResult response = await client.CreateResponseAsync(options);
 
         Assert.That(
-            async () => await client.GetResponseAsync(new GetResponseOptions(response.Id)),
+            async () => await client.GetResponseAsync(response.Id),
             Throws.TypeOf<ClientResultException>()
                 .With.Message.Contains("not found"));
     }
@@ -529,7 +530,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
             Assert.That(conversation.Metadata["topic"], Is.EqualTo("test"));
 
             // Create a response using the conversation by adding a new user message.
-            CreateResponseOptions firstTurnOptions = new CreateResponseOptions(TestModel.Responses, [ResponseItem.CreateUserMessageItem(expectedUserMessage)])
+            ResponseCreationOptions firstTurnOptions = new ResponseCreationOptions(TestModel.Responses, [ResponseItem.CreateUserMessageItem(expectedUserMessage)])
             {
                 ConversationOptions = new(conversationId),
             };
@@ -577,7 +578,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
         ResponsesClient client = GetProxiedResponsesClient();
 
         MessageResponseItem message = ResponseItem.CreateUserMessageItem("Using a comprehensive evaluation of popular media in the 1970s and 1980s, what were the most common sci-fi themes?");
-        CreateResponseOptions options = new(TestModel.Responses, [message])
+        ResponseCreationOptions options = new(TestModel.Responses, [message])
         {
             ServiceTier = ResponseServiceTier.Default,
         };
@@ -600,7 +601,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
         Assert.That(response.GetOutputText().ToLower(), Does.EndWith("more text!"));
 
         response = await client.CreateResponseAsync(
-            new CreateResponseOptions(TestModel.Responses, [ResponseItem.CreateUserMessageItem("How's the weather?")])
+            new ResponseCreationOptions(TestModel.Responses, [ResponseItem.CreateUserMessageItem("How's the weather?")])
             {
                 Tools =
                 {
@@ -726,7 +727,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
         const string userMessage = "Hello, model!";
         messages.Add(ResponseItem.CreateUserMessageItem(userMessage));
 
-        CreateResponseOptions options = new(TestModel.Responses, messages);
+        ResponseCreationOptions options = new(TestModel.Responses, messages);
 
         if (instructionMethod == ResponsesTestInstructionMethod.InstructionsProperty)
         {
@@ -742,7 +743,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
         Assert.That((response.OutputItems[0] as MessageResponseItem).Content, Is.Not.Null.And.Not.Empty);
         Assert.That((response.OutputItems[0] as MessageResponseItem).Content[0].Text, Does.StartWith("Arr, matey"));
 
-        ResponseResult retrievedResponse = await client.GetResponseAsync(new GetResponseOptions(response.Id));
+        ResponseResult retrievedResponse = await client.GetResponseAsync(response.Id);
         Assert.That((retrievedResponse?.OutputItems?.FirstOrDefault() as MessageResponseItem)?.Content?.FirstOrDefault()?.Text, Does.StartWith("Arr, matey"));
 
         if (instructionMethod == ResponsesTestInstructionMethod.InstructionsProperty)
@@ -801,7 +802,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
         ResponsesClient client = GetProxiedResponsesClient();
 
         ResponseResult response = await client.CreateResponseAsync(
-            new CreateResponseOptions(modelName, [ResponseItem.CreateUserMessageItem("Write a JSON document with a list of five animals")])
+            new ResponseCreationOptions(modelName, [ResponseItem.CreateUserMessageItem("Write a JSON document with a list of five animals")])
             {
                 TextOptions = new ResponseTextOptions()
                 {
@@ -847,7 +848,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
         ResponsesClient client = GetProxiedResponsesClient();
 
         ResponseResult response = await client.CreateResponseAsync(
-            new CreateResponseOptions(TestModel.Responses, [ResponseItem.CreateUserMessageItem("Write three haikus about tropical fruit")])
+            new ResponseCreationOptions(TestModel.Responses, [ResponseItem.CreateUserMessageItem("Write three haikus about tropical fruit")])
             {
                 MaxOutputTokenCount = 20,
             });
@@ -868,7 +869,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
         ResponseToolChoice toolChoice
             = new ResponseFunctionToolChoice(s_GetWeatherAtLocationToolName);
 
-        CreateResponseOptions options = new(TestModel.Responses, [ResponseItem.CreateUserMessageItem("What should I wear for the weather in San Francisco, CA?")])
+        ResponseCreationOptions options = new(TestModel.Responses, [ResponseItem.CreateUserMessageItem("What should I wear for the weather in San Francisco, CA?")])
         {
             Tools = { s_GetWeatherAtLocationTool },
             ToolChoice = toolChoice,
@@ -893,7 +894,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
     {
         ResponsesClient client = GetProxiedResponsesClient();
 
-        CreateResponseOptions createOptions = new("gpt-4.1-mini", [ResponseItem.CreateUserMessageItem("Tell me a bedtime story.")])
+        ResponseCreationOptions createOptions = new("gpt-4.1-mini", [ResponseItem.CreateUserMessageItem("Tell me a bedtime story.")])
         {
             BackgroundModeEnabled = true,
             StreamingEnabled = true,
@@ -926,13 +927,13 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
         Assert.That(retrievedResponse.BackgroundModeEnabled, Is.True);
 
         // Now try continuing the stream.
-        GetResponseOptions getOptions = new(queuedResponseId)
+        ResponseRetrievalOptions retrievalOptions = new()
         {
-            StartingAfter = lastSequenceNumber,
+            StartingAfterSequenceNumber = lastSequenceNumber,
             StreamingEnabled = true
         };
 
-        AsyncStreamingResult<StreamingResponseUpdate> continuedUpdates = await client.GetResponseStreamingAsync(getOptions);
+        AsyncStreamingResult<StreamingResponseUpdate> continuedUpdates = await client.GetResponseStreamingAsync(queuedResponseId, retrievalOptions);
 
         ResponseResult completedResponse = null;
         int? firstContinuedSequenceNumber = null;
@@ -960,7 +961,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
     {
         ResponsesClient client = GetProxiedResponsesClient();
 
-        CreateResponseOptions options = new("gpt-4.1-mini", [ResponseItem.CreateUserMessageItem("Hello, model!")])
+        ResponseCreationOptions options = new("gpt-4.1-mini", [ResponseItem.CreateUserMessageItem("Hello, model!")])
         {
             BackgroundModeEnabled = true,
         };
@@ -990,102 +991,12 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
     }
 
     [RecordedTest]
-    public async Task CanGetInputTokenCounts()
-    {
-        ResponsesClient client = GetProxiedResponsesClient();
-
-        BinaryData inputTokensRequestBody = BinaryData.FromBytes("""
-            {
-                "model": "gpt-4o-mini",
-                "input": "Tell me a joke."
-            }
-            """u8.ToArray());
-
-        using BinaryContent requestContent = BinaryContent.Create(inputTokensRequestBody);
-        ClientResult result = await client.GetInputTokenCountAsync(requestContent, "application/json");
-
-        Assert.That(result, Is.Not.Null);
-
-        using JsonDocument responseJson = JsonDocument.Parse(result.GetRawResponse().Content.ToString());
-        JsonElement root = responseJson.RootElement;
-
-        Assert.That(root.GetProperty("object").GetString(), Is.EqualTo("response.input_tokens"));
-        Assert.That(root.GetProperty("input_tokens").GetInt32(), Is.GreaterThan(0));
-    }
-
-    [RecordedTest]
-    public async Task CanCompactConversation()
-    {
-        ResponsesClient client = GetProxiedResponsesClient();
-
-        // First, create a response to get a real assistant message for compaction.
-        ResponseResult initialResponse = await client.CreateResponseAsync(TestModel.Responses, "Create a simple landing page for a dog petting café.");
-        Assert.That(initialResponse, Is.Not.Null);
-        Assert.That(initialResponse.GetOutputText(), Is.Not.Null.And.Not.Empty);
-
-        string assistantText = initialResponse.GetOutputText();
-
-        BinaryData compactRequestBody = BinaryData.FromString($$"""
-            {
-                "model": "{{initialResponse.Model}}",
-                "input": [
-                    {
-                        "role": "user",
-                        "content": "Create a simple landing page for a dog petting café."
-                    },
-                    {
-                        "id": "{{initialResponse.OutputItems[0].Id}}",
-                        "type": "message",
-                        "status": "completed",
-                        "content": [
-                            {
-                                "type": "output_text",
-                                "text": {{JsonSerializer.Serialize(assistantText)}}
-                            }
-                        ],
-                        "role": "assistant"
-                    }
-                ]
-            }
-            """);
-
-        using BinaryContent requestContent = BinaryContent.Create(compactRequestBody);
-        ClientResult result = await client.CompactResponseAsync(requestContent, "application/json");
-
-        Assert.That(result, Is.Not.Null);
-
-        using JsonDocument responseJson = JsonDocument.Parse(result.GetRawResponse().Content.ToString());
-        JsonElement root = responseJson.RootElement;
-
-        Assert.That(root.GetProperty("object").GetString(), Is.EqualTo("response.compaction"));
-        Assert.That(root.TryGetProperty("output", out JsonElement outputElement), Is.True);
-        Assert.That(outputElement.GetArrayLength(), Is.GreaterThan(0));
-
-        // Verify that the output contains a compaction item.
-        bool hasCompactionItem = false;
-        foreach (JsonElement item in outputElement.EnumerateArray())
-        {
-            if (item.GetProperty("type").GetString() == "compaction")
-            {
-                hasCompactionItem = true;
-                Assert.That(item.TryGetProperty("encrypted_content", out _), Is.True);
-            }
-        }
-        Assert.That(hasCompactionItem, Is.True, "Expected the compaction output to contain a compaction item.");
-
-        // Verify usage information is present.
-        Assert.That(root.TryGetProperty("usage", out JsonElement usageElement), Is.True);
-        Assert.That(usageElement.GetProperty("input_tokens").GetInt32(), Is.GreaterThan(0));
-        Assert.That(usageElement.GetProperty("total_tokens").GetInt32(), Is.GreaterThan(0));
-    }
-
-    [RecordedTest]
     public async Task SingleResponseInstruction()
     {
         ResponsesClient client = GetProxiedResponsesClient();
 
         const string instructionsText = "Always begin your replies with 'Ahoy'";
-        CreateResponseOptions options = new("gpt-5", [ResponseItem.CreateUserMessageItem("Hello, model!")])
+        ResponseCreationOptions options = new("gpt-5", [ResponseItem.CreateUserMessageItem("Hello, model!")])
         {
             Instructions = instructionsText,
         };
@@ -1107,7 +1018,7 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
     {
         ResponsesClient client = GetProxiedResponsesClient();
 
-        CreateResponseOptions options = new("gpt-5", [
+        ResponseCreationOptions options = new("gpt-5", [
             ResponseItem.CreateUserMessageItem([
                 ResponseContentPart.CreateInputTextPart("Hello, model!")
             ])
@@ -1160,3 +1071,6 @@ public partial class ResponsesTests : OpenAIRecordedTestBase
             """),
         strictModeEnabled: true);
 }
+
+#pragma warning restore OPENAI001
+#pragma warning restore SCME0001

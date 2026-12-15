@@ -7,6 +7,8 @@ using System.Threading;
 
 namespace OpenAI.Tests.Audio;
 
+#pragma warning disable OPENAI001
+
 [Parallelizable(ParallelScope.All)]
 [Category("Audio")]
 [Category("Smoke")]
@@ -44,3 +46,5 @@ internal class GenerateSpeechMockTests : ClientTestBase
                 .And.Message.Contains("OPENAI_ENABLE_TTS_SSE_STREAMING"));
     }
 }
+
+#pragma warning restore OPENAI001

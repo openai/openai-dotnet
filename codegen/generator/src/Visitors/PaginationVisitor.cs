@@ -100,14 +100,6 @@ public class PaginationVisitor : ScmLibraryVisitor
             ("VectorStoreFile", "VectorStoreFileCollectionOptions", _paginationParamsToReplace)
         },
         {
-            "GetResponseInputItems",
-            ("ResponseItem", "ResponseItemCollectionOptions", _paginationParamsToReplace)
-        },
-        {
-            "GetResponseInputItemsAsync",
-            ("ResponseItem", "ResponseItemCollectionOptions", _paginationParamsToReplace)
-        },
-        {
             "GetAssistants",
             ("Assistant", "AssistantCollectionOptions", _paginationParamsToReplace)
         },

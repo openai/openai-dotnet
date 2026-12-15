@@ -7,10 +7,10 @@ namespace OpenAI.Responses;
 
 // CUSTOM: Renamed.
 [CodeGenType("CreateResponse")]
-public partial class CreateResponseOptions
+public partial class ResponseCreationOptions
 {
     // CUSTOM: Added as a convenience.
-    public CreateResponseOptions(string model, IEnumerable<ResponseItem> inputItems) : this()
+    public ResponseCreationOptions(string model, IEnumerable<ResponseItem> inputItems) : this()
     {
         Argument.AssertNotNullOrEmpty(model, nameof(model));
         Argument.AssertNotNull(inputItems, nameof(inputItems));
@@ -45,7 +45,7 @@ public partial class CreateResponseOptions
     /// Gets or sets the list of fields to include in the response. This corresponds to the "include" property in the JSON representation.
     /// </summary>
     [CodeGenMember("Include")]
-    public IList<IncludedResponseProperty> IncludedProperties { get; }
+    public IList<ResponsesIncludedProperty> IncludedProperties { get; }
 
     // CUSTOM: Renamed.
     /// <summary>

@@ -9,6 +9,8 @@ using System.Reflection;
 
 namespace OpenAI.Tests.Miscellaneous;
 
+#pragma warning disable OPENAI002
+
 public class ClientTests
 {
     /// <summary>
@@ -154,3 +156,5 @@ public class ClientTests
         throw new InvalidOperationException($"Could not create an instance of {clientType.Name} with available constructors");
     }
 }
+
+#pragma warning restore OPENAI002

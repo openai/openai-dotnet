@@ -16,6 +16,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Realtime;
 
+#pragma warning disable OPENAI002
+
 /// <summary>Verifies audio and raw-command sending behavior in realtime sessions.</summary>
 [Category("Smoke")]
 public class RealtimeAudioSendTests
@@ -536,3 +538,5 @@ public class RealtimeAudioSendTests
         public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     }
 }
+
+#pragma warning restore OPENAI002

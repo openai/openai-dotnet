@@ -6,6 +6,8 @@ using System.Linq;
 
 namespace OpenAI.Tests.Files;
 
+#pragma warning disable OPENAI001
+
 [Parallelizable(ParallelScope.All)]
 [Category("Files")]
 [Category("Smoke")]
@@ -195,3 +197,5 @@ public class OpenAIFilesModelFactoryTests
         Assert.That(openAIFileCollection.SequenceEqual(items), Is.True);
     }
 }
+
+#pragma warning restore OPENAI001

@@ -9,6 +9,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Decisions;
 
+#pragma warning disable OPENAI001
+
 [Category("Decisions")]
 public class DecisionsTests : OpenAIRecordedTestBase
 {
@@ -465,3 +467,5 @@ public class DecisionsTests : OpenAIRecordedTestBase
         Assert.That(answer!.Probability, Is.GreaterThan(0.5));
     }
 }
+
+#pragma warning restore OPENAI001

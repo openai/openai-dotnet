@@ -92,3 +92,5 @@ public class RealtimeTestFixtureBase : OpenAIRecordedTestBase
         Console.WriteLine($"{prefix}{rawMessage}");
     }
 }
+
+#pragma warning restore OPENAI002

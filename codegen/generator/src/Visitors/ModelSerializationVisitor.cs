@@ -46,7 +46,7 @@ public class ModelSerializationVisitor : ScmLibraryVisitor
     protected override MethodProvider VisitMethod(MethodProvider method)
     {
         if (method.Signature.Name is ("PropagateGet" or "PropagateSet")
-            && method.EnclosingType.Name is ("CreateResponseOptions" or "ResponseResult" or "InternalTokenCountsBody")
+            && method.EnclosingType.Name is ("ResponseCreationOptions" or "ResponseResult" or "InternalTokenCountsBody")
             && method.BodyStatements is not null)
         {
             foreach (var statement in method.BodyStatements.OfType<IfStatement>())

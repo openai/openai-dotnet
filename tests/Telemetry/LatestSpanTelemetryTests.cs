@@ -17,6 +17,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Telemetry;
 
+#pragma warning disable OPENAI001
+
 [TestFixture]
 [NonParallelizable]
 [Category("Telemetry")]
@@ -499,7 +501,7 @@ public class LatestSpanTelemetryTests
         }
     }
 
-    private static CreateResponseOptions Options(bool streaming = false)
+    private static ResponseCreationOptions Options(bool streaming = false)
         => new("request-model", [ResponseItem.CreateUserMessageItem("sensitive input")])
         {
             StreamingEnabled = streaming,
@@ -635,3 +637,5 @@ public class LatestSpanTelemetryTests
             => ValueTask.FromException<int>(new IOException("sensitive read failure"));
     }
 }
+
+#pragma warning restore OPENAI001

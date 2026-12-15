@@ -30,6 +30,7 @@ namespace OpenAILibraryPlugin
             AddVisitor(new ModelDirectoryVisitor());
             AddVisitor(new ResponsesDirectoryVisitor());
             AddVisitor(new PaginationVisitor());
+            AddVisitor(new ProtocolMethodVisitor());
             AddVisitor(new MetadataQueryParamVisitor());
             AddVisitor(new ProtocolModelVisitor());
             AddVisitor(new ItemsPropertyVisitor());

@@ -14,6 +14,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Batch;
 
+#pragma warning disable OPENAI001
+
 [Category("Batch")]
 [TestFixture(true)]
 [TestFixture(false)]
@@ -333,3 +335,5 @@ public class BatchTests : OpenAIRecordedTestBase
         Assert.That(job.CreatedOn, Is.GreaterThan(s_2024));
     }
 }
+
+#pragma warning restore OPENAI001

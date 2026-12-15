@@ -33,3 +33,5 @@ public partial class ContainerMockTests
         Assert.That(deserializedPolicy.Duration, Is.EqualTo(TimeSpan.FromMinutes(20)));
     }
 }
+
+#pragma warning restore OPENAI001

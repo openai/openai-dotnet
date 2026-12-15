@@ -12,6 +12,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Audio;
 
+#pragma warning disable OPENAI001
+
 [Category("Audio")]
 public partial class TranscriptionTests : OpenAIRecordedTestBase
 {
@@ -656,3 +658,5 @@ public partial class TranscriptionTests : OpenAIRecordedTestBase
         }
     }
 }
+
+#pragma warning restore OPENAI001

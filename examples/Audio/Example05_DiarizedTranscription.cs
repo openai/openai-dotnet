@@ -5,6 +5,8 @@ using System.IO;
 
 namespace OpenAI.Examples;
 
+#pragma warning disable OPENAI001
+
 public partial class AudioExamples
 {
     [Test]
@@ -61,3 +63,5 @@ public partial class AudioExamples
         }
     }
 }
+
+#pragma warning restore OPENAI001

@@ -12,6 +12,8 @@ using static OpenAI.Telemetry.OpenTelemetryConstants;
 
 namespace OpenAI.Telemetry;
 
+#pragma warning disable OPENAI001
+
 internal partial class OpenTelemetryScope : IDisposable
 {
     private static readonly ActivitySource s_chatSource = new ActivitySource("OpenAI.ChatClient");
@@ -117,7 +119,7 @@ internal partial class OpenTelemetryScope : IDisposable
         string operationName,
         string serverAddress,
         int serverPort,
-        CreateResponseOptions options,
+        ResponseCreationOptions options,
         string providerAttributeKey,
         bool useLatestSemanticConventions,
         bool streaming = false,
@@ -357,7 +359,7 @@ internal partial class OpenTelemetryScope : IDisposable
         }
     }
 
-    private void RecordResponsesRequestAttributes(CreateResponseOptions options, bool useLatestSemanticConventions)
+    private void RecordResponsesRequestAttributes(ResponseCreationOptions options, bool useLatestSemanticConventions)
     {
         if (_activity?.IsAllDataRequested != true)
         {
@@ -622,3 +624,5 @@ internal partial class OpenTelemetryScope : IDisposable
         }
     }
 }
+
+#pragma warning restore OPENAI001

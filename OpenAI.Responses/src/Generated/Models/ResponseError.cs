@@ -14,22 +14,26 @@ namespace OpenAI.Responses
     {
         [Experimental("SCME0001")]
         private JsonPatch _patch;
+        private string _kind;
+        private bool _kindIsDefined;
+        private string _code;
+        private bool _codeIsDefined;
+        private string _message;
+        private bool _messageIsDefined;
+        private string _param;
+        private bool _paramIsDefined;
 
-        internal ResponseError(ResponseErrorCode code, string message, string @param, string kind)
+        public ResponseError()
         {
-            Code = code;
-            Message = message;
-            Param = @param;
-            Kind = kind;
         }
 
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
-        internal ResponseError(ResponseErrorCode code, string message, string @param, string kind, in JsonPatch patch)
+        internal ResponseError(string kind, string code, string message, string @param, in JsonPatch patch)
         {
-            Code = code;
-            Message = message;
-            Param = @param;
-            Kind = kind;
+            _kind = kind;
+            _code = code;
+            _message = message;
+            _param = @param;
             _patch = patch;
         }
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
@@ -39,12 +43,56 @@ namespace OpenAI.Responses
         [Experimental("SCME0001")]
         public ref JsonPatch Patch => ref _patch;
 
-        public ResponseErrorCode Code { get; set; }
+        public string Kind
+        {
+            get
+            {
+                return _kind;
+            }
+            set
+            {
+                _kind = value;
+                _kindIsDefined = true;
+            }
+        }
 
-        public string Message { get; set; }
+        public string Code
+        {
+            get
+            {
+                return _code;
+            }
+            set
+            {
+                _code = value;
+                _codeIsDefined = true;
+            }
+        }
 
-        public string Param { get; set; }
+        public string Message
+        {
+            get
+            {
+                return _message;
+            }
+            set
+            {
+                _message = value;
+                _messageIsDefined = true;
+            }
+        }
 
-        public string Kind { get; set; }
+        public string Param
+        {
+            get
+            {
+                return _param;
+            }
+            set
+            {
+                _param = value;
+                _paramIsDefined = true;
+            }
+        }
     }
 }

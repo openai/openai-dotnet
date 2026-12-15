@@ -378,41 +378,6 @@ namespace OpenAI.Responses {
         public string Filename { get; set; }
         public int StartIndex { get; set; }
     }
-    public class CreateResponseOptions : IJsonModel<CreateResponseOptions>, IPersistableModel<CreateResponseOptions> {
-        public CreateResponseOptions();
-        public CreateResponseOptions(string model, IEnumerable<ResponseItem> inputItems);
-        public bool? BackgroundModeEnabled { get; set; }
-        public ResponseConversationOptions ConversationOptions { get; set; }
-        [Obsolete("This property is obsolete. Use the SafetyIdentifier and PromptCacheKey properties instead.")]
-        public string EndUserId { get; set; }
-        public IList<IncludedResponseProperty> IncludedProperties { get; }
-        public IList<ResponseItem> InputItems { get; }
-        public string Instructions { get; set; }
-        public int? MaxOutputTokenCount { get; set; }
-        public int? MaxToolCallCount { get; set; }
-        public IDictionary<string, string> Metadata { get; }
-        public string Model { get; set; }
-        public bool? ParallelToolCallsEnabled { get; set; }
-        [Serialization.JsonIgnore]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        public ref JsonPatch Patch { get; }
-        public string PreviousResponseId { get; set; }
-        public string PromptCacheKey { get; set; }
-        public ResponsePromptCacheRetentionPolicy? PromptCacheRetentionPolicy { get; set; }
-        public ResponseReasoningOptions ReasoningOptions { get; set; }
-        public string SafetyIdentifier { get; set; }
-        public ResponseServiceTier? ServiceTier { get; set; }
-        public bool? StoredOutputEnabled { get; set; }
-        public bool? StreamingEnabled { get; set; }
-        public float? Temperature { get; set; }
-        public ResponseTextOptions TextOptions { get; set; }
-        public ResponseToolChoice ToolChoice { get; set; }
-        public IList<ResponseTool> Tools { get; }
-        public int? TopLogProbabilityCount { get; set; }
-        public float? TopP { get; set; }
-        public ResponseTruncationMode? TruncationMode { get; set; }
-        public static implicit operator BinaryContent(CreateResponseOptions createResponseOptions);
-    }
     public class CustomMcpToolCallApprovalPolicy : IJsonModel<CustomMcpToolCallApprovalPolicy>, IPersistableModel<CustomMcpToolCallApprovalPolicy> {
         [Serialization.JsonIgnore]
         [EditorBrowsable(EditorBrowsableState.Never)]
@@ -668,18 +633,6 @@ namespace OpenAI.Responses {
         public BinaryData FunctionParameters { get; set; }
         public bool? StrictModeEnabled { get; set; }
     }
-    public class GetResponseOptions : IJsonModel<GetResponseOptions>, IPersistableModel<GetResponseOptions> {
-        public GetResponseOptions();
-        public GetResponseOptions(string responseId);
-        public IList<IncludedResponseProperty> IncludedProperties { get; set; }
-        public bool? IncludeObfuscation { get; set; }
-        [Serialization.JsonIgnore]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        public ref JsonPatch Patch { get; }
-        public string ResponseId { get; set; }
-        public int? StartingAfter { get; set; }
-        public bool? StreamingEnabled { get; set; }
-    }
     public class ImageGenerationCallResponseItem : ResponseItem, IJsonModel<ImageGenerationCallResponseItem>, IPersistableModel<ImageGenerationCallResponseItem> {
         public ImageGenerationCallResponseItem() : base(default);
         public ImageGenerationCallResponseItem(BinaryData imageResultBytes) : base(default);
@@ -841,27 +794,6 @@ namespace OpenAI.Responses {
         public override readonly int GetHashCode();
         public static bool operator ==(ImageGenerationToolSize left, ImageGenerationToolSize right);
         public static bool operator !=(ImageGenerationToolSize left, ImageGenerationToolSize right);
-        public override readonly string ToString();
-    }
-    public readonly partial struct IncludedResponseProperty : IEquatable<IncludedResponseProperty> {
-        public IncludedResponseProperty(string value);
-        public static IncludedResponseProperty CodeInterpreterCallOutputs { get; }
-        public static IncludedResponseProperty ComputerCallOutputImageUri { get; }
-        public static IncludedResponseProperty FileSearchCallResults { get; }
-        public static IncludedResponseProperty MessageInputImageUri { get; }
-        public static IncludedResponseProperty MessageOutputTextLogProbabilities { get; }
-        public static IncludedResponseProperty ReasoningEncryptedContent { get; }
-        public static IncludedResponseProperty WebSearchCallActionSources { get; }
-        public static IncludedResponseProperty WebSearchCallResults { get; }
-        public readonly bool Equals(IncludedResponseProperty other);
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        public override readonly bool Equals(object obj);
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        public override readonly int GetHashCode();
-        public static bool operator ==(IncludedResponseProperty left, IncludedResponseProperty right);
-        public static implicit operator IncludedResponseProperty(string value);
-        public static implicit operator IncludedResponseProperty?(string value);
-        public static bool operator !=(IncludedResponseProperty left, IncludedResponseProperty right);
         public override readonly string ToString();
     }
     public class McpTool : ResponseTool, IJsonModel<McpTool>, IPersistableModel<McpTool> {
@@ -1139,6 +1071,41 @@ namespace OpenAI.Responses {
         [EditorBrowsable(EditorBrowsableState.Never)]
         public ref JsonPatch Patch { get; }
     }
+    public class ResponseCreationOptions : IJsonModel<ResponseCreationOptions>, IPersistableModel<ResponseCreationOptions> {
+        public ResponseCreationOptions();
+        public ResponseCreationOptions(string model, IEnumerable<ResponseItem> inputItems);
+        public bool? BackgroundModeEnabled { get; set; }
+        public ResponseConversationOptions ConversationOptions { get; set; }
+        [Obsolete("This property is obsolete. Use the SafetyIdentifier and PromptCacheKey properties instead.")]
+        public string EndUserId { get; set; }
+        public IList<ResponsesIncludedProperty> IncludedProperties { get; }
+        public IList<ResponseItem> InputItems { get; }
+        public string Instructions { get; set; }
+        public int? MaxOutputTokenCount { get; set; }
+        public int? MaxToolCallCount { get; set; }
+        public IDictionary<string, string> Metadata { get; }
+        public string Model { get; set; }
+        public bool? ParallelToolCallsEnabled { get; set; }
+        [Serialization.JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public ref JsonPatch Patch { get; }
+        public string PreviousResponseId { get; set; }
+        public string PromptCacheKey { get; set; }
+        public ResponsePromptCacheRetentionPolicy? PromptCacheRetentionPolicy { get; set; }
+        public ResponseReasoningOptions ReasoningOptions { get; set; }
+        public string SafetyIdentifier { get; set; }
+        public ResponseServiceTier? ServiceTier { get; set; }
+        public bool? StoredOutputEnabled { get; set; }
+        public bool? StreamingEnabled { get; set; }
+        public float? Temperature { get; set; }
+        public ResponseTextOptions TextOptions { get; set; }
+        public ResponseToolChoice ToolChoice { get; set; }
+        public IList<ResponseTool> Tools { get; }
+        public int? TopLogProbabilityCount { get; set; }
+        public float? TopP { get; set; }
+        public ResponseTruncationMode? TruncationMode { get; set; }
+        public static implicit operator BinaryContent(ResponseCreationOptions responseCreationOptions);
+    }
     public class ResponseCustomToolChoice : ResponseToolChoiceObject, IJsonModel<ResponseCustomToolChoice>, IPersistableModel<ResponseCustomToolChoice> {
         public ResponseCustomToolChoice() : base(default);
         public ResponseCustomToolChoice(string toolName) : base(default);
@@ -1155,7 +1122,7 @@ namespace OpenAI.Responses {
         public static explicit operator ResponseDeletionResult(ClientResult result);
     }
     public class ResponseError : IJsonModel<ResponseError>, IPersistableModel<ResponseError> {
-        public ResponseErrorCode Code { get; set; }
+        public string Code { get; set; }
         public string Kind { get; set; }
         public string Message { get; set; }
         public string Param { get; set; }
@@ -1282,45 +1249,6 @@ namespace OpenAI.Responses {
         public static MessageResponseItem CreateUserMessageItem(string inputTextContent);
         public static WebSearchCallResponseItem CreateWebSearchCallItem();
         public static explicit operator ResponseItem(ClientResult result);
-    }
-    public class ResponseItemCollectionOptions : IJsonModel<ResponseItemCollectionOptions>, IPersistableModel<ResponseItemCollectionOptions> {
-        public ResponseItemCollectionOptions();
-        public ResponseItemCollectionOptions(string responseId);
-        public string AfterId { get; set; }
-        public string BeforeId { get; set; }
-        public ResponseItemCollectionOrder? Order { get; set; }
-        public int? PageSizeLimit { get; set; }
-        [Serialization.JsonIgnore]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        public ref JsonPatch Patch { get; }
-        public string ResponseId { get; set; }
-    }
-    public readonly partial struct ResponseItemCollectionOrder : IEquatable<ResponseItemCollectionOrder> {
-        public ResponseItemCollectionOrder(string value);
-        public static ResponseItemCollectionOrder Ascending { get; }
-        public static ResponseItemCollectionOrder Descending { get; }
-        public readonly bool Equals(ResponseItemCollectionOrder other);
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        public override readonly bool Equals(object obj);
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        public override readonly int GetHashCode();
-        public static bool operator ==(ResponseItemCollectionOrder left, ResponseItemCollectionOrder right);
-        public static implicit operator ResponseItemCollectionOrder(string value);
-        public static implicit operator ResponseItemCollectionOrder?(string value);
-        public static bool operator !=(ResponseItemCollectionOrder left, ResponseItemCollectionOrder right);
-        public override readonly string ToString();
-    }
-    public class ResponseItemCollectionPage : IJsonModel<ResponseItemCollectionPage>, IPersistableModel<ResponseItemCollectionPage> {
-        public IList<ResponseItem> Data { get; }
-        public string FirstId { get; set; }
-        public bool HasMore { get; set; }
-        public string LastId { get; set; }
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        public string Object { get; set; }
-        [Serialization.JsonIgnore]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        public ref JsonPatch Patch { get; }
-        public static explicit operator ResponseItemCollectionPage(ClientResult result);
     }
     public readonly partial struct ResponseItemKind : IEquatable<ResponseItemKind> {
         public ResponseItemKind(string value);
@@ -1504,6 +1432,15 @@ namespace OpenAI.Responses {
         public string GetOutputText();
         public static explicit operator ResponseResult(ClientResult result);
     }
+    public class ResponseRetrievalOptions : IJsonModel<ResponseRetrievalOptions>, IPersistableModel<ResponseRetrievalOptions> {
+        public IList<ResponsesIncludedProperty> IncludedProperties { get; }
+        [Serialization.JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public ref JsonPatch Patch { get; }
+        public int? StartingAfterSequenceNumber { get; set; }
+        public bool? StreamingEnabled { get; set; }
+        public bool? StreamObfuscationEnabled { get; set; }
+    }
     public class ResponsesClient {
         protected ResponsesClient();
         public ResponsesClient(ResponsesClientSettings settings);
@@ -1515,45 +1452,41 @@ namespace OpenAI.Responses {
         public ResponsesClient(string apiKey);
         public virtual Uri Endpoint { get; }
         public ClientPipeline Pipeline { get; }
-        public virtual ClientResult CancelResponse(string responseId, RequestOptions options);
+        public virtual ClientResult CancelResponse(string responseId, RequestOptions requestOptions);
         public virtual ClientResult<ResponseResult> CancelResponse(string responseId, CancellationToken cancellationToken = default);
-        public virtual Task<ClientResult> CancelResponseAsync(string responseId, RequestOptions options);
+        public virtual Task<ClientResult> CancelResponseAsync(string responseId, RequestOptions requestOptions);
         public virtual Task<ClientResult<ResponseResult>> CancelResponseAsync(string responseId, CancellationToken cancellationToken = default);
-        public virtual ClientResult CompactResponse(BinaryContent content, string contentType, RequestOptions options = null);
-        public virtual Task<ClientResult> CompactResponseAsync(BinaryContent content, string contentType, RequestOptions options = null);
-        public virtual ClientResult<ResponseResult> CreateResponse(CreateResponseOptions options, CancellationToken cancellationToken = default);
-        public virtual ClientResult CreateResponse(BinaryContent content, RequestOptions options = null);
+        public virtual ClientResult CompactResponse(BinaryContent content, RequestOptions requestOptions);
+        public virtual Task<ClientResult> CompactResponseAsync(BinaryContent content, RequestOptions requestOptions);
+        public virtual ClientResult CountResponseInputTokens(BinaryContent content, RequestOptions requestOptions);
+        public virtual Task<ClientResult> CountResponseInputTokensAsync(BinaryContent content, RequestOptions requestOptions);
+        public virtual ClientResult<ResponseResult> CreateResponse(ResponseCreationOptions options, CancellationToken cancellationToken = default);
+        public virtual ClientResult CreateResponse(BinaryContent content, RequestOptions requestOptions);
         public virtual ClientResult<ResponseResult> CreateResponse(string model, IEnumerable<ResponseItem> inputItems, string previousResponseId = null, CancellationToken cancellationToken = default);
         public virtual ClientResult<ResponseResult> CreateResponse(string model, string userInputText, string previousResponseId = null, CancellationToken cancellationToken = default);
-        public virtual Task<ClientResult<ResponseResult>> CreateResponseAsync(CreateResponseOptions options, CancellationToken cancellationToken = default);
-        public virtual Task<ClientResult> CreateResponseAsync(BinaryContent content, RequestOptions options = null);
+        public virtual Task<ClientResult<ResponseResult>> CreateResponseAsync(ResponseCreationOptions options, CancellationToken cancellationToken = default);
+        public virtual Task<ClientResult> CreateResponseAsync(BinaryContent content, RequestOptions requestOptions);
         public virtual Task<ClientResult<ResponseResult>> CreateResponseAsync(string model, IEnumerable<ResponseItem> inputItems, string previousResponseId = null, CancellationToken cancellationToken = default);
         public virtual Task<ClientResult<ResponseResult>> CreateResponseAsync(string model, string userInputText, string previousResponseId = null, CancellationToken cancellationToken = default);
-        public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> CreateResponseStreamingAsync(CreateResponseOptions options, CancellationToken cancellationToken = default);
+        public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> CreateResponseStreamingAsync(ResponseCreationOptions options, CancellationToken cancellationToken = default);
         public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> CreateResponseStreamingAsync(string model, IEnumerable<ResponseItem> inputItems, string previousResponseId = null, CancellationToken cancellationToken = default);
         public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> CreateResponseStreamingAsync(string model, string userInputText, string previousResponseId = null, CancellationToken cancellationToken = default);
         protected virtual AsyncStreamingResult<StreamingResponseUpdate> CreateStreamingResult(PipelineResponse response, Func<Stream, CancellationToken, IAsyncEnumerable<StreamingResponseUpdate>> updateProducer, CancellationToken cancellationToken);
-        public virtual ClientResult DeleteResponse(string responseId, RequestOptions options);
+        public virtual ClientResult DeleteResponse(string responseId, RequestOptions requestOptions);
         public virtual ClientResult<ResponseDeletionResult> DeleteResponse(string responseId, CancellationToken cancellationToken = default);
-        public virtual Task<ClientResult> DeleteResponseAsync(string responseId, RequestOptions options);
+        public virtual Task<ClientResult> DeleteResponseAsync(string responseId, RequestOptions requestOptions);
         public virtual Task<ClientResult<ResponseDeletionResult>> DeleteResponseAsync(string responseId, CancellationToken cancellationToken = default);
-        public virtual ClientResult GetInputTokenCount(BinaryContent content, string contentType, RequestOptions options = null);
-        public virtual Task<ClientResult> GetInputTokenCountAsync(BinaryContent content, string contentType, RequestOptions options = null);
-        public virtual ClientResult<ResponseResult> GetResponse(GetResponseOptions options, CancellationToken cancellationToken = default);
-        public virtual ClientResult GetResponse(string responseId, IEnumerable<IncludedResponseProperty> include, bool? stream, int? startingAfter, bool? includeObfuscation, RequestOptions options);
-        public virtual ClientResult<ResponseResult> GetResponse(string responseId, CancellationToken cancellationToken = default);
-        public virtual Task<ClientResult<ResponseResult>> GetResponseAsync(GetResponseOptions options, CancellationToken cancellationToken = default);
-        public virtual Task<ClientResult> GetResponseAsync(string responseId, IEnumerable<IncludedResponseProperty> include, bool? stream, int? startingAfter, bool? includeObfuscation, RequestOptions options);
-        public virtual Task<ClientResult<ResponseResult>> GetResponseAsync(string responseId, CancellationToken cancellationToken = default);
-        public virtual ClientResult<ResponseItemCollectionPage> GetResponseInputItemCollectionPage(ResponseItemCollectionOptions options, CancellationToken cancellationToken = default);
-        public virtual ClientResult GetResponseInputItemCollectionPage(string responseId, int? limit, string order, string after, string before, RequestOptions options);
-        public virtual Task<ClientResult<ResponseItemCollectionPage>> GetResponseInputItemCollectionPageAsync(ResponseItemCollectionOptions options, CancellationToken cancellationToken = default);
-        public virtual Task<ClientResult> GetResponseInputItemCollectionPageAsync(string responseId, int? limit, string order, string after, string before, RequestOptions options);
-        public virtual CollectionResult<ResponseItem> GetResponseInputItems(ResponseItemCollectionOptions options, CancellationToken cancellationToken = default);
-        public virtual CollectionResult<ResponseItem> GetResponseInputItems(string responseId, CancellationToken cancellationToken = default);
-        public virtual AsyncCollectionResult<ResponseItem> GetResponseInputItemsAsync(ResponseItemCollectionOptions options, CancellationToken cancellationToken = default);
-        public virtual AsyncCollectionResult<ResponseItem> GetResponseInputItemsAsync(string responseId, CancellationToken cancellationToken = default);
-        public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> GetResponseStreamingAsync(GetResponseOptions options, CancellationToken cancellationToken = default);
+        public virtual ClientResult GetResponse(string responseId, ResponseRetrievalOptions retrievalOptions, RequestOptions requestOptions);
+        public virtual ClientResult<ResponseResult> GetResponse(string responseId, ResponseRetrievalOptions retrievalOptions = null, CancellationToken cancellationToken = default);
+        public virtual Task<ClientResult> GetResponseAsync(string responseId, ResponseRetrievalOptions retrievalOptions, RequestOptions requestOptions);
+        public virtual Task<ClientResult<ResponseResult>> GetResponseAsync(string responseId, ResponseRetrievalOptions retrievalOptions = null, CancellationToken cancellationToken = default);
+        public virtual ClientResult GetResponseInputItemCollectionPage(string responseId, ResponsesItemCollectionOptions collectionOptions, RequestOptions requestOptions);
+        public virtual ClientResult<ResponsesItemCollectionPage> GetResponseInputItemCollectionPage(string responseId, ResponsesItemCollectionOptions collectionOptions = null, CancellationToken cancellationToken = default);
+        public virtual Task<ClientResult> GetResponseInputItemCollectionPageAsync(string responseId, ResponsesItemCollectionOptions collectionOptions, RequestOptions requestOptions);
+        public virtual Task<ClientResult<ResponsesItemCollectionPage>> GetResponseInputItemCollectionPageAsync(string responseId, ResponsesItemCollectionOptions collectionOptions = null, CancellationToken cancellationToken = default);
+        public virtual CollectionResult<ResponseItem> GetResponseInputItems(string responseId, ResponsesItemCollectionOptions collectionOptions = null, CancellationToken cancellationToken = default);
+        public virtual AsyncCollectionResult<ResponseItem> GetResponseInputItemsAsync(string responseId, ResponsesItemCollectionOptions collectionOptions = null, CancellationToken cancellationToken = default);
+        public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> GetResponseStreamingAsync(string responseId, ResponseRetrievalOptions retrievalOptions, CancellationToken cancellationToken = default);
         public virtual Task<AsyncStreamingResult<StreamingResponseUpdate>> GetResponseStreamingAsync(string responseId, CancellationToken cancellationToken = default);
     }
     public class ResponsesClientOptions : ClientPipelineOptions {
@@ -1585,6 +1518,84 @@ namespace OpenAI.Responses {
     }
     public class ResponseShellToolChoice : ResponseToolChoiceObject, IJsonModel<ResponseShellToolChoice>, IPersistableModel<ResponseShellToolChoice> {
         public ResponseShellToolChoice() : base(default);
+    }
+    public readonly partial struct ResponsesIncludedProperty : IEquatable<ResponsesIncludedProperty> {
+        public ResponsesIncludedProperty(string value);
+        public static ResponsesIncludedProperty CodeInterpreterCallOutputs { get; }
+        public static ResponsesIncludedProperty ComputerCallOutputImageUri { get; }
+        public static ResponsesIncludedProperty FileSearchCallResults { get; }
+        public static ResponsesIncludedProperty MessageInputImageUri { get; }
+        public static ResponsesIncludedProperty MessageOutputTextLogProbabilities { get; }
+        public static ResponsesIncludedProperty ReasoningEncryptedContent { get; }
+        public static ResponsesIncludedProperty WebSearchCallActionSources { get; }
+        public static ResponsesIncludedProperty WebSearchCallResults { get; }
+        public readonly bool Equals(ResponsesIncludedProperty other);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(ResponsesIncludedProperty left, ResponsesIncludedProperty right);
+        public static implicit operator ResponsesIncludedProperty(string value);
+        public static implicit operator ResponsesIncludedProperty?(string value);
+        public static bool operator !=(ResponsesIncludedProperty left, ResponsesIncludedProperty right);
+        public override readonly string ToString();
+    }
+    public class ResponsesItemCollectionOptions : IJsonModel<ResponsesItemCollectionOptions>, IPersistableModel<ResponsesItemCollectionOptions> {
+        public string AfterId { get; set; }
+        public IList<ResponsesItemIncludedProperty> IncludedProperties { get; }
+        public ResponsesItemCollectionOrder? Order { get; set; }
+        public int? PageSizeLimit { get; set; }
+        [Serialization.JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public ref JsonPatch Patch { get; }
+    }
+    public readonly partial struct ResponsesItemCollectionOrder : IEquatable<ResponsesItemCollectionOrder> {
+        public ResponsesItemCollectionOrder(string value);
+        public static ResponsesItemCollectionOrder Ascending { get; }
+        public static ResponsesItemCollectionOrder Descending { get; }
+        public readonly bool Equals(ResponsesItemCollectionOrder other);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(ResponsesItemCollectionOrder left, ResponsesItemCollectionOrder right);
+        public static implicit operator ResponsesItemCollectionOrder(string value);
+        public static implicit operator ResponsesItemCollectionOrder?(string value);
+        public static bool operator !=(ResponsesItemCollectionOrder left, ResponsesItemCollectionOrder right);
+        public override readonly string ToString();
+    }
+    public class ResponsesItemCollectionPage : IJsonModel<ResponsesItemCollectionPage>, IPersistableModel<ResponsesItemCollectionPage> {
+        public IList<ResponseItem> Data { get; }
+        public string FirstId { get; set; }
+        public bool HasMore { get; set; }
+        public string LastId { get; set; }
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public string Object { get; set; }
+        [Serialization.JsonIgnore]
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public ref JsonPatch Patch { get; }
+        public static explicit operator ResponsesItemCollectionPage(ClientResult result);
+    }
+    public readonly partial struct ResponsesItemIncludedProperty : IEquatable<ResponsesItemIncludedProperty> {
+        public ResponsesItemIncludedProperty(string value);
+        public static ResponsesItemIncludedProperty CodeInterpreterCallOutputs { get; }
+        public static ResponsesItemIncludedProperty ComputerCallOutputImageUri { get; }
+        public static ResponsesItemIncludedProperty FileSearchCallResults { get; }
+        public static ResponsesItemIncludedProperty MessageInputImageUri { get; }
+        public static ResponsesItemIncludedProperty MessageOutputTextLogProbabilities { get; }
+        public static ResponsesItemIncludedProperty ReasoningEncryptedContent { get; }
+        public static ResponsesItemIncludedProperty WebSearchCallActionSources { get; }
+        public static ResponsesItemIncludedProperty WebSearchCallResults { get; }
+        public readonly bool Equals(ResponsesItemIncludedProperty other);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(ResponsesItemIncludedProperty left, ResponsesItemIncludedProperty right);
+        public static implicit operator ResponsesItemIncludedProperty(string value);
+        public static implicit operator ResponsesItemIncludedProperty?(string value);
+        public static bool operator !=(ResponsesItemIncludedProperty left, ResponsesItemIncludedProperty right);
+        public override readonly string ToString();
     }
     public readonly partial struct ResponseStatus : IEquatable<ResponseStatus> {
         public ResponseStatus(string value);

@@ -23,6 +23,8 @@ using static OpenAI.Tests.Telemetry.TestMeterListener;
 
 namespace OpenAI.Tests.Chat;
 
+#pragma warning disable OPENAI001
+
 [Category("Chat")]
 public class ChatTests : OpenAIRecordedTestBase
 {
@@ -997,3 +999,5 @@ public class ChatTests : OpenAIRecordedTestBase
         }
     }
 }
+
+#pragma warning restore OPENAI001

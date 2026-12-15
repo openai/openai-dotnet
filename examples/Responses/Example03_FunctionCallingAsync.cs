@@ -34,7 +34,7 @@ public partial class ResponseExamples
         {
             requiresAction = false;
 
-            CreateResponseOptions options = new("gpt-5", inputItems)
+            ResponseCreationOptions options = new("gpt-5", inputItems)
             {
                 Tools = { getCurrentLocationTool, getCurrentWeatherTool },
             };

@@ -15,6 +15,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Audio;
 
+#pragma warning disable OPENAI001
+
 [Parallelizable(ParallelScope.All)]
 [Category("Audio")]
 [Category("Smoke")]
@@ -158,3 +160,5 @@ public class AudioStreamingTests
         }
     }
 }
+
+#pragma warning restore OPENAI001

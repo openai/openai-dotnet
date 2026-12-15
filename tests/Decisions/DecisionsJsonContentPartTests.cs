@@ -6,6 +6,8 @@ using System.Text.Json;
 
 namespace OpenAI.Tests.Decisions;
 
+#pragma warning disable OPENAI001
+
 [Category("Decisions")]
 [Category("Smoke")]
 public class DecisionsJsonContentPartTests
@@ -88,3 +90,5 @@ public class DecisionsJsonContentPartTests
     }
 
 }
+
+#pragma warning restore OPENAI001

@@ -492,7 +492,7 @@ contain any of:
 ResponsesClient client = new(
     apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 
-CreateResponseOptions options = new()
+ResponseCreationOptions options = new()
 {
     Model = "gpt-5.1",
     ReasoningOptions = new ResponseReasoningOptions()
@@ -504,7 +504,7 @@ CreateResponseOptions options = new()
 options.InputItems.Add(ResponseItem.CreateUserMessageItem("What's the optimal strategy to win at poker?"));
 ResponseResult response = await client.CreateResponseAsync(options);
 
-CreateResponseOptions streamingOptions = new()
+ResponseCreationOptions streamingOptions = new()
 {
     Model = "gpt-5.1",
     ReasoningOptions = new ResponseReasoningOptions()
@@ -545,7 +545,7 @@ string vectorStoreId = "vs-123";
 ResponseTool fileSearchTool
     = ResponseTool.CreateFileSearchTool(vectorStoreIds: [vectorStoreId]);
 
-CreateResponseOptions options = new()
+ResponseCreationOptions options = new()
 {
     Model = "gpt-5.1",
     Tools = { fileSearchTool }
@@ -576,7 +576,7 @@ foreach (ResponseItem outputItem in response.OutputItems)
 ```C# Snippet:ReadMe_ResponsesWebSearch
 ResponsesClient client = new(Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 
-CreateResponseOptions options = new()
+ResponseCreationOptions options = new()
 {
     Model = "gpt-5.1",
     Tools = { ResponseTool.CreateWebSearchTool() },

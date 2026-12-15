@@ -6,6 +6,8 @@ using System.Text.Json;
 
 namespace OpenAI.Tests.Responses;
 
+#pragma warning disable OPENAI001
+
 [Category("Responses")]
 [Category("Smoke")]
 public class ResponseItemExtensibilityTests
@@ -94,3 +96,5 @@ public class ResponseItemExtensibilityTests
         }
     }
 }
+
+#pragma warning restore OPENAI001

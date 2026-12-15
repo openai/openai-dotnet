@@ -13,6 +13,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Telemetry;
 
+#pragma warning disable OPENAI001
+
 [TestFixture(false)]
 [TestFixture(true)]
 [NonParallelizable]
@@ -319,7 +321,7 @@ public class InferenceTokenMetricsTests
                 Endpoint = s_endpoint,
                 Transport = transport,
             });
-            var options = new CreateResponseOptions("request-model", [ResponseItem.CreateUserMessageItem("input")]);
+            var options = new ResponseCreationOptions("request-model", [ResponseItem.CreateUserMessageItem("input")]);
 
             if (useAsync)
             {
@@ -359,7 +361,7 @@ public class InferenceTokenMetricsTests
 
     private OpenTelemetryScope Start(OpenTelemetrySource source)
         => _responses
-            ? source.StartResponsesScope(new CreateResponseOptions("request-model", []))
+            ? source.StartResponsesScope(new ResponseCreationOptions("request-model", []))
             : source.StartChatScope(new ChatCompletionOptions());
 
     private void Record(OpenTelemetryScope scope, string usage)
@@ -417,3 +419,5 @@ public class InferenceTokenMetricsTests
             .Concat(measurement.tags.ContainsKey("gen_ai.token.modality") ? ["gen_ai.token.modality"] : Array.Empty<string>())));
     }
 }
+
+#pragma warning restore OPENAI001

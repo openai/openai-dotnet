@@ -8,6 +8,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Audio;
 
+#pragma warning disable OPENAI001
+
 [Category("Audio")]
 public partial class GenerateSpeechTests : OpenAIRecordedTestBase
 {
@@ -115,3 +117,5 @@ public partial class GenerateSpeechTests : OpenAIRecordedTestBase
         Assert.That(gotDone, Is.True);
     }
 }
+
+#pragma warning restore OPENAI001

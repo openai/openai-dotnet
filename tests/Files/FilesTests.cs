@@ -12,6 +12,8 @@ using OpenAI.Tests.Utility;
 
 namespace OpenAI.Tests.Files;
 
+#pragma warning disable OPENAI001
+
 [Category("Files")]
 public class FilesTests : OpenAIRecordedTestBase
 {
@@ -393,3 +395,5 @@ public class FilesTests : OpenAIRecordedTestBase
             throw new NotImplementedException();
         }
     }}
+
+#pragma warning restore OPENAI001

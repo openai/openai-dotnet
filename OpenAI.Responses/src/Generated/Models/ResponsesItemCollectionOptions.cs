@@ -3,6 +3,7 @@
 #nullable disable
 
 using System.ClientModel.Primitives;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
@@ -11,26 +12,23 @@ using OpenAI;
 namespace OpenAI.Responses
 {
     [Experimental("OPENAI001")]
-    public partial class ResponseItemCollectionOptions
+    public partial class ResponsesItemCollectionOptions
     {
         [Experimental("SCME0001")]
         private JsonPatch _patch;
 
-        public ResponseItemCollectionOptions(string responseId)
+        public ResponsesItemCollectionOptions() : this(default, default, null, null, default)
         {
-            Argument.AssertNotNull(responseId, nameof(responseId));
-
-            ResponseId = responseId;
         }
 
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
-        internal ResponseItemCollectionOptions(string responseId, int? pageSizeLimit, ResponseItemCollectionOrder? order, string afterId, string beforeId, in JsonPatch patch)
+        internal ResponsesItemCollectionOptions(int? pageSizeLimit, ResponsesItemCollectionOrder? order, string afterId, IList<ResponsesItemIncludedProperty> includedProperties, in JsonPatch patch)
         {
-            ResponseId = responseId;
+            // Plugin customization: ensure initialization of collections
             PageSizeLimit = pageSizeLimit;
             Order = order;
             AfterId = afterId;
-            BeforeId = beforeId;
+            IncludedProperties = includedProperties ?? new ChangeTrackingList<ResponsesItemIncludedProperty>();
             _patch = patch;
         }
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
@@ -40,14 +38,12 @@ namespace OpenAI.Responses
         [Experimental("SCME0001")]
         public ref JsonPatch Patch => ref _patch;
 
-        public string ResponseId { get; set; }
-
         public int? PageSizeLimit { get; set; }
 
-        public ResponseItemCollectionOrder? Order { get; set; }
+        public ResponsesItemCollectionOrder? Order { get; set; }
 
         public string AfterId { get; set; }
 
-        public string BeforeId { get; set; }
+        public IList<ResponsesItemIncludedProperty> IncludedProperties { get; }
     }
 }

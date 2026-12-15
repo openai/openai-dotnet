@@ -280,3 +280,6 @@ public class DecisionsClientTests
         }
     }
 }
+
+#pragma warning restore OPENAI001
+#pragma warning restore SCME0002

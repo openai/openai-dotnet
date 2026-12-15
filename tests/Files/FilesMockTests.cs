@@ -11,6 +11,8 @@ using System.Threading.Tasks;
 
 namespace OpenAI.Tests.Files;
 
+#pragma warning disable OPENAI001
+
 [Parallelizable(ParallelScope.All)]
 [Category("Files")]
 [Category("Smoke")]
@@ -461,3 +463,5 @@ public class FilesMockTests : ClientTestBase
         return null;
     }
 }
+
+#pragma warning restore OPENAI001
