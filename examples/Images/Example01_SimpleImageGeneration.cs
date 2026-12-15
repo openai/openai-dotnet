@@ -20,11 +20,13 @@ public partial class ImageExamples
             + " points, creating a connection with nature. Soft textiles and cushions in organic fabrics adding comfort"
             + " and softness to a space. They can serve as accents, adding contrast and texture.";
 
+        #pragma warning disable OPENAI001 // HighQuality is experimental.
         ImageGenerationOptions options = new()
         {
             Quality = GeneratedImageQuality.HighQuality,
             Size = GeneratedImageSize.W1024xH1024
         };
+        #pragma warning restore OPENAI001
 
         GeneratedImage image = client.GenerateImage(prompt, options);
         BinaryData bytes = image.ImageBytes;

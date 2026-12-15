@@ -69,7 +69,13 @@ public partial class ResponseExamples
 
     private static async Task FindOfficeAsync(ResponsesClient client, string storeId, string conversationId)
     {
-        // Reuse the sample location function from Example03_FunctionCalling.cs.
+        // Replace the sample location with the result of your application's location service.
+        static string GetCurrentLocation() => "San Francisco";
+        FunctionTool locationTool = ResponseTool.CreateFunctionTool(
+            functionName: nameof(GetCurrentLocation),
+            functionDescription: "Get the user's current city",
+            functionParameters: null,
+            strictModeEnabled: false);
         List<ResponseItem> items = [ResponseItem.CreateUserMessageItem(
             "Call GetCurrentLocation, then search the office directory. Which floor is my local office on?")];
 
@@ -78,7 +84,7 @@ public partial class ResponseExamples
             ResponseResult response = await client.CreateResponseAsync(new CreateResponseOptions("gpt-6.2-sol", items)
             {
                 ConversationOptions = new(conversationId),
-                Tools = { getCurrentLocationTool, ResponseTool.CreateFileSearchTool(vectorStoreIds: [storeId]) }
+                Tools = { locationTool, ResponseTool.CreateFileSearchTool(vectorStoreIds: [storeId]) }
             });
 
             FunctionCallResponseItem[] calls = response.OutputItems.OfType<FunctionCallResponseItem>().ToArray();
@@ -96,8 +102,11 @@ public partial class ResponseExamples
                 {
                     throw new InvalidOperationException($"Unexpected function: {call.FunctionName}");
                 }
+                string city = GetCurrentLocation();
+                // OpenAI 2.15.0 takes a string here. With that version, use
+                // items.Add(new FunctionCallOutputResponseItem(call.CallId, city));
                 items.Add(new FunctionCallOutputResponseItem(call.CallId,
-                    [ResponseContentPart.CreateInputTextPart(GetCurrentLocation())]));
+                    [ResponseContentPart.CreateInputTextPart(city)]));
             }
         }
         throw new InvalidOperationException("The model exceeded the tool-call limit.");

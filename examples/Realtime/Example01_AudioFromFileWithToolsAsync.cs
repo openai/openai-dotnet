@@ -133,7 +133,7 @@ public partial class RealtimeExamples
                 case RealtimeServerUpdateConversationItemDone conversationItemDoneUpdate:
                     {
                         Console.WriteLine($"[EVENT ID: {conversationItemDoneUpdate.EventId}]");
-                        Console.WriteLine($">> Conversation item done. Type: {conversationItemDoneUpdate.Item.Patch.GetString("$.type"u8)}.");
+                        Console.WriteLine($">> Conversation item done. Type: {conversationItemDoneUpdate.Item.GetType().Name}.");
 
                         RealtimeMessageItem messageItem = conversationItemDoneUpdate.Item as RealtimeMessageItem;
 
