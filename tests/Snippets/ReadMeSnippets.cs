@@ -812,11 +812,13 @@ public class ReadMeSnippets
             + " points, creating a connection with nature. Soft textiles and cushions in organic fabrics adding comfort"
             + " and softness to a space. They can serve as accents, adding contrast and texture.";
 
+        #pragma warning disable OPENAI001 // HighQuality is experimental.
         ImageGenerationOptions options = new()
         {
             Quality = GeneratedImageQuality.HighQuality,
             Size = GeneratedImageSize.W1024xH1024
         };
+        #pragma warning restore OPENAI001
         #endregion
 
         #region Snippet:ReadMe_Images_Generate

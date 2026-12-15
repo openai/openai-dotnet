@@ -316,11 +316,13 @@ Console.WriteLine(result.Data[0].Url);
 
 ```cs
 ImageClient client = new ImageClient("gpt-image-2.6-flare", "<api-key>");
+#pragma warning disable OPENAI001 // HighQuality is experimental.
 ImageGenerationOptions options = new ImageGenerationOptions()
 {
     Quality = GeneratedImageQuality.HighQuality,
     Size = GeneratedImageSize.W1024xH1024
 };
+#pragma warning restore OPENAI001
 
 ClientResult<GeneratedImage> result = await client.GenerateImageAsync("Draw a quick brown fox jumping over a lazy dog.", options);
 await File.WriteAllBytesAsync("fox.png", result.Value.ImageBytes.ToArray());

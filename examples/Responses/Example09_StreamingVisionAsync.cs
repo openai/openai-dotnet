@@ -14,7 +14,7 @@ public partial class ResponseExamples
     public async Task Example09_StreamingVisionAsync()
     {
         ResponsesClient client = new(Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
-        byte[] image = await File.ReadAllBytesAsync(Path.Combine("Assets", "images_dog_and_cat.png"));
+        byte[] image = await File.ReadAllBytesAsync(Path.Join("Assets", "images_dog_and_cat.png"));
         ResponseItem message = ResponseItem.CreateUserMessageItem([
             ResponseContentPart.CreateInputTextPart("Describe the animals in this image."),
             ResponseContentPart.CreateInputImagePart(BinaryData.FromBytes(image, "image/png"))

@@ -681,11 +681,13 @@ string prompt = "The concept for a living room that blends Scandinavian simplici
     + " points, creating a connection with nature. Soft textiles and cushions in organic fabrics adding comfort"
     + " and softness to a space. They can serve as accents, adding contrast and texture.";
 
+#pragma warning disable OPENAI001 // HighQuality is experimental.
 ImageGenerationOptions options = new()
 {
     Quality = GeneratedImageQuality.HighQuality,
     Size = GeneratedImageSize.W1024xH1024
 };
+#pragma warning restore OPENAI001
 ```
 
 Finally, call the `ImageClient`'s `GenerateImage` method by passing the prompt and the `ImageGenerationOptions` instance as arguments:

@@ -35,7 +35,7 @@ public partial class AudioExamples
 
         // This fixture has a 78-byte WAV header followed by mono 48 kHz PCM16.
         // Average pairs of samples to send mono 24 kHz PCM16. Use a resampler for other files.
-        using FileStream input = File.OpenRead(Path.Combine("Assets", "audio_french.wav"));
+        using FileStream input = File.OpenRead(Path.Join("Assets", "audio_french.wav"));
         input.Position = 78;
         byte[] buffer = new byte[32 * 1024];
         while (input.Position < input.Length)
