@@ -50,6 +50,11 @@ public partial class ResponseTool
             filters: filters);
     }
 
+    /// <summary>
+    /// Creates a hosted tool that searches the deferred tools provided to the response.
+    /// </summary>
+    public static ResponseTool CreateToolSearchTool() => new InternalUnknownTool(ResponseToolKind.ToolSearch, patch: default);
+
     // CUSTOM: Added factory method as a convenience.
     public static WebSearchTool CreateWebSearchTool(WebSearchToolLocation userLocation = null, WebSearchToolContextSize? searchContextSize = null, WebSearchToolFilters filters = null)
     {
