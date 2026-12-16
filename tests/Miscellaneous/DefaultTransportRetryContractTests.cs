@@ -6,6 +6,7 @@ using System;
 using System.ClientModel;
 using System.ClientModel.Primitives;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
@@ -88,6 +89,62 @@ public partial class DefaultTransportTests
     [TestCase(false, "timeout")]
     public async Task DroppedResponsesStreamHonorsStopOnReconnect(bool stop, string body)
     {
+        var (sends, failure, reads) = await ReadDroppedStream(stop, body);
+        Assert.That(sends, Is.EqualTo(stop ? 2 : 3));
+        if (body == "timeout") Assert.That(reads, Has.One.InstanceOf<OperationCanceledException>());
+        if (!stop) Assert.That(failure, Is.Null);
+        else if (body == "timeout") Assert.That(failure, Is.SameAs(reads[0]));
+        else
+        {
+            Assert.That(failure?.Message, Does.Contain("429"));
+            if (body == "truncated") Assert.That(failure?.InnerException, Is.InstanceOf<IOException>());
+        }
+    }
+
+    [TestCase(200, "timeout", null, 3)]
+    [TestCase(302, "timeout", "/resume", 3)]
+    [TestCase(302, "truncated", null, 2)]
+    [TestCase(302, "truncated", "http://[bad", 2)]
+    [TestCase(206, "truncated", null, 2)]
+    public async Task OnlyRejectedReconnectsHonorStop(int status, string body, string location, int expectedSends)
+    {
+        var (sends, failure, _) = await ReadDroppedStream(true, body, status, location);
+        Assert.That(sends, Is.EqualTo(expectedSends));
+        if (expectedSends == 3) Assert.That(failure, Is.Null);
+        else Assert.That(failure?.Message, Does.Contain(status.ToString()));
+    }
+
+    [TestCase("truncated")]
+    [TestCase("timeout")]
+    public async Task StoppedReconnectPreservesEarlierReadFailures(string body)
+    {
+        var (sends, failure, reads) = await ReadDroppedStream(true, body, failFirst: true);
+        Assert.That(sends, Is.EqualTo(3));
+        Assert.That(reads, Has.Count.EqualTo(2));
+        var aggregate = failure as AggregateException;
+        Assert.That(aggregate?.Message, Does.Contain("429"));
+        Assert.That(aggregate?.InnerExceptions, Has.Count.EqualTo(2));
+        Assert.That(aggregate?.InnerExceptions[0], Is.SameAs(reads[0]));
+        Assert.That(aggregate?.InnerExceptions[1], Is.SameAs(reads[1]));
+    }
+
+    [Test]
+    public async Task CallerAggregateKeepsItsIdentityOnReconnect()
+    {
+        var error = new AggregateException(new IOException(), new IOException());
+        var policy = new TestPipelinePolicy(message =>
+        {
+            if (message.Response?.Status == 429) throw error;
+        });
+        var (sends, failure, _) = await ReadDroppedStream(true, "complete", policy: policy);
+        Assert.That(sends, Is.EqualTo(2));
+        Assert.That(failure, Is.SameAs(error));
+    }
+
+    private async Task<(int Sends, Exception Failure, IReadOnlyList<Exception> Reads)> ReadDroppedStream(
+        bool stop, string body, int status = 429, string location = null, bool failFirst = false, PipelinePolicy policy = null)
+    {
+        var buffer = new BufferReconnectPolicy();
         using var server = new Server((n, stream) =>
         {
             if (n == 1)
@@ -97,51 +154,76 @@ public partial class DefaultTransportTests
                     $"HTTP/1.1 200 OK\r\n{Stop}Content-Type: text/event-stream\r\nContent-Length: 100\r\nConnection: close\r\n\r\n" +
                     "id: unit\nretry: 0\ndata: {}\n\n"));
             }
-            else if (n == 2 && body == "truncated") ReplyWithTruncatedBody(stream, stop);
-            else if (n == 2) Reply(stream, 429, headers: stop ? Stop : "");
+            else if (n == 2 && failFirst) ReplyWithTruncatedBody(stream, false, 503);
+            else if (n == (failFirst ? 3 : 2))
+            {
+                if (body == "complete") Reply(stream, status, headers: stop ? Stop : "");
+                else ReplyWithTruncatedBody(stream, stop, status, location);
+                // Keep the partial response open until the client's network timeout.
+                if (body == "timeout") return buffer.TimedOut.Task;
+            }
             else stream.Write("HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n"u8);
+            return Task.CompletedTask;
         });
-        // Disable HTTP retries so only stream reconnection can cause a third send.
         var clientOptions = new ResponsesClientOptions
         {
             Endpoint = server.Uri,
-            RetryPolicy = new ClientRetryPolicy(0),
+            RetryPolicy = new ClientRetryPolicy(failFirst ? 1 : 0),
         };
-        var readTimeout = new TaskCanceledException("The response read timed out.");
-        if (body != "complete")
-        {
-            clientOptions.AddPolicy(new TestPipelinePolicy(message =>
-            {
-                if (message.Response is not { Status: 429 } error) return;
-                if (body == "timeout") throw readTimeout;
-                error.BufferContent(message.CancellationToken);
-            }), PipelinePosition.PerTry);
-        }
+        if (body == "timeout") clientOptions.NetworkTimeout = TimeSpan.FromSeconds(1);
+        if (body != "complete") clientOptions.AddPolicy(buffer, PipelinePosition.PerTry);
+        if (policy != null) clientOptions.AddPolicy(policy, PipelinePosition.PerTry);
         var client = new ResponsesClient(new ApiKeyCredential("synthetic"), clientOptions);
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
         var options = new RequestOptions { BufferResponse = false, CancellationToken = timeout.Token };
         var result = _async
             ? await client.GetResponseAsync("resp_unit", null, true, null, null, options)
             : client.GetResponse("resp_unit", null, true, null, null, options);
         using var response = result.GetRawResponse();
         using var data = new MemoryStream();
+        buffer.Enabled = true;
         Exception failure = null;
         try
         {
             if (_async) await response.ContentStream.CopyToAsync(data, timeout.Token);
             else response.ContentStream.CopyTo(data);
         }
-        catch (InvalidOperationException error) { failure = error; }
-        catch (TaskCanceledException error) when (error == readTimeout) { failure = error; }
-
-        Assert.That(Encoding.ASCII.GetString(data.ToArray()), Does.Contain("data: {}"));
-        Assert.That(server.Sends, Is.EqualTo(stop ? 2 : 3));
-        if (!stop) Assert.That(failure, Is.Null);
-        else if (body == "timeout") Assert.That(failure, Is.SameAs(readTimeout));
-        else
+        catch (Exception error) when (error is InvalidOperationException or OperationCanceledException or AggregateException)
         {
-            Assert.That(failure?.Message, Does.Contain("429"));
-            if (body == "truncated") Assert.That(failure.InnerException, Is.InstanceOf<IOException>());
+            failure = error;
+        }
+
+        Assert.That(timeout.IsCancellationRequested, Is.False);
+        Assert.That(Encoding.ASCII.GetString(data.ToArray()), Does.Contain("data: {}"));
+        return (server.Sends, failure, buffer.Failures);
+    }
+
+    private sealed class BufferReconnectPolicy : PipelinePolicy
+    {
+        public bool Enabled { get; set; }
+        public List<Exception> Failures { get; } = new();
+        public TaskCompletionSource TimedOut { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public override void Process(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
+        {
+            ProcessNext(message, pipeline, currentIndex);
+            if (!Enabled || message.Response.Status == 204) return;
+            try { message.Response.BufferContent(message.CancellationToken); }
+            catch (Exception error) { Record(error); throw; }
+        }
+
+        public override async ValueTask ProcessAsync(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
+        {
+            await ProcessNextAsync(message, pipeline, currentIndex);
+            if (!Enabled || message.Response.Status == 204) return;
+            try { await message.Response.BufferContentAsync(message.CancellationToken); }
+            catch (Exception error) { Record(error); throw; }
+        }
+
+        private void Record(Exception error)
+        {
+            Failures.Add(error);
+            if (error is OperationCanceledException) TimedOut.TrySetResult();
         }
     }
 
@@ -283,10 +365,12 @@ public partial class DefaultTransportTests
 
     private const string Stop = "X-Should-Retry: false\r\n";
 
-    private static void ReplyWithTruncatedBody(Stream stream, bool stop)
+    private static void ReplyWithTruncatedBody(Stream stream, bool stop, int status = 429, string location = null)
     {
         string headers = stop ? Stop : "";
-        stream.Write(Encoding.ASCII.GetBytes($"HTTP/1.1 429 Test\r\n{headers}Connection: close\r\nContent-Length: 16\r\n\r\n{{"));
+        if (status == 200) headers += "Content-Type: text/event-stream\r\n";
+        if (location != null) headers += $"Location: {location}\r\n";
+        stream.Write(Encoding.ASCII.GetBytes($"HTTP/1.1 {status} Test\r\n{headers}Connection: close\r\nContent-Length: 16\r\n\r\n{{"));
     }
 
     private static void Reply(Stream stream, int status, string id = "wire-final", string headers = "")
@@ -310,6 +394,11 @@ public partial class DefaultTransportTests
         public ConcurrentQueue<string> Bodies { get; } = new();
 
         public Server(Action<int, Stream> respond)
+            : this((n, stream) => { respond(n, stream); return Task.CompletedTask; })
+        {
+        }
+
+        public Server(Func<int, Stream, Task> respond)
         {
             _listener.Start();
             Uri = new Uri($"http://{_listener.LocalEndpoint}/");
@@ -335,7 +424,7 @@ public partial class DefaultTransportTests
                         if (length != 0 && (length != body.Length || await reader.ReadBlockAsync(body, token) != length))
                             throw new InvalidDataException("Unexpected request body.");
                         Bodies.Enqueue(new string(body, 0, length));
-                        respond(Interlocked.Increment(ref _sends), stream);
+                        await respond(Interlocked.Increment(ref _sends), stream).WaitAsync(token);
                     }
                 }
                 catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }

@@ -40,11 +40,20 @@ internal sealed class OpenAIRetryClassifier : PipelineMessageClassifier
 
     public override bool TryClassify(PipelineMessage message, Exception exception, out bool isRetriable)
     {
+        // The HTTP retry policy keeps earlier exceptions in attempt order.
+        // Remember the first one without extending its lifetime past this retry.
+        if (_classifyReadFailures && exception != null && IsReconnecting(message)
+            && !message.TryGetProperty(typeof(OpenAIRetryClassifier), out _))
+        {
+            message.SetProperty(typeof(OpenAIRetryClassifier), new WeakReference<Exception>(exception));
+        }
+
         // A failed body read leaves the current headers available. A failure before
         // the transport runs can leave the previous attempt's response instead.
         if (message.Response is { } response
             && (exception is null || IsCurrentResponse(message, response))
-            && HasSingleStop(response.Headers))
+            && HasSingleStop(response.Headers)
+            && (_classifyReadFailures || IsRejectedReconnect(message, response)))
         {
             isRetriable = false;
             return true;
@@ -58,6 +67,25 @@ internal sealed class OpenAIRetryClassifier : PipelineMessageClassifier
     private static bool IsCurrentResponse(PipelineMessage message, PipelineResponse response)
         => message.ResponseClassifier is OpenAIRetryClassifier attempt
             && attempt._classifyReadFailures && !ReferenceEquals(response, attempt._previousResponse);
+
+    private static bool IsReconnecting(PipelineMessage message)
+        => message.TryGetProperty(typeof(StreamState), out var state) && state is StreamState { Established: true };
+
+    private static bool IsRejectedReconnect(PipelineMessage message, PipelineResponse response)
+    {
+        if (!IsReconnecting(message) || response.Status is 200 or 204)
+        {
+            return false;
+        }
+
+        // System.ClientModel accepts these redirects only when it can resolve
+        // the target on the same authority. It still handles the redirect itself.
+        Uri source = message.Request.Uri;
+        return response.Status is not (300 or 301 or 302 or 303 or 307 or 308)
+            || !response.Headers.TryGetValue("Location", out string location)
+            || !Uri.TryCreate(source, location, out Uri target)
+            || Uri.Compare(source, target, UriComponents.SchemeAndServer, UriFormat.SafeUnescaped, StringComparison.OrdinalIgnoreCase) != 0;
+    }
 
     private static bool HasSingleStop(PipelineResponseHeaders headers)
     {
@@ -87,7 +115,7 @@ internal sealed class OpenAIRetryClassifier : PipelineMessageClassifier
             {
                 ProcessNext(message, pipeline, currentIndex);
             }
-            catch (IOException error) when (ShouldStop(message))
+            catch (Exception error) when (ShouldStop(message, error, pipeline[currentIndex + 1]))
             {
                 throw ReconnectFailure(message, error);
             }
@@ -101,7 +129,7 @@ internal sealed class OpenAIRetryClassifier : PipelineMessageClassifier
             {
                 await ProcessNextAsync(message, pipeline, currentIndex).ConfigureAwait(false);
             }
-            catch (IOException error) when (ShouldStop(message))
+            catch (Exception error) when (ShouldStop(message, error, pipeline[currentIndex + 1]))
             {
                 throw ReconnectFailure(message, error);
             }
@@ -118,14 +146,32 @@ internal sealed class OpenAIRetryClassifier : PipelineMessageClassifier
             }
         }
 
-        private static bool ShouldStop(PipelineMessage message)
+        private static bool ShouldStop(PipelineMessage message, Exception error, PipelinePolicy next)
             => !message.CancellationToken.IsCancellationRequested
-                && message.TryGetProperty(typeof(StreamState), out var state) && state is StreamState { Established: true }
-                && message.Response is { Status: >= 400 } response
+                && (error is IOException || IsRetryAggregate(message, error, next))
+                && message.Response is { } response
                 && IsCurrentResponse(message, response)
-                && HasSingleStop(response.Headers);
+                && HasSingleStop(response.Headers)
+                && IsRejectedReconnect(message, response);
 
-        private static InvalidOperationException ReconnectFailure(PipelineMessage message, IOException error)
-            => new($"Failed to read HTTP {message.Response.Status} while reconnecting the stream.", error);
+        // Only annotate an aggregate from the built-in retry policy. An
+        // intervening caller policy can wrap the same errors in its own exception.
+        private static bool IsRetryAggregate(PipelineMessage message, Exception error, PipelinePolicy next)
+            => next.GetType() == typeof(ClientRetryPolicy)
+                && error is AggregateException aggregate && aggregate.GetType() == typeof(AggregateException)
+                && aggregate.InnerExceptions.Count > 1
+                && aggregate.InnerExceptions.Last() is IOException or OperationCanceledException
+                && message.TryGetProperty(typeof(OpenAIRetryClassifier), out var value)
+                && value is WeakReference<Exception> first && first.TryGetTarget(out var original)
+                && ReferenceEquals(aggregate.InnerExceptions[0], original);
+
+        private static Exception ReconnectFailure(PipelineMessage message, Exception error)
+        {
+            string detail = $"Failed to read HTTP {message.Response.Status} while reconnecting the stream.";
+            // Preserve the retry policy's original exceptions in attempt order.
+            return error is AggregateException aggregate
+                ? new AggregateException(detail, aggregate.InnerExceptions)
+                : new InvalidOperationException(detail, error);
+        }
     }
 }
