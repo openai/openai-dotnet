@@ -69,8 +69,7 @@ public partial class DefaultTransportTests
         {
             if (n > 1) { Reply(stream, 200); return; }
 
-            string headers = stop ? Stop : "";
-            stream.Write(Encoding.ASCII.GetBytes($"HTTP/1.1 429 Test\r\n{headers}Connection: close\r\nContent-Length: 16\r\n\r\n{{"));
+            ReplyWithTruncatedBody(stream, stop);
         });
         using var body = BinaryContent.Create(BinaryData.FromString("{}"));
         IOException failure = null;
@@ -81,26 +80,44 @@ public partial class DefaultTransportTests
         Assert.That(failure is not null, Is.EqualTo(stop));
     }
 
-    [TestCase(true)]
-    [TestCase(false)]
-    public async Task DroppedResponsesStreamHonorsStopOnReconnect(bool stop)
+    [TestCase(true, "complete")]
+    [TestCase(false, "complete")]
+    [TestCase(true, "truncated")]
+    [TestCase(false, "truncated")]
+    [TestCase(true, "timeout")]
+    [TestCase(false, "timeout")]
+    public async Task DroppedResponsesStreamHonorsStopOnReconnect(bool stop, string body)
     {
         using var server = new Server((n, stream) =>
         {
             if (n == 1)
             {
                 // Deliver one event and close before the advertised body ends.
-                stream.Write("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nContent-Length: 100\r\nConnection: close\r\n\r\nid: unit\nretry: 0\ndata: {}\n\n"u8);
+                stream.Write(Encoding.ASCII.GetBytes(
+                    $"HTTP/1.1 200 OK\r\n{Stop}Content-Type: text/event-stream\r\nContent-Length: 100\r\nConnection: close\r\n\r\n" +
+                    "id: unit\nretry: 0\ndata: {}\n\n"));
             }
+            else if (n == 2 && body == "truncated") ReplyWithTruncatedBody(stream, stop);
             else if (n == 2) Reply(stream, 429, headers: stop ? Stop : "");
             else stream.Write("HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n"u8);
         });
         // Disable HTTP retries so only stream reconnection can cause a third send.
-        var client = new ResponsesClient(new ApiKeyCredential("synthetic"), new ResponsesClientOptions
+        var clientOptions = new ResponsesClientOptions
         {
             Endpoint = server.Uri,
             RetryPolicy = new ClientRetryPolicy(0),
-        });
+        };
+        var readTimeout = new TaskCanceledException("The response read timed out.");
+        if (body != "complete")
+        {
+            clientOptions.AddPolicy(new TestPipelinePolicy(message =>
+            {
+                if (message.Response is not { Status: 429 } error) return;
+                if (body == "timeout") throw readTimeout;
+                error.BufferContent(message.CancellationToken);
+            }), PipelinePosition.PerTry);
+        }
+        var client = new ResponsesClient(new ApiKeyCredential("synthetic"), clientOptions);
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
         var options = new RequestOptions { BufferResponse = false, CancellationToken = timeout.Token };
         var result = _async
@@ -108,18 +125,24 @@ public partial class DefaultTransportTests
             : client.GetResponse("resp_unit", null, true, null, null, options);
         using var response = result.GetRawResponse();
         using var data = new MemoryStream();
-        InvalidOperationException failure = null;
+        Exception failure = null;
         try
         {
             if (_async) await response.ContentStream.CopyToAsync(data, timeout.Token);
             else response.ContentStream.CopyTo(data);
         }
         catch (InvalidOperationException error) { failure = error; }
+        catch (TaskCanceledException error) when (error == readTimeout) { failure = error; }
 
         Assert.That(Encoding.ASCII.GetString(data.ToArray()), Does.Contain("data: {}"));
         Assert.That(server.Sends, Is.EqualTo(stop ? 2 : 3));
-        if (stop) Assert.That(failure?.Message, Does.Contain("429"));
-        else Assert.That(failure, Is.Null);
+        if (!stop) Assert.That(failure, Is.Null);
+        else if (body == "timeout") Assert.That(failure, Is.SameAs(readTimeout));
+        else
+        {
+            Assert.That(failure?.Message, Does.Contain("429"));
+            if (body == "truncated") Assert.That(failure.InnerException, Is.InstanceOf<IOException>());
+        }
     }
 
     [Test]
@@ -229,9 +252,12 @@ public partial class DefaultTransportTests
         Assert.That(server.Sends, Is.Zero);
     }
 
-    private static ChatClient Client(Server server, int retries = 1)
-        => new("synthetic", new ApiKeyCredential("synthetic"), new OpenAIClientOptions
-        { Endpoint = server.Uri, RetryPolicy = new ClientRetryPolicy(retries) });
+    private static ChatClient Client(Server server, int? retries = null)
+    {
+        var options = new OpenAIClientOptions { Endpoint = server.Uri };
+        if (retries.HasValue) options.RetryPolicy = new ClientRetryPolicy(retries.Value);
+        return new ChatClient("synthetic", new ApiKeyCredential("synthetic"), options);
+    }
 
     private async Task Send(ChatClient client, BinaryContent body, CancellationToken token = default)
     {
@@ -256,6 +282,12 @@ public partial class DefaultTransportTests
     }
 
     private const string Stop = "X-Should-Retry: false\r\n";
+
+    private static void ReplyWithTruncatedBody(Stream stream, bool stop)
+    {
+        string headers = stop ? Stop : "";
+        stream.Write(Encoding.ASCII.GetBytes($"HTTP/1.1 429 Test\r\n{headers}Connection: close\r\nContent-Length: 16\r\n\r\n{{"));
+    }
 
     private static void Reply(Stream stream, int status, string id = "wire-final", string headers = "")
     {
@@ -307,17 +339,17 @@ public partial class DefaultTransportTests
                     }
                 }
                 catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
+                finally { _listener.Stop(); }
             });
         }
 
         public void Dispose()
         {
-            _shutdown.Cancel();
-            try { _worker.WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult(); }
-            finally
+            using (_shutdown)
+            using (_listener)
             {
-                _listener.Dispose();
-                _shutdown.Dispose();
+                _shutdown.Cancel();
+                _worker.WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
             }
         }
     }
