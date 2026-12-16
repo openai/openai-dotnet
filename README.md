@@ -922,6 +922,8 @@ By default, the client classes will automatically retry the following errors up 
 - 503 Service Unavailable
 - 504 Gateway Timeout
 
+The default client skips retries when the current response has a single `x-should-retry` header with the exact value `false`. This also applies if the client then fails to read the response body.
+
 ### Observability
 
 OpenAI .NET library supports experimental distributed tracing and metrics with OpenTelemetry. Check out [Observability with OpenTelemetry](./docs/Observability.md) for more details.
