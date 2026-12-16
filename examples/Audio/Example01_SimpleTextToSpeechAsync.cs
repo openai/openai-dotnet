@@ -14,6 +14,9 @@ public partial class AudioExamples
     [Test]
     public async Task Example01_SimpleTextToSpeechAsync()
     {
+        // gpt-realtime-2.1-mini streams speech over a Realtime WebSocket, so we use
+        // RealtimeClient to open the session and receive audio chunks. AudioClient.GenerateSpeech
+        // calls /v1/audio/speech, which does not support Realtime models.
         RealtimeClient client = new(Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
         using FileStream output = File.Create($"{Guid.NewGuid()}.pcm");
         await SynthesizeSpeechAsync(client, "Let the soil dry out between waterings.", output);
