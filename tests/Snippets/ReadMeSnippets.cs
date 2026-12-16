@@ -18,12 +18,11 @@ using Microsoft.Extensions.Hosting;
 using Moq;
 using Moq.Protected;
 using NUnit.Framework;
-using OpenAI.Assistants;
+using OpenAI.Realtime;
 using OpenAI.Audio;
 using OpenAI.Chat;
 using OpenAI.Decisions;
 using OpenAI.Embeddings;
-using OpenAI.Files;
 using OpenAI.Images;
 using OpenAI.Responses;
 
@@ -159,8 +158,8 @@ public class ReadMeSnippets
         OpenAIClient client = new(Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 
         #region Snippet:ReadMe_OpenAIClient_GetAudioClient
-        AudioClient ttsClient = client.GetAudioClient("tts-1");
-        AudioClient whisperClient = client.GetAudioClient("whisper-1");
+        AudioClient transcriptionClient = client.GetAudioClient("gpt-transcribe");
+        RealtimeClient speechClient = new(Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
         #endregion
     }
 
@@ -798,7 +797,7 @@ public class ReadMeSnippets
 
         #region Snippet:ReadMe_Images_CreateClient
 #if SNIPPET
-        ImageClient client = new("dall-e-3", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+        ImageClient client = new("gpt-image-2.6-flare", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 #else
         ImageClient client = clientMock.Object;
 #endif
@@ -813,13 +812,13 @@ public class ReadMeSnippets
             + " points, creating a connection with nature. Soft textiles and cushions in organic fabrics adding comfort"
             + " and softness to a space. They can serve as accents, adding contrast and texture.";
 
+        #pragma warning disable OPENAI001 // HighQuality is experimental.
         ImageGenerationOptions options = new()
         {
-            Quality = GeneratedImageQuality.High,
-            Size = GeneratedImageSize.W1792xH1024,
-            Style = GeneratedImageStyle.Vivid,
-            ResponseFormat = GeneratedImageFormat.Bytes
+            Quality = GeneratedImageQuality.HighQuality,
+            Size = GeneratedImageSize.W1024xH1024
         };
+        #pragma warning restore OPENAI001
         #endregion
 
         #region Snippet:ReadMe_Images_Generate
@@ -844,351 +843,18 @@ public class ReadMeSnippets
                 It.IsAny<AudioTranscriptionOptions>()))
             .Returns(ClientResult.FromValue(
                 OpenAIAudioModelFactory.AudioTranscription(
-                    text: "Sample transcription text.",
-                    words: new[] { OpenAIAudioModelFactory.TranscribedWord("Sample", TimeSpan.Zero, TimeSpan.FromMilliseconds(500)) },
-                    segments: new[] { OpenAIAudioModelFactory.TranscribedSegment(0, 0, TimeSpan.Zero, TimeSpan.FromSeconds(5), "Sample transcription text.") }),
+                    text: "Sample transcription text."),
                 new MockPipelineResponse()));
 
         #region Snippet:ReadMe_Audio_Transcribe
-        #if SNIPPET
-        AudioClient client = new("whisper-1", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+#if SNIPPET
+        AudioClient client = new("gpt-transcribe", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 #else
         AudioClient client = clientMock.Object;
 #endif
         string audioFilePath = Path.Combine("Assets", "audio_houseplant_care.mp3");
-
-        AudioTranscriptionOptions options = new()
-        {
-            ResponseFormat = AudioTranscriptionFormat.Verbose,
-            TimestampGranularities = AudioTimestampGranularities.Word | AudioTimestampGranularities.Segment,
-        };
-
-        AudioTranscription transcription = client.TranscribeAudio(audioFilePath, options);
-
-        Console.WriteLine("Transcription:");
-        Console.WriteLine($"{transcription.Text}");
-        Console.WriteLine();
-        Console.WriteLine($"Words:");
-
-        foreach (TranscribedWord word in transcription.Words)
-        {
-            Console.WriteLine($"  {word.Word,15} : {word.StartTime.TotalMilliseconds,5:0} - {word.EndTime.TotalMilliseconds,5:0}");
-        }
-
-        Console.WriteLine();
-        Console.WriteLine($"Segments:");
-        foreach (TranscribedSegment segment in transcription.Segments)
-        {
-            Console.WriteLine($"  {segment.Text,90} : {segment.StartTime.TotalMilliseconds,5:0} - {segment.EndTime.TotalMilliseconds,5:0}");
-        }
-        #endregion
-    }
-
-    [Test]
-    public void Assistants_RAG()
-    {
-        // Setup mocks
-        var threadMessageCollectionMock = new Mock<CollectionResult<ThreadMessage>>();
-        var fileClientMock = new Mock<OpenAIFileClient>();
-        var assistantClientMock = new Mock<AssistantClient>();
-
-        threadMessageCollectionMock
-            .Protected()
-            .Setup<IEnumerable<ThreadMessage>>("GetValuesFromPage", ItExpr.IsAny<ClientResult>())
-            .Returns(Enumerable.Empty<ThreadMessage>());
-
-        fileClientMock
-            .Setup(c => c.UploadFile(
-                It.IsAny<Stream>(),
-                It.IsAny<string>(),
-                It.IsAny<FileUploadPurpose>(),
-                It.IsAny<CancellationToken>()))
-            .Returns(ClientResult.FromValue(
-                OpenAIFilesModelFactory.OpenAIFileInfo(id: "file-123", filename: "monthly_sales.json"),
-                new MockPipelineResponse()));
-
-         assistantClientMock
-             .Setup(c => c.CreateAssistant(
-                 It.IsAny<string>(),
-                 It.IsAny<AssistantCreationOptions>(),
-                 It.IsAny<CancellationToken>()))
-             .Returns(ClientResult.FromValue(
-                 CreateAssistantMock("asst-123"),
-                 new MockPipelineResponse()));
-
-         assistantClientMock
-             .Setup(c => c.CreateThreadAndRun(
-                 It.IsAny<string>(),
-                 It.IsAny<ThreadCreationOptions>(),
-                 It.IsAny<RunCreationOptions>(),
-                 It.IsAny<CancellationToken>()))
-             .Returns(ClientResult.FromValue(
-                 CreateThreadRunMock("123", "asst-123"),
-                 new MockPipelineResponse()));
-
-         assistantClientMock
-             .Setup(c => c.GetMessages(
-                 It.IsAny<string>(),
-                 It.IsAny<MessageCollectionOptions>(),
-                 It.IsAny<CancellationToken>()))
-             .Returns(threadMessageCollectionMock.Object);
-
-         assistantClientMock
-             .Setup(c => c.GetRun(
-                 It.IsAny<string>(),
-                 It.IsAny<string>(),
-                 It.IsAny<CancellationToken>()))
-             .Returns(ClientResult.FromValue(
-                 CreateThreadRunMock("123", "asst-123", RunStatus.Completed),
-                 new MockPipelineResponse()));
-
-        #region Snippet:ReadMe_Assistants_CreateClients
-#if SNIPPET
-        OpenAIClient openAIClient = new(Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
-        OpenAIFileClient fileClient = openAIClient.GetOpenAIFileClient();
-        AssistantClient assistantClient = openAIClient.GetAssistantClient();
-#else
-        OpenAIFileClient fileClient = fileClientMock.Object;
-        AssistantClient assistantClient = assistantClientMock.Object;
-#endif
-        #endregion
-
-        #region Snippet:ReadMe_Assistants_Document
-        Stream document = BinaryData.FromBytes("""
-            {
-                "description": "This document contains the sale history data for Contoso products.",
-                "sales": [
-                    {
-                        "month": "January",
-                        "by_product": {
-                            "113043": 15,
-                            "113045": 12,
-                            "113049": 2
-                        }
-                    },
-                    {
-                        "month": "February",
-                        "by_product": {
-                            "113045": 22
-                        }
-                    },
-                    {
-                        "month": "March",
-                        "by_product": {
-                            "113045": 16,
-                            "113055": 5
-                        }
-                    }
-                ]
-            }
-            """u8.ToArray()).ToStream();
-        #endregion
-
-        #region Snippet:ReadMe_Assistants_UploadFile
-        OpenAIFile salesFile = fileClient.UploadFile(
-            document,
-            "monthly_sales.json",
-            FileUploadPurpose.Assistants);
-        #endregion
-
-        #region Snippet:ReadMe_Assistants_CreateAssistant
-        AssistantCreationOptions assistantOptions = new()
-        {
-            Name = "Example: Contoso sales RAG",
-            Instructions =
-                "You are an assistant that looks up sales data and helps visualize the information based"
-                + " on user queries. When asked to generate a graph, chart, or other visualization, use"
-                + " the code interpreter tool to do so.",
-            Tools =
-            {
-                new FileSearchToolDefinition(),
-                new CodeInterpreterToolDefinition(),
-            },
-            ToolResources = new()
-            {
-                FileSearch = new()
-                {
-                    NewVectorStores =
-                    {
-                        new VectorStoreCreationHelper([salesFile.Id]),
-                    }
-                }
-            },
-        };
-
-        Assistant assistant = assistantClient.CreateAssistant("gpt-5.1", assistantOptions);
-        #endregion
-
-        #region Snippet:ReadMe_Assistants_CreateThreadAndRun
-        ThreadCreationOptions threadOptions = new()
-        {
-            InitialMessages = { "How well did product 113045 sell in February? Graph its trend over time." }
-        };
-
-        ThreadRun threadRun = assistantClient.CreateThreadAndRun(assistant.Id, threadOptions);
-        #endregion
-
-        #region Snippet:ReadMe_Assistants_Poll
-        do
-        {
-            Thread.Sleep(TimeSpan.FromSeconds(1));
-            threadRun = assistantClient.GetRun(threadRun.ThreadId, threadRun.Id);
-        } while (!threadRun.Status.IsTerminal);
-        #endregion
-
-        #region Snippet:ReadMe_Assistants_GetMessages
-        CollectionResult<ThreadMessage> messages
-            = assistantClient.GetMessages(threadRun.ThreadId, new MessageCollectionOptions() { Order = MessageCollectionOrder.Ascending });
-
-        foreach (ThreadMessage message in messages)
-        {
-            Console.Write($"[{message.Role.ToString().ToUpper()}]: ");
-            foreach (MessageContent contentItem in message.Content)
-            {
-                if (!string.IsNullOrEmpty(contentItem.Text))
-                {
-                    Console.WriteLine($"{contentItem.Text}");
-
-                    if (contentItem.TextAnnotations.Count > 0)
-                    {
-                        Console.WriteLine();
-                    }
-
-                    // Include annotations, if any.
-                    foreach (TextAnnotation annotation in contentItem.TextAnnotations)
-                    {
-                        if (!string.IsNullOrEmpty(annotation.InputFileId))
-                        {
-                            Console.WriteLine($"* File citation, file ID: {annotation.InputFileId}");
-                        }
-                        if (!string.IsNullOrEmpty(annotation.OutputFileId))
-                        {
-                            Console.WriteLine($"* File output, new file ID: {annotation.OutputFileId}");
-                        }
-                    }
-                }
-                if (!string.IsNullOrEmpty(contentItem.ImageFileId))
-                {
-                    OpenAIFile imageInfo = fileClient.GetFile(contentItem.ImageFileId);
-                    BinaryData imageBytes = fileClient.DownloadFile(contentItem.ImageFileId);
-                    using FileStream stream = File.OpenWrite($"{imageInfo.Filename}.png");
-                    imageBytes.ToStream().CopyTo(stream);
-
-                    Console.WriteLine($"<image: {imageInfo.Filename}.png>");
-                }
-            }
-            Console.WriteLine();
-        }
-        #endregion
-    }
-
-    [Test]
-    public async Task Assistants_Vision()
-    {
-        // Setup mocks
-        var fileClientMock = new Mock<OpenAIFileClient>();
-        var assistantClientMock = new Mock<AssistantClient>();
-
-        fileClientMock
-            .Setup(c => c.UploadFile(
-                It.IsAny<string>(),
-                It.IsAny<FileUploadPurpose>()))
-            .Returns(ClientResult.FromValue(
-                OpenAIFilesModelFactory.OpenAIFileInfo(id: "file-apple-123", filename: "images_apple.png"),
-                new MockPipelineResponse()));
-
-        assistantClientMock
-            .Setup(c => c.CreateAssistant(
-                It.IsAny<string>(),
-                It.IsAny<AssistantCreationOptions>(),
-                It.IsAny<CancellationToken>()))
-            .Returns(ClientResult.FromValue(
-                CreateAssistantMock("asst-vision-123"),
-                new MockPipelineResponse()));
-
-        assistantClientMock
-            .Setup(c => c.CreateThread(
-                It.IsAny<ThreadCreationOptions>(),
-                It.IsAny<CancellationToken>()))
-            .Returns(ClientResult.FromValue(
-                CreateAssistantThreadMock("thread-vision-123"),
-                new MockPipelineResponse()));
-
-        assistantClientMock
-            .Setup(c => c.CreateRunStreamingAsync(
-                It.IsAny<string>(),
-                It.IsAny<string>(),
-                It.IsAny<RunCreationOptions>(),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(() => AsyncStreamingResult.Create(
-                new MockPipelineResponse(200).WithContent(string.Empty),
-                (_, _) => AsyncEnumerable.Empty<StreamingUpdate>()));
-
-        #region Snippet:ReadMe_Assistants_Vision_CreateClients
-#if SNIPPET
-        OpenAIClient openAIClient = new(Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
-        OpenAIFileClient fileClient = openAIClient.GetOpenAIFileClient();
-        AssistantClient assistantClient = openAIClient.GetAssistantClient();
-#else
-        OpenAIFileClient fileClient = fileClientMock.Object;
-        AssistantClient assistantClient = assistantClientMock.Object;
-#endif
-        #endregion
-
-        #region Snippet:ReadMe_Assistants_Vision_UploadImage
-        OpenAIFile pictureOfAppleFile = fileClient.UploadFile(
-            Path.Combine("Assets", "images_apple.png"),
-            FileUploadPurpose.Vision);
-
-        Uri linkToPictureOfOrange = new("https://raw.githubusercontent.com/openai/openai-dotnet/refs/heads/main/examples/Assets/images_orange.png");
-        #endregion
-
-        #region Snippet:ReadMe_Assistants_Vision_CreateAssistantAndThread
-        Assistant assistant = assistantClient.CreateAssistant(
-            "gpt-5.1",
-            new AssistantCreationOptions()
-            {
-                Instructions = "When asked a question, attempt to answer very concisely. "
-                    + "Prefer one-sentence answers whenever feasible."
-            });
-
-        AssistantThread thread = assistantClient.CreateThread(new ThreadCreationOptions()
-        {
-            InitialMessages =
-                {
-                    new ThreadInitializationMessage(
-                        OpenAI.Assistants.MessageRole.User,
-                        [
-                            "Hello, assistant! Please compare these two images for me:",
-                            MessageContent.FromImageFileId(pictureOfAppleFile.Id),
-                            MessageContent.FromImageUri(linkToPictureOfOrange),
-                        ]),
-                }
-        });
-        #endregion
-
-        #region Snippet:ReadMe_Assistants_Vision_CreateRunStreaming
-        AsyncStreamingResult<StreamingUpdate> streamingUpdates = await assistantClient.CreateRunStreamingAsync(
-            thread.Id,
-            assistant.Id,
-            new RunCreationOptions()
-            {
-                AdditionalInstructions = "When possible, try to sneak in puns if you're asked to compare things.",
-            });
-        #endregion
-
-        #region Snippet:ReadMe_Assistants_Vision_HandleStreamingUpdates
-        await foreach (StreamingUpdate streamingUpdate in streamingUpdates)
-        {
-            if (streamingUpdate.UpdateKind == StreamingUpdateReason.RunCreated)
-            {
-                Console.WriteLine($"--- Run started! ---");
-            }
-            if (streamingUpdate is MessageContentUpdate contentUpdate)
-            {
-                Console.Write(contentUpdate.Text);
-            }
-        }
+        AudioTranscription transcription = client.TranscribeAudio(audioFilePath);
+        Console.WriteLine(transcription.Text);
         #endregion
     }
 
@@ -1290,26 +956,6 @@ public class ReadMeSnippets
             id: "chatcmpl-123",
             finishReason: ChatFinishReason.Stop,
             content: new ChatMessageContent("result"));
-
-    private static ThreadRun CreateThreadRunMock(string id, string threadId = default, RunStatus runStatus = default) =>
-        ModelReaderWriter.Read<ThreadRun>(BinaryData.FromObjectAsJson(new
-        {
-          id,
-          thread_id = threadId ?? "thread-123",
-          status = (runStatus == default) ? RunStatus.Completed.ToString() : runStatus.ToString(),
-        }));
-
-    private static Assistant CreateAssistantMock(string id) =>
-        ModelReaderWriter.Read<Assistant>(BinaryData.FromObjectAsJson(new
-        {
-          id,
-        }));
-
-    private static AssistantThread CreateAssistantThreadMock(string id) =>
-        ModelReaderWriter.Read<AssistantThread>(BinaryData.FromObjectAsJson(new
-        {
-          id,
-        }));
 
     #region Snippet:ReadMe_DependencyInjection_Controller
     [ApiController]

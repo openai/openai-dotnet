@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace OpenAI.Examples;
@@ -46,7 +47,8 @@ public partial class RealtimeExamples
     {
         RealtimeClient client = new(apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 
-        using RealtimeSessionClient sessionClient = await client.StartConversationSessionAsync(model: "gpt-realtime");
+        using CancellationTokenSource timeout = new(TimeSpan.FromMinutes(1));
+        using RealtimeSessionClient sessionClient = await client.StartConversationSessionAsync(model: "gpt-realtime-2.1", cancellationToken: timeout.Token);
 
         RealtimeConversationSessionOptions sessionOptions = new()
         {
@@ -63,9 +65,8 @@ public partial class RealtimeExamples
                     // AudioFormat = new GARealtimePcmAudioFormat(),
                     AudioTranscriptionOptions = new()
                     {
-                        Model = "gpt-4o-transcribe",
+                        Model = "gpt-live-transcribe",
                     },
-                    TurnDetection = new RealtimeServerVadTurnDetection(),
                 },
                 OutputAudioOptions = new()
                 {
@@ -75,7 +76,9 @@ public partial class RealtimeExamples
             },
         };
 
-        await sessionClient.ConfigureConversationSessionAsync(sessionOptions);
+        // The file is a single turn. Commit it explicitly without waiting for speech detection.
+        sessionOptions.AudioOptions.InputAudioOptions.DisableTurnDetection();
+        await sessionClient.ConfigureConversationSessionAsync(sessionOptions, timeout.Token);
 
         // The conversation history (if applicable) can be provided by adding messages to the
         // conversation one by one. Note that adding a message will not automatically initiate
@@ -84,14 +87,18 @@ public partial class RealtimeExamples
 
         string inputAudioFilePath = Path.Join("Assets", "realtime_whats_the_weather_pcm16_24khz_mono.wav");
         using Stream inputAudioStream = File.OpenRead(inputAudioFilePath);
-        await sessionClient.SendInputAudioAsync(inputAudioStream);
+        // This sample has a 44-byte WAV header followed by mono 24 kHz PCM16.
+        inputAudioStream.Position = 44;
+        await sessionClient.SendInputAudioAsync(inputAudioStream, timeout.Token);
+        await sessionClient.CommitPendingAudioAsync(timeout.Token);
+        await sessionClient.StartResponseAsync(timeout.Token);
 
-        string outputAudioFilePath = Path.Join("output.raw");
-        using Stream outputAudioStream = File.OpenWrite(outputAudioFilePath);
+        string outputAudioFilePath = $"{Guid.NewGuid()}.pcm";
+        using Stream outputAudioStream = File.Create(outputAudioFilePath);
 
         bool done = false;
 
-        await foreach (RealtimeServerUpdate update in sessionClient.ReceiveUpdatesAsync())
+        await foreach (RealtimeServerUpdate update in sessionClient.ReceiveUpdatesAsync(timeout.Token))
         {
             switch (update)
             {
@@ -126,7 +133,7 @@ public partial class RealtimeExamples
                 case RealtimeServerUpdateConversationItemDone conversationItemDoneUpdate:
                     {
                         Console.WriteLine($"[EVENT ID: {conversationItemDoneUpdate.EventId}]");
-                        Console.WriteLine($">> Conversation item done. Type: {conversationItemDoneUpdate.Item.Patch.GetString("$.type"u8)}.");
+                        Console.WriteLine($">> Conversation item done. Type: {conversationItemDoneUpdate.Item.GetType().Name}.");
 
                         RealtimeMessageItem messageItem = conversationItemDoneUpdate.Item as RealtimeMessageItem;
 
@@ -271,12 +278,7 @@ public partial class RealtimeExamples
                 case RealtimeServerUpdateError errorUpdate:
                     {
                         Console.WriteLine($"[EVENT ID: {errorUpdate.EventId}]");
-                        Console.WriteLine($"Error: {errorUpdate.Error.Message}");
-
-                        done = true;
-
-                        Console.WriteLine();
-                        break;
+                        throw new InvalidOperationException(errorUpdate.Error.Message);
                     }
             }
 
