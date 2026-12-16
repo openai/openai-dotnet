@@ -62,7 +62,10 @@ public class RetryContractTests
     public void NonseekableBodyIsRejectedBeforeAnyDispatch()
     {
         using var stream = new NonseekableStream();
-        Assert.Throws<ArgumentException>(() => BinaryContent.Create(stream));
+        Assert.Throws<ArgumentException>(() =>
+        {
+            using var body = BinaryContent.Create(stream);
+        });
     }
 
     [Test]
@@ -102,14 +105,16 @@ public class RetryContractTests
     [Test]
     public async Task HttpDateDelayIsParsedByTheRealDependency()
     {
-        string date = DateTimeOffset.UtcNow.AddSeconds(5).ToString("r");
-        using var handler = new Handler(_ => Failure(null, date));
+        var before = DateTimeOffset.UtcNow;
+        var target = DateTimeOffset.FromUnixTimeSeconds(before.ToUnixTimeSeconds() + 3600);
+        using var handler = new Handler(_ => Failure(null, target.ToString("r")));
         using var http = new HttpClient(handler);
         var retry = new InspectRetry(1);
         using var body = BinaryContent.Create(BinaryData.FromString("{}"));
         await FailureFrom(() => Send(Client(http, retry), body));
+        var after = DateTimeOffset.UtcNow;
         Assert.That(retry.Delays.Count, Is.EqualTo(1));
-        Assert.That(retry.Delays[0].TotalMilliseconds, Is.InRange(3000, 5000));
+        Assert.That(retry.Delays[0], Is.InRange(target - after, target - before));
     }
 
     [Test]
@@ -136,7 +141,10 @@ public class RetryContractTests
             await Send(client, body, new RequestOptions { CancellationToken = token });
             Assert.Fail("Expected cancellation.");
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException)
+        {
+            Assert.That(token.IsCancellationRequested, Is.True);
+        }
     }
 
     private async Task Send(ChatClient client, BinaryContent body, RequestOptions options = null)

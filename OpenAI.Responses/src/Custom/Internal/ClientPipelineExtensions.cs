@@ -18,6 +18,7 @@ internal static partial class ClientPipelineExtensions
         PipelineMessage message,
         RequestOptions options)
     {
+        OpenAIRetryClassifier.PrepareForStreaming(message);
         await pipeline.SendAsync(message).ConfigureAwait(false);
 
         if (message.Response.IsError && (options?.ErrorOptions & ClientErrorBehaviors.NoThrow) != ClientErrorBehaviors.NoThrow)
@@ -40,6 +41,7 @@ internal static partial class ClientPipelineExtensions
         PipelineMessage message,
         RequestOptions options)
     {
+        OpenAIRetryClassifier.PrepareForStreaming(message);
         pipeline.Send(message);
 
         if (message.Response.IsError && (options?.ErrorOptions & ClientErrorBehaviors.NoThrow) != ClientErrorBehaviors.NoThrow)
@@ -62,6 +64,7 @@ internal static partial class ClientPipelineExtensions
         PipelineMessage message,
         RequestOptions options)
     {
+        OpenAIRetryClassifier.PrepareForStreaming(message);
         await pipeline.SendAsync(message).ConfigureAwait(false);
 
         if (message.Response.IsError && (options?.ErrorOptions & ClientErrorBehaviors.NoThrow) != ClientErrorBehaviors.NoThrow)
@@ -84,6 +87,7 @@ internal static partial class ClientPipelineExtensions
         PipelineMessage message,
         RequestOptions options)
     {
+        OpenAIRetryClassifier.PrepareForStreaming(message);
         pipeline.Send(message);
 
         if (message.Response.IsError && (options?.ErrorOptions & ClientErrorBehaviors.NoThrow) != ClientErrorBehaviors.NoThrow)

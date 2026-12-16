@@ -922,7 +922,9 @@ By default, the client classes will automatically retry the following errors up 
 - 503 Service Unavailable
 - 504 Gateway Timeout
 
-The default client skips retries when the current response has a single `x-should-retry` header with the exact value `false`. This also applies if the client then fails to read the response body.
+The default client skips HTTP retries when the response has a single `x-should-retry` header with the exact value `false`. This applies to HTTP errors and to failures while the client buffers the response body.
+
+If a Responses stream drops, the client may try to resume it even if the original `200 OK` response included `x-should-retry: false`. The same header on an HTTP error during reconnection stops further attempts.
 
 ### Observability
 

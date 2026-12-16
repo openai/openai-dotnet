@@ -68,6 +68,25 @@ public class RetryDirectiveTests
         Assert.That(retry.DelaysSelected, Is.EqualTo(1));
     }
 
+    [TestCase("true")]
+    [TestCase("false")]
+    public async Task SplitDirectivesDoNotStopTheFirstRetry(string contentDirective)
+    {
+        using var handler = new SyntheticHandler(attempt =>
+        {
+            var response = Denied("false", false, attempt == 1 ? "first" : "final");
+            if (attempt == 1)
+                response.Content.Headers.Add("X-Should-Retry", contentDirective);
+            return response;
+        });
+        using var httpClient = new HttpClient(handler);
+        var retry = new ObservedRetryPolicy();
+        var error = await CaptureError(CreateClient(httpClient, retry));
+        Assert.That(handler.Sends, Is.EqualTo(2));
+        Assert.That(retry.DelaysSelected, Is.EqualTo(1));
+        AssertError(error, "final");
+    }
+
     [Test]
     public async Task DisabledRetriesRemainDisabled()
     {

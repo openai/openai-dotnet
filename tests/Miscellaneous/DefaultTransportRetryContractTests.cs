@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using OpenAI;
 using OpenAI.Chat;
+using OpenAI.Responses;
 using System;
 using System.ClientModel;
 using System.ClientModel.Primitives;
@@ -31,29 +32,20 @@ public partial class DefaultTransportTests
     [TestCase("uppercase", 2)]
     public async Task DefaultHttpHonorsTheDirectiveAndFinalIdentity(string scenario, int expected)
     {
-        using var server = new Server((n, context) =>
+        using var server = new Server((n, stream) =>
         {
             bool stop = scenario.StartsWith("stop") || scenario == "temporary-stop" && n > 1;
-            if (!stop && n > 1) { Reply(context, 200); return; }
-            if (stop) context.Response.Headers.Add("X-Should-Retry", "false");
-            if (scenario == "stop-both-delays")
+            if (!stop && n > 1) { Reply(stream, 200); return; }
+            string headers = scenario switch
             {
-                context.Response.Headers.Add("Retry-After", "30");
-                context.Response.Headers.Add("Retry-After-Ms", "30000");
-            }
-            if (scenario == "duplicate")
-            {
-                context.Response.Headers.Add("X-Should-Retry", "false");
-                context.Response.Headers.Add("X-Should-Retry", "false");
-            }
-            if (scenario == "conflict")
-            {
-                context.Response.Headers.Add("X-Should-Retry", "false");
-                context.Response.Headers.Add("X-Should-Retry", "true");
-            }
-            if (scenario == "invalid") context.Response.Headers.Add("X-Should-Retry", "false, true");
-            if (scenario == "uppercase") context.Response.Headers.Add("X-Should-Retry", "FALSE");
-            Reply(context, 429, "wire-" + n);
+                "stop-both-delays" => Stop + "Retry-After: 30\r\nRetry-After-Ms: 30000\r\n",
+                "duplicate" => Stop + Stop,
+                "conflict" => Stop + "X-Should-Retry: true\r\n",
+                "invalid" => "X-Should-Retry: false, true\r\n",
+                "uppercase" => "X-Should-Retry: FALSE\r\n",
+                _ => stop ? Stop : "",
+            };
+            Reply(stream, 429, "wire-" + n, headers);
         });
         using var body = BinaryContent.Create(BinaryData.FromString("{}"));
         var client = Client(server, scenario == "temporary-stop" ? 2 : 1);
@@ -73,17 +65,12 @@ public partial class DefaultTransportTests
     [TestCase(false)]
     public async Task TruncatedBodyHonorsRetryStop(bool stop)
     {
-        using var server = new Server((n, context) =>
+        using var server = new Server((n, stream) =>
         {
-            if (n > 1) { Reply(context, 200); return; }
+            if (n > 1) { Reply(stream, 200); return; }
 
-            var response = context.Response;
-            response.StatusCode = 429;
-            if (stop) response.Headers.Add("X-Should-Retry", "false");
-            response.KeepAlive = false;
-            response.ContentLength64 = 16;
-            response.OutputStream.WriteByte((byte)'{');
-            response.Close();
+            string headers = stop ? Stop : "";
+            stream.Write(Encoding.ASCII.GetBytes($"HTTP/1.1 429 Test\r\n{headers}Connection: close\r\nContent-Length: 16\r\n\r\n{{"));
         });
         using var body = BinaryContent.Create(BinaryData.FromString("{}"));
         IOException failure = null;
@@ -94,14 +81,52 @@ public partial class DefaultTransportTests
         Assert.That(failure is not null, Is.EqualTo(stop));
     }
 
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task DroppedResponsesStreamHonorsStopOnReconnect(bool stop)
+    {
+        using var server = new Server((n, stream) =>
+        {
+            if (n == 1)
+            {
+                // Deliver one event and close before the advertised body ends.
+                stream.Write("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nContent-Length: 100\r\nConnection: close\r\n\r\nid: unit\nretry: 0\ndata: {}\n\n"u8);
+            }
+            else if (n == 2) Reply(stream, 429, headers: stop ? Stop : "");
+            else stream.Write("HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n"u8);
+        });
+        // Disable HTTP retries so only stream reconnection can cause a third send.
+        var client = new ResponsesClient(new ApiKeyCredential("synthetic"), new ResponsesClientOptions
+        {
+            Endpoint = server.Uri,
+            RetryPolicy = new ClientRetryPolicy(0),
+        });
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var options = new RequestOptions { BufferResponse = false, CancellationToken = timeout.Token };
+        var result = _async
+            ? await client.GetResponseAsync("resp_unit", null, true, null, null, options)
+            : client.GetResponse("resp_unit", null, true, null, null, options);
+        using var response = result.GetRawResponse();
+        using var data = new MemoryStream();
+        InvalidOperationException failure = null;
+        try
+        {
+            if (_async) await response.ContentStream.CopyToAsync(data, timeout.Token);
+            else response.ContentStream.CopyTo(data);
+        }
+        catch (InvalidOperationException error) { failure = error; }
+
+        Assert.That(Encoding.ASCII.GetString(data.ToArray()), Does.Contain("data: {}"));
+        Assert.That(server.Sends, Is.EqualTo(stop ? 2 : 3));
+        if (stop) Assert.That(failure?.Message, Does.Contain("429"));
+        else Assert.That(failure, Is.Null);
+    }
+
     [Test]
     public async Task PreviousResponseDoesNotSuppressAnUnrelatedPreTransportRetry()
     {
-        using var server = new Server((n, context) =>
-        {
-            if (n == 1) context.Response.Headers.Add("X-Should-Retry", "false");
-            Reply(context, n == 1 ? 429 : 200);
-        });
+        using var server = new Server((n, stream) =>
+            Reply(stream, n == 1 ? 429 : 200, headers: n == 1 ? Stop : ""));
         var policy = new OverrideFirstRetry();
         var options = new OpenAIClientOptions { Endpoint = server.Uri, RetryPolicy = policy };
         options.AddPolicy(new TestPipelinePolicy(_ =>
@@ -133,7 +158,7 @@ public partial class DefaultTransportTests
     [Test]
     public async Task PreCancelledCallNeverReachesTheLoopbackServer()
     {
-        using var server = new Server((_, context) => Reply(context, 200));
+        using var server = new Server((_, stream) => Reply(stream, 200));
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
         using var body = BinaryContent.Create(BinaryData.FromString("{}"));
@@ -145,10 +170,9 @@ public partial class DefaultTransportTests
     public async Task CallerCancellationInterruptsTheDefaultThirtySecondBackoff()
     {
         using var cancellation = new CancellationTokenSource();
-        using var server = new Server((_, context) =>
+        using var server = new Server((_, stream) =>
         {
-            context.Response.Headers.Add("Retry-After", "30");
-            Reply(context, 429);
+            Reply(stream, 429, headers: "Retry-After: 30\r\n");
             cancellation.CancelAfter(100);
         });
         using var body = BinaryContent.Create(BinaryData.FromString("{}"));
@@ -162,11 +186,8 @@ public partial class DefaultTransportTests
     [TestCase(1)]
     public async Task TrueRespectsTheDefaultTransportRetryBudget(int retries)
     {
-        using var server = new Server((n, context) =>
-        {
-            context.Response.Headers.Add("X-Should-Retry", "true");
-            Reply(context, 429, "budget-" + n);
-        });
+        using var server = new Server((n, stream) =>
+            Reply(stream, 429, "budget-" + n, "X-Should-Retry: true\r\n"));
         using var body = BinaryContent.Create(BinaryData.FromString("{}"));
         var error = await ErrorFrom(() => Send(Client(server, retries), body));
         Assert.That(error.Status, Is.EqualTo(429));
@@ -178,7 +199,7 @@ public partial class DefaultTransportTests
     [Test]
     public async Task DefaultHttpReplaysOnlyTheOriginalSeekableBodySlice()
     {
-        using var server = new Server((n, context) => Reply(context, n == 1 ? 429 : 200));
+        using var server = new Server((n, stream) => Reply(stream, n == 1 ? 429 : 200));
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes("prefix{}"));
         stream.Position = 6;
         using var body = BinaryContent.Create(stream);
@@ -189,11 +210,7 @@ public partial class DefaultTransportTests
     [Test]
     public async Task TrueDoesNotCurrentlyAuthorizeAnOtherwiseNonretryable404()
     {
-        using var server = new Server((_, context) =>
-        {
-            context.Response.Headers.Add("X-Should-Retry", "true");
-            Reply(context, 404);
-        });
+        using var server = new Server((_, stream) => Reply(stream, 404, headers: "X-Should-Retry: true\r\n"));
         using var body = BinaryContent.Create(BinaryData.FromString("{}"));
         var error = await ErrorFrom(() => Send(Client(server), body));
         Assert.That(error.Status, Is.EqualTo(404));
@@ -203,9 +220,12 @@ public partial class DefaultTransportTests
     [Test]
     public void DefaultTransportCannotReceiveANonseekableBinaryContentStream()
     {
-        using var server = new Server((_, context) => Reply(context, 200));
+        using var server = new Server((_, stream) => Reply(stream, 200));
         using var stream = new NonseekableStream();
-        Assert.Throws<ArgumentException>(() => BinaryContent.Create(stream));
+        Assert.Throws<ArgumentException>(() =>
+        {
+            using var body = BinaryContent.Create(stream);
+        });
         Assert.That(server.Sends, Is.Zero);
     }
 
@@ -235,57 +255,70 @@ public partial class DefaultTransportTests
         Assert.Fail("Expected caller cancellation.");
     }
 
-    private static void Reply(HttpListenerContext context, int status, string id = "wire-final")
+    private const string Stop = "X-Should-Retry: false\r\n";
+
+    private static void Reply(Stream stream, int status, string id = "wire-final", string headers = "")
     {
-        context.Response.StatusCode = status;
-        context.Response.Headers.Add("X-Request-ID", id);
-        context.Response.ContentType = "application/json";
-        byte[] bytes = Encoding.UTF8.GetBytes(status == 200 ? "{}" :
-            "{\"error\":{\"code\":\"rate_limit_exceeded\",\"message\":\"synthetic denial\"}}");
-        context.Response.ContentLength64 = bytes.Length;
-        context.Response.OutputStream.Write(bytes);
-        context.Response.Close();
+        string body = status == 200 ? "{}" :
+            "{\"error\":{\"code\":\"rate_limit_exceeded\",\"message\":\"synthetic denial\"}}";
+        stream.Write(Encoding.ASCII.GetBytes(
+            $"HTTP/1.1 {status} Test\r\nX-Request-ID: {id}\r\n{headers}Content-Type: application/json\r\n" +
+            $"Connection: close\r\nContent-Length: {body.Length}\r\n\r\n{body}"));
     }
 
+    // Keep the original port and allow tests to close an intentionally short response.
     private sealed class Server : IDisposable
     {
-        private readonly HttpListener _listener = new();
+        private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
+        private readonly CancellationTokenSource _shutdown = new();
         private readonly Task _worker;
         private int _sends;
-        private int _stopping;
         public Uri Uri { get; }
         public int Sends => Volatile.Read(ref _sends);
         public ConcurrentQueue<string> Bodies { get; } = new();
-        public Server(Action<int, HttpListenerContext> respond)
+
+        public Server(Action<int, Stream> respond)
         {
-            var port = new TcpListener(IPAddress.Loopback, 0);
-            port.Start();
-            int number = ((IPEndPoint)port.LocalEndpoint).Port;
-            port.Stop();
-            Uri = new Uri($"http://127.0.0.1:{number}/");
-            _listener.Prefixes.Add(Uri.ToString());
             _listener.Start();
+            Uri = new Uri($"http://{_listener.LocalEndpoint}/");
             _worker = Task.Run(async () =>
             {
+                var token = _shutdown.Token;
                 try
                 {
-                    while (Volatile.Read(ref _stopping) == 0)
+                    while (!token.IsCancellationRequested)
                     {
-                        var context = await _listener.GetContextAsync();
-                        using var reader = new StreamReader(context.Request.InputStream);
-                        Bodies.Enqueue(await reader.ReadToEndAsync());
-                        respond(Interlocked.Increment(ref _sends), context);
+                        using var client = await _listener.AcceptTcpClientAsync(token);
+                        using var stream = client.GetStream();
+                        using var reader = new StreamReader(stream, Encoding.ASCII);
+                        // The fixture sends either a GET or a POST containing two ASCII bytes.
+                        int length = 0;
+                        const string prefix = "Content-Length:";
+                        while (await reader.ReadLineAsync(token) is { Length: > 0 } line)
+                        {
+                            if (line.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                                length = int.Parse(line.AsSpan(prefix.Length));
+                        }
+                        var body = new char[2];
+                        if (length != 0 && (length != body.Length || await reader.ReadBlockAsync(body, token) != length))
+                            throw new InvalidDataException("Unexpected request body.");
+                        Bodies.Enqueue(new string(body, 0, length));
+                        respond(Interlocked.Increment(ref _sends), stream);
                     }
                 }
-                catch (HttpListenerException) when (Volatile.Read(ref _stopping) != 0) { }
-                catch (ObjectDisposedException) when (Volatile.Read(ref _stopping) != 0) { }
+                catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
             });
         }
+
         public void Dispose()
         {
-            Interlocked.Exchange(ref _stopping, 1);
-            _listener.Close();
-            Assert.That(_worker.Wait(TimeSpan.FromSeconds(5)), Is.True);
+            _shutdown.Cancel();
+            try { _worker.WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult(); }
+            finally
+            {
+                _listener.Dispose();
+                _shutdown.Dispose();
+            }
         }
     }
 
