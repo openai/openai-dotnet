@@ -47,9 +47,4 @@
     <PackageVersion Include="NuGet.Packaging" Version="6.14.3" />
     <PackageVersion Include="NuGet.Protocol" Version="6.14.3" />
   </ItemGroup>
-
-  <!-- Transitive Dependency Overrides: https://github.com/advisories/GHSA-jhxf-6qff-p2jg, https://github.com/advisories/GHSA-mr7c-36pq-2g89 -->
-  <ItemGroup>
-    <PackageVersion Include="System.Text.Json" Version="10.0.16" />
-  </ItemGroup>
 </Project>

@@ -24,11 +24,6 @@
     <PackageReference Include="System.Net.ServerSentEvents" />
   </ItemGroup>
 
-  <!-- Transitive dependency override: System.ClientModel brings a vulnerable System.Text.Json package on these targets. -->
-  <ItemGroup Condition="'$(TargetFramework)' != 'net10.0'">
-    <PackageReference Include="System.Text.Json" />
-  </ItemGroup>
-
   <!-- Build-only dependencies -->
   <ItemGroup>
     <PackageReference Include="Microsoft.SourceLink.GitHub" />
