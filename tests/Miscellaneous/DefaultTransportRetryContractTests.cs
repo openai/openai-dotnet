@@ -101,14 +101,18 @@ public partial class DefaultTransportTests
         }
     }
 
-    [TestCase(200, "timeout", null, 3)]
+    [TestCase(200, "timeout", null, 3, "text/event-stream")]
+    [TestCase(200, "truncated", null, 3, "Text/Event-Stream ; charset=utf-8")]
+    [TestCase(200, "truncated", null, 2, "application/json")]
+    [TestCase(200, "truncated", null, 2, "text/event-streaming")]
+    [TestCase(200, "truncated", null, 2)]
     [TestCase(302, "timeout", "/resume", 3)]
     [TestCase(302, "truncated", null, 2)]
     [TestCase(302, "truncated", "http://[bad", 2)]
     [TestCase(206, "truncated", null, 2)]
-    public async Task OnlyRejectedReconnectsHonorStop(int status, string body, string location, int expectedSends)
+    public async Task OnlyRejectedReconnectsHonorStop(int status, string body, string location, int expectedSends, string contentType = null)
     {
-        var (sends, failure, _) = await ReadDroppedStream(true, body, status, location);
+        var (sends, failure, _) = await ReadDroppedStream(true, body, status, location, contentType);
         Assert.That(sends, Is.EqualTo(expectedSends));
         if (expectedSends == 3) Assert.That(failure, Is.Null);
         else Assert.That(failure?.Message, Does.Contain(status.ToString()));
@@ -142,7 +146,8 @@ public partial class DefaultTransportTests
     }
 
     private async Task<(int Sends, Exception Failure, IReadOnlyList<Exception> Reads)> ReadDroppedStream(
-        bool stop, string body, int status = 429, string location = null, bool failFirst = false, PipelinePolicy policy = null)
+        bool stop, string body, int status = 429, string location = null, string contentType = null,
+        bool failFirst = false, PipelinePolicy policy = null)
     {
         var buffer = new BufferReconnectPolicy();
         using var server = new Server((n, stream) =>
@@ -158,7 +163,7 @@ public partial class DefaultTransportTests
             else if (n == (failFirst ? 3 : 2))
             {
                 if (body == "complete") Reply(stream, status, headers: stop ? Stop : "");
-                else ReplyWithTruncatedBody(stream, stop, status, location);
+                else ReplyWithTruncatedBody(stream, stop, status, location, contentType);
                 // Keep the partial response open until the client's network timeout.
                 if (body == "timeout") return buffer.TimedOut.Task;
             }
@@ -365,10 +370,10 @@ public partial class DefaultTransportTests
 
     private const string Stop = "X-Should-Retry: false\r\n";
 
-    private static void ReplyWithTruncatedBody(Stream stream, bool stop, int status = 429, string location = null)
+    private static void ReplyWithTruncatedBody(Stream stream, bool stop, int status = 429, string location = null, string contentType = null)
     {
         string headers = stop ? Stop : "";
-        if (status == 200) headers += "Content-Type: text/event-stream\r\n";
+        if (contentType != null) headers += $"Content-Type: {contentType}\r\n";
         if (location != null) headers += $"Location: {location}\r\n";
         stream.Write(Encoding.ASCII.GetBytes($"HTTP/1.1 {status} Test\r\n{headers}Connection: close\r\nContent-Length: 16\r\n\r\n{{"));
     }

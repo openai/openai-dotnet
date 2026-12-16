@@ -73,9 +73,20 @@ internal sealed class OpenAIRetryClassifier : PipelineMessageClassifier
 
     private static bool IsRejectedReconnect(PipelineMessage message, PipelineResponse response)
     {
-        if (!IsReconnecting(message) || response.Status is 200 or 204)
+        if (!IsReconnecting(message) || response.Status == 204)
         {
             return false;
+        }
+
+        if (response.Status == 200)
+        {
+            // System.ClientModel checks the media type without its parameters.
+            if (!response.Headers.TryGetValue("Content-Type", out string contentType) || string.IsNullOrEmpty(contentType))
+                return true;
+
+            int separator = contentType.IndexOf(';');
+            string mediaType = separator < 0 ? contentType : contentType.Substring(0, separator);
+            return !mediaType.Trim().Equals("text/event-stream", StringComparison.OrdinalIgnoreCase);
         }
 
         // System.ClientModel accepts these redirects only when it can resolve
