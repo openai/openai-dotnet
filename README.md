@@ -143,7 +143,7 @@ RealtimeClient speechClient = new(Environment.GetEnvironmentVariable("OPENAI_API
 
 ## How to use dependency injection
 
-The OpenAI clients are **thread-safe** and can be safely registered as **singletons** in ASP.NET Core's Dependency Injection container. This maximizes resource efficiency and HTTP connection reuse. In your *Program.cs* file, register the `ResponsesClient`. Import `OpenAI` and suppress the `SCME0002` diagnostic to use its experimental configuration API. Set `Clients__ResponsesClient__Credential__CredentialSource` to `ApiKeyCredential` and supply your API key through `Clients__ResponsesClient__Credential__Key` in the application environment.
+The OpenAI clients are **thread-safe** and can be safely registered as **singletons** in ASP.NET Core's Dependency Injection container. This maximizes resource efficiency and HTTP connection reuse. In your *Program.cs* file, register the `ResponsesClient`. Import `OpenAI.Responses` and suppress `SCME0002` for the configuration API and `OPENAI001` for the Responses types. Set `Clients__ResponsesClient__Credential__CredentialSource` to `ApiKeyCredential` and supply your API key through `Clients__ResponsesClient__Credential__Key` in the application environment.
 
 ```C# Snippet:ReadMe_DependencyInjection_Register
 builder.AddResponsesClient("Clients:ResponsesClient");
