@@ -6,6 +6,9 @@
 
 ### Features Added
 
+- OpenAI.Realtime:
+  - Removed a redundant copy of serialized WebSocket commands when their existing memory can be sent directly, reducing allocations for audio uploads.
+
 ### Bugs Fixed
 
 - File content parts in Chat and Responses now accept bare Base64 file data and round-trip data URIs for empty files.
@@ -14,10 +17,15 @@
 
 ### Other Changes
 
+- OpenAI.Images:
+  - Marked all `ImageClient` image variation overloads obsolete because the endpoint is retired. To create a variation, use `GenerateImageEdit` or `GenerateImageEditAsync` with a GPT Image model and a prompt.
+
 ### Breaking Changes in Experimental APIs
 
 - OpenAI.Moderations:
   - Converted the `ModerationInputPartKind` enum to an extensible enum.
+- OpenAI.Realtime:
+  - The `RealtimeCustomMcpToolChoice` constructor now takes the MCP tool name as a required second parameter, `mcpToolName`, because the service rejects an MCP tool choice without a `name`. Previously the constructor only took `serverLabel`, so it was easy to send a tool choice the service rejected with `missing_required_parameter`.
 - OpenAI.Responses:
   - Converted the following enums to extensible enums so that values the service adds later don't cause deserialization to fail:
     - `CodeInterpreterCallStatus`

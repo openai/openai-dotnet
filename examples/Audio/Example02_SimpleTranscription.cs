@@ -10,7 +10,7 @@ public partial class AudioExamples
     [Test]
     public void Example02_SimpleTranscription()
     {
-        AudioClient client = new("whisper-1", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+        AudioClient client = new("gpt-transcribe", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 
         string audioFilePath = Path.Combine("Assets", "audio_houseplant_care.mp3");
 
