@@ -417,18 +417,17 @@ foreach (JsonElement stepElement in structuredJson.RootElement.GetProperty("step
 
 ## How to use chat completions with audio
 
-Starting with the `gpt-4o-audio-preview` model, chat completions can process audio input and output.
+Use `gpt-audio-1.5` for chat completions with audio input and output.
 
 This example demonstrates:
-  1. Configuring the client with the supported `gpt-4o-audio-preview` model
   1. Supplying user audio input on a chat completion request
   1. Requesting model audio output from the chat completion operation
   1. Retrieving audio output from a `ChatCompletion` instance
   1. Using past audio output as `ChatMessage` conversation history
 
 ```C# Snippet:ReadMe_ChatAudio
-// Chat audio input and output is only supported on specific models, beginning with gpt-4o-audio-preview
-ChatClient client = new("gpt-5.1", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+#pragma warning disable OPENAI001 // Chat audio is experimental.
+ChatClient client = new("gpt-audio-1.5", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 
 // Input audio is provided to a request by adding an audio content part to a user message
 string audioFilePath = Path.Combine("Assets", "realtime_whats_the_weather_pcm16_24khz_mono.wav");
@@ -476,6 +475,7 @@ messages.Add("Can you say that like a pirate?");
 completion = client.CompleteChat(messages, options);
 
 PrintAudioContent();
+#pragma warning restore OPENAI001
 ```
 
 Streaming is highly parallel: `StreamingChatCompletionUpdate` instances can include a `OutputAudioUpdate` that may
