@@ -549,20 +549,22 @@ public class ReadMeSnippets
     [Test]
     public async Task ResponsesStreaming()
     {
+        using MockPipelineResponse pipelineResponse = new();
         var clientMock = new Mock<ResponsesClient>();
 
         clientMock
             .Setup(c => c.CreateResponseAsync(
                 It.IsAny<CreateResponseOptions>(),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ClientResult.FromValue(new ResponseResult(), new MockPipelineResponse()));
+            .ReturnsAsync(ClientResult.FromValue(new ResponseResult(), pipelineResponse));
 
+        using MockPipelineResponse streamingResponse = new(200) { ContentStream = Stream.Null };
         clientMock
             .Setup(c => c.CreateResponseStreamingAsync(
                 It.IsAny<CreateResponseOptions>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => AsyncStreamingResult.Create(
-                new MockPipelineResponse(200) { ContentStream = Stream.Null },
+                streamingResponse,
                 (_, _) => AsyncEnumerable.Empty<StreamingResponseUpdate>()));
 
         #region Snippet:ReadMe_ResponsesStreaming
@@ -621,13 +623,14 @@ public class ReadMeSnippets
     [Test]
     public async Task ResponsesFileSearch()
     {
+        using MockPipelineResponse pipelineResponse = new();
         var clientMock = new Mock<ResponsesClient>();
 
         clientMock
             .Setup(c => c.CreateResponseAsync(
                 It.IsAny<CreateResponseOptions>(),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ClientResult.FromValue(new ResponseResult(), new MockPipelineResponse()));
+            .ReturnsAsync(ClientResult.FromValue(new ResponseResult(), pipelineResponse));
 
         #region Snippet:ReadMe_ResponsesFileSearch
 #if SNIPPET
@@ -671,13 +674,14 @@ public class ReadMeSnippets
     [Test]
     public async Task ResponsesWebSearch()
     {
+        using MockPipelineResponse pipelineResponse = new();
         var clientMock = new Mock<ResponsesClient>();
 
         clientMock
             .Setup(c => c.CreateResponseAsync(
                 It.IsAny<CreateResponseOptions>(),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ClientResult.FromValue(new ResponseResult(), new MockPipelineResponse()));
+            .ReturnsAsync(ClientResult.FromValue(new ResponseResult(), pipelineResponse));
 
         #region Snippet:ReadMe_ResponsesWebSearch
 #if SNIPPET
@@ -868,7 +872,8 @@ public class ReadMeSnippets
     public void ProtocolMethods()
     {
         var clientMock = new Mock<ResponsesClient>();
-        using var responseMock = new MockPipelineResponse(200).WithContent("""{"id":"resp_123","object":"response"}""");
+        using MockPipelineResponse responseMock = new(200);
+        responseMock.WithContent("""{"id":"resp_123","object":"response"}""");
 
         clientMock
             .Setup(c => c.CreateResponse(It.IsAny<BinaryContent>(), It.IsAny<RequestOptions>()))
