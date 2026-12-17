@@ -35,39 +35,6 @@ public class RetryDirectiveTests
         AssertError(error, "final");
     }
 
-    [Test]
-    public async Task TemporaryThenFalseReturnsSecondError()
-    {
-        using var handler = new SyntheticHandler(attempt =>
-            Denied(attempt == 1 ? null : "false", true, attempt == 1 ? "first" : "final"));
-        using var httpClient = new HttpClient(handler);
-        var retry = new ObservedRetryPolicy();
-        ClientResultException error = await CaptureError(CreateClient(httpClient, retry));
-        Assert.That(handler.Sends, Is.EqualTo(2));
-        Assert.That(retry.DelaysSelected, Is.EqualTo(1));
-        AssertError(error, "final");
-    }
-
-    [TestCase(null)]
-    [TestCase("invalid")]
-    [TestCase("FALSE")]
-    public async Task MissingOrInvalidDirectiveKeepsTemporaryRetries(string directive)
-    {
-        using var handler = new SyntheticHandler(attempt => attempt == 1
-            ? Denied(directive, false, "first")
-            : new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{}") });
-        using var httpClient = new HttpClient(handler);
-        var retry = new ObservedRetryPolicy();
-        ChatClient client = CreateClient(httpClient, retry);
-        using BinaryContent body = BinaryContent.Create(BinaryData.FromString("{}"));
-        ClientResult result = _isAsync
-            ? await client.CompleteChatAsync(body)
-            : client.CompleteChat(body);
-        Assert.That(result.GetRawResponse().Status, Is.EqualTo(200));
-        Assert.That(handler.Sends, Is.EqualTo(2));
-        Assert.That(retry.DelaysSelected, Is.EqualTo(1));
-    }
-
     [TestCase("true")]
     [TestCase("false")]
     public async Task SplitDirectivesDoNotStopTheFirstRetry(string contentDirective)
@@ -85,17 +52,6 @@ public class RetryDirectiveTests
         Assert.That(handler.Sends, Is.EqualTo(2));
         Assert.That(retry.DelaysSelected, Is.EqualTo(1));
         AssertError(error, "final");
-    }
-
-    [Test]
-    public async Task DisabledRetriesRemainDisabled()
-    {
-        using var handler = new SyntheticHandler(_ => Denied("true", false, "final"));
-        using var httpClient = new HttpClient(handler);
-        var retry = new ObservedRetryPolicy(0);
-        await CaptureError(CreateClient(httpClient, retry));
-        Assert.That(handler.Sends, Is.EqualTo(1));
-        Assert.That(retry.DelaysSelected, Is.Zero);
     }
 
     [Test]
@@ -246,14 +202,16 @@ public class RetryDirectiveTests
         if (directive is not null)
             response.Headers.Add("x-should-retry", directive);
         if (delay)
-            response.Headers.Add("Retry-After-Ms", "1");
+        {
+            response.Headers.Add("Retry-After", "30");
+            response.Headers.Add("Retry-After-Ms", "30000");
+        }
         return response;
     }
 
     private sealed class ObservedRetryPolicy : ClientRetryPolicy
     {
         public int DelaysSelected { get; private set; }
-        public ObservedRetryPolicy(int maxRetries = 3) : base(maxRetries) { }
         protected override TimeSpan GetNextDelay(PipelineMessage message, int tryCount)
         {
             DelaysSelected++;

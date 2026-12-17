@@ -30,15 +30,16 @@ internal static class OpenAIClientUtilities
     {
         return ClientPipeline.Create(
             options: options,
-            perCallPolicies:
-            [
-                CreateAddCustomHeadersPolicy(userAgentApplicationId, organizationId, projectId),
-                new OpenAIRetryClassifier.ReconnectPolicy(),
-            ],
+            perCallPolicies: [CreateAddCustomHeadersPolicy(userAgentApplicationId, organizationId, projectId)],
             perTryPolicies:
             [
                 new GenericActionPipelinePolicy(message =>
-                    message.ResponseClassifier = new OpenAIRetryClassifier(message)),
+                {
+                    if (message.Request.Method == "POST")
+                    {
+                        message.ResponseClassifier = new OpenAIRetryClassifier(message);
+                    }
+                }),
                 authenticationPolicy,
             ],
             beforeTransportPolicies: []);
