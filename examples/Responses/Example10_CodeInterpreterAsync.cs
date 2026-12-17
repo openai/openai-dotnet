@@ -35,23 +35,20 @@ public partial class ResponseExamples
 
         ResponseResult response = await client.CreateResponseAsync(options);
 
-        MessageResponseItem message = response.OutputItems
+        ContainerFileCitationMessageAnnotation containerFileCitation = response.OutputItems
             .OfType<MessageResponseItem>()
-            .FirstOrDefault();
-
-        ResponseContentPart contentPart = message.Content
+            .SelectMany(message => message.Content)
             .Where(part => part.Kind == ResponseContentPartKind.OutputText)
-            .FirstOrDefault();
-
-        ContainerFileCitationMessageAnnotation containerFileCitation = contentPart.OutputTextAnnotations
+            .SelectMany(part => part.OutputTextAnnotations)
             .OfType<ContainerFileCitationMessageAnnotation>()
-            .FirstOrDefault();
+            .FirstOrDefault(citation => citation.Filename.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase))
+            ?? throw new InvalidOperationException("The response did not include a spreadsheet.");
 
         // Download the file from the container and save it.
         ContainerClient containerClient = new(apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
         BinaryData fileBytes = await containerClient.DownloadContainerFileAsync(containerFileCitation.ContainerId, containerFileCitation.FileId);
-        using FileStream stream = File.OpenWrite(containerFileCitation.Filename);
-        fileBytes.ToStream().CopyTo(stream);
+        using FileStream stream = new($"times-tables-{Guid.NewGuid()}.xlsx", FileMode.CreateNew);
+        stream.Write(fileBytes.ToMemory().Span);
     }
 }
 

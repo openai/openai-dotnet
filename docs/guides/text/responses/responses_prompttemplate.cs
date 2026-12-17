@@ -1,4 +1,4 @@
-// SAMPLE: Generate text with a prompt template
+// SAMPLE: Compose a prompt with local variables
 // GUIDANCE: Instructions to run this code: https://aka.ms/oai/net/start
 #pragma warning disable OPENAI001
 
@@ -6,24 +6,13 @@
 #:property PublishAot=false
 
 using OpenAI.Responses;
-using System.ClientModel;
 
 string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
 ResponsesClient client = new(key);
 
-ResponseResult response = (ResponseResult)client.CreateResponse(
-    BinaryContent.Create(BinaryData.FromObjectAsJson(
-    new {
-        model = "gpt-6.2-sol",
-        prompt = new {
-            id = "pmpt_abc123",
-            version = "2",
-            variables = new {
-                customer_name = "Jane Doe",
-                product = "40oz juice box"
-            }
-        }
-    }
-)));
+string customerName = "Jane Doe";
+string product = "40oz juice box";
+ResponseResult response = client.CreateResponse(
+    "gpt-6.2-sol", $"Write a thank-you note to {customerName} for purchasing a {product}.");
 
 Console.WriteLine(response.GetOutputText());

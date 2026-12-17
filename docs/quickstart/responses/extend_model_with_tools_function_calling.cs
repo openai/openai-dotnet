@@ -6,8 +6,6 @@
 #:package OpenAI@2.*
 #:property PublishAot=false
 
-using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
 using OpenAI.Responses;
 
 string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
@@ -40,12 +38,8 @@ options.InputItems.Add(
 );
 
 ResponseResult response = client.CreateResponse(options);
-JsonSerializerOptions serializerOptions = new()
-{
-    TypeInfoResolver = new DefaultJsonTypeInfoResolver()
-};
 
 foreach (FunctionCallResponseItem functionCall in response.OutputItems.OfType<FunctionCallResponseItem>())
 {
-    Console.WriteLine(JsonSerializer.Serialize(functionCall, serializerOptions));
+    Console.WriteLine($"{functionCall.CallId}: {functionCall.FunctionName}({functionCall.FunctionArguments})");
 }

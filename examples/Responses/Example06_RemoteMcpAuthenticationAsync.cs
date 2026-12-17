@@ -18,7 +18,7 @@ public partial class ResponseExamples
     {
         List<ResponseItem> inputItems =
         [
-            ResponseItem.CreateUserMessageItem("Roll 2d4+1"),
+            ResponseItem.CreateUserMessageItem("List the first three products in my Stripe catalog."),
         ];
 
         CreateResponseOptions options = new("gpt-6.2-sol", inputItems)

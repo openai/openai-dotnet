@@ -17,15 +17,15 @@ public partial class ResponseExamples
     {
         List<ResponseItem> inputItems =
         [
-            ResponseItem.CreateUserMessageItem("Roll 2d4+1"),
+            ResponseItem.CreateUserMessageItem("Use read_wiki_structure to list three topics in the openai/openai-dotnet wiki."),
         ];
 
         CreateResponseOptions options = new("gpt-6.2-sol", inputItems)
         {
             Tools = {
-                new McpTool(serverLabel: "dmcp", serverUri: new Uri("https://dmcp-server.deno.dev/sse"))
+                new McpTool(serverLabel: "deepwiki", serverUri: new Uri("https://mcp.deepwiki.com/mcp"))
                 {
-                    ServerDescription = "A Dungeons and Dragons MCP server to assist with dice rolling.",
+                    AllowedTools = new McpToolFilter { ToolNames = { "read_wiki_structure" } },
                     ToolCallApprovalPolicy = DefaultMcpToolCallApprovalPolicy.NeverRequireApproval // An implicit conversion is used here for convenience.
                 }
             }

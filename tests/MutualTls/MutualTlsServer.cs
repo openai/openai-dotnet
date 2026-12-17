@@ -20,6 +20,22 @@ internal sealed class MutualTlsServer : IAsyncDisposable
     private const string AuthorityKeyIdentifierOid = "2.5.29.35";
     private const string ClientAuthenticationOid = "1.3.6.1.5.5.7.3.2";
     private const string SubjectAlternativeNameOid = "2.5.29.17";
+    private const string ResponsesSuccessBody = """
+        {
+          "id": "resp_test",
+          "object": "response",
+          "created_at": 1704096000,
+          "status": "completed",
+          "model": "gpt-6.2-sol",
+          "output": [{
+            "id": "msg_test",
+            "type": "message",
+            "status": "completed",
+            "role": "assistant",
+            "content": [{"type": "output_text", "text": "mTLS request succeeded.", "annotations": []}]
+          }]
+        }
+        """;
     private const string SuccessBody = """
         {
           "id": "chatcmpl-test",
@@ -140,6 +156,7 @@ internal sealed class MutualTlsServer : IAsyncDisposable
                 && authorization == $"Bearer {_requiredApiKey}";
             await WriteResponseAsync(
                     sslStream,
+                    Request.Path,
                     _redirectLocation,
                     isAuthorized,
                     _cancellationSource.Token)
@@ -419,6 +436,7 @@ internal sealed class MutualTlsServer : IAsyncDisposable
 
     private static async Task WriteResponseAsync(
         Stream stream,
+        string path,
         Uri redirectLocation,
         bool isAuthorized,
         CancellationToken cancellationToken)
@@ -442,7 +460,7 @@ internal sealed class MutualTlsServer : IAsyncDisposable
         else if (redirectLocation is null)
         {
             statusLine = "HTTP/1.1 200 OK";
-            body = SuccessBody;
+            body = path == "/v1/responses" ? ResponsesSuccessBody : SuccessBody;
             locationHeader = string.Empty;
         }
         else

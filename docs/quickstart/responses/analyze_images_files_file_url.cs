@@ -16,11 +16,18 @@ using Stream stream = await http.GetStreamAsync("https://www.berkshirehathaway.c
 OpenAIFileClient files = new(key);
 OpenAIFile file = files.UploadFile(stream, "2024ltr.pdf", FileUploadPurpose.UserData);
 
-ResponseResult response = client.CreateResponse("gpt-6.2-sol", [
-    ResponseItem.CreateUserMessageItem([
-        ResponseContentPart.CreateInputTextPart("Analyze the letter and provide a summary of the key points."),
-        ResponseContentPart.CreateInputFilePart(file.Id)
-    ])
-]);
+try
+{
+    ResponseResult response = client.CreateResponse("gpt-6.2-sol", [
+        ResponseItem.CreateUserMessageItem([
+            ResponseContentPart.CreateInputTextPart("Analyze the letter and provide a summary of the key points."),
+            ResponseContentPart.CreateInputFilePart(file.Id)
+        ])
+    ]);
 
-Console.WriteLine(response.GetOutputText());
+    Console.WriteLine(response.GetOutputText());
+}
+finally
+{
+    files.DeleteFile(file.Id);
+}

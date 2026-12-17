@@ -21,11 +21,18 @@ using var stream = await http.GetStreamAsync(imageUrl);
 OpenAIFileClient files = new(key);
 OpenAIFile file = await files.UploadFileAsync(BinaryData.FromStream(stream), filename, FileUploadPurpose.Vision);
 
-ResponseResult response = client.CreateResponse("gpt-6.2-sol", [
-    ResponseItem.CreateUserMessageItem([
-        ResponseContentPart.CreateInputTextPart("what's in this image?"),
-        ResponseContentPart.CreateInputImagePart(file.Id)
-    ])
-]);
+try
+{
+    ResponseResult response = client.CreateResponse("gpt-6.2-sol", [
+        ResponseItem.CreateUserMessageItem([
+            ResponseContentPart.CreateInputTextPart("what's in this image?"),
+            ResponseContentPart.CreateInputImagePart(file.Id)
+        ])
+    ]);
 
-Console.WriteLine(response.GetOutputText());
+    Console.WriteLine(response.GetOutputText());
+}
+finally
+{
+    await files.DeleteFileAsync(file.Id);
+}

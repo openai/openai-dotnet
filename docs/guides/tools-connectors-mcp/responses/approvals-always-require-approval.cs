@@ -13,26 +13,35 @@ ResponsesClient client = new(key);
 CreateResponseOptions options = new() { Model = "gpt-6.2-sol" };
 options.Tools.Add(
     ResponseTool.CreateMcpTool(
-        serverLabel: "dmcp",
-        serverUri: new Uri("https://dmcp-server.deno.dev/sse"),
+        serverLabel: "deepwiki",
+        serverUri: new Uri("https://mcp.deepwiki.com/mcp"),
+        allowedTools: new McpToolFilter { ToolNames = { "read_wiki_structure" } },
         toolCallApprovalPolicy: new McpToolCallApprovalPolicy(DefaultMcpToolCallApprovalPolicy.AlwaysRequireApproval)
     )
 );
 
 // STEP 1: Create response that requests tool call approval
 options.InputItems.Add(
-    ResponseItem.CreateUserMessageItem("Roll 2d4+1")
+    ResponseItem.CreateUserMessageItem("Use read_wiki_structure to list three topics in the openai/openai-dotnet wiki.")
 );
 ResponseResult response1 = client.CreateResponse(options);
 
-McpToolCallApprovalRequestItem? approvalRequestItem = response1.OutputItems.Last() as McpToolCallApprovalRequestItem;
+var requests = response1.OutputItems.OfType<McpToolCallApprovalRequestItem>().ToList();
+if (requests.Count == 0)
+{
+    Console.WriteLine(response1.GetOutputText());
+    return;
+}
 
-// STEP 2: Approve the tool call request and get final response
+// Review each proposed call before sharing its arguments with the server.
 options.PreviousResponseId = response1.Id;
 options.InputItems.Clear();
-options.InputItems.Add(
-    ResponseItem.CreateMcpApprovalResponseItem(approvalRequestItem!.Id, approved: true)
-);
-ResponseResult response2 = client.CreateResponse(options);
+foreach (var request in requests)
+{
+    Console.WriteLine($"Allow {request.ServerLabel}.{request.ToolName}({request.ToolArguments})? [y/N]");
+    bool approved = string.Equals(Console.ReadLine(), "y", StringComparison.OrdinalIgnoreCase);
+    options.InputItems.Add(ResponseItem.CreateMcpApprovalResponseItem(request.Id, approved: approved));
+}
 
+ResponseResult response2 = client.CreateResponse(options);
 Console.WriteLine(response2.GetOutputText());

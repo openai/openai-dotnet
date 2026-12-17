@@ -30,9 +30,8 @@ public partial class ResponseExamples
             Tools =
             {
                 ResponseTool.CreateImageGenerationTool(
-                    model: "gpt-image-1",
-                    outputFileFormat: ImageGenerationToolOutputFileFormat.Png,
-                    inputFidelity: ImageGenerationToolInputFidelity.High)
+                    model: "gpt-image-2.6-flare",
+                    outputFileFormat: ImageGenerationToolOutputFileFormat.Png)
             }
         };
 

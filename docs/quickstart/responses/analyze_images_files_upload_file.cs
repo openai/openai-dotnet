@@ -14,11 +14,18 @@ ResponsesClient client = new(key);
 OpenAIFileClient files = new(key);
 OpenAIFile file = files.UploadFile("draconomicon.pdf", FileUploadPurpose.UserData);
 
-ResponseResult response = client.CreateResponse("gpt-6.2-sol", [
-    ResponseItem.CreateUserMessageItem([
-        ResponseContentPart.CreateInputFilePart(file.Id),
-        ResponseContentPart.CreateInputTextPart("What is the first dragon in the book?")
-    ])
-]);
+try
+{
+    ResponseResult response = client.CreateResponse("gpt-6.2-sol", [
+        ResponseItem.CreateUserMessageItem([
+            ResponseContentPart.CreateInputFilePart(file.Id),
+            ResponseContentPart.CreateInputTextPart("What is the first dragon in the book?")
+        ])
+    ]);
 
-Console.WriteLine(response.GetOutputText());
+    Console.WriteLine(response.GetOutputText());
+}
+finally
+{
+    files.DeleteFile(file.Id);
+}
