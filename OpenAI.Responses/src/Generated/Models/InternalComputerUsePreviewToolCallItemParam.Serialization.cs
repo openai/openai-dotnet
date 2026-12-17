@@ -166,7 +166,7 @@ namespace OpenAI.Responses
                     pendingSafetyChecks = array;
                     continue;
                 }
-                patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
+                patch.Set(prop.GetJsonPatchPath(), prop.Value.GetUtf8Bytes());
             }
             return new InternalComputerUsePreviewToolCallItemParam(kind, patch, callId, action, pendingSafetyChecks ?? new ChangeTrackingList<ComputerCallSafetyCheck>());
         }

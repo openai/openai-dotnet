@@ -170,7 +170,7 @@ namespace OpenAI.Responses
                     output = ComputerCallOutput.DeserializeComputerCallOutput(prop.Value, prop.Value.GetUtf8Bytes(), options);
                     continue;
                 }
-                patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
+                patch.Set(prop.GetJsonPatchPath(), prop.Value.GetUtf8Bytes());
             }
             return new InternalComputerUsePreviewToolCallOutputItemParam(kind, patch, callId, acknowledgedSafetyChecks ?? new ChangeTrackingList<ComputerCallSafetyCheck>(), output);
         }

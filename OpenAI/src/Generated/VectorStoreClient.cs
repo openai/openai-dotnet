@@ -25,7 +25,7 @@ namespace OpenAI.VectorStores
 
         public virtual CollectionResult GetVectorStores(int? limit, string order, string after, string before, RequestOptions options)
         {
-            return new VectorStoreClientGetVectorStoresCollectionResult(
+            return new GetVectorStoresCollectionResult(
                 this,
                 limit,
                 order,
@@ -36,7 +36,7 @@ namespace OpenAI.VectorStores
 
         public virtual AsyncCollectionResult GetVectorStoresAsync(int? limit, string order, string after, string before, RequestOptions options)
         {
-            return new VectorStoreClientGetVectorStoresAsyncCollectionResult(
+            return new GetVectorStoresAsyncCollectionResult(
                 this,
                 limit,
                 order,
@@ -47,7 +47,7 @@ namespace OpenAI.VectorStores
 
         public virtual CollectionResult<VectorStore> GetVectorStores(VectorStoreCollectionOptions options = default, CancellationToken cancellationToken = default)
         {
-            return new VectorStoreClientGetVectorStoresCollectionResultOfT(
+            return new GetVectorStoresCollectionResultOfT(
                 this,
                 options?.PageSizeLimit,
                 options?.Order?.ToString(),
@@ -58,7 +58,7 @@ namespace OpenAI.VectorStores
 
         public virtual AsyncCollectionResult<VectorStore> GetVectorStoresAsync(VectorStoreCollectionOptions options = default, CancellationToken cancellationToken = default)
         {
-            return new VectorStoreClientGetVectorStoresAsyncCollectionResultOfT(
+            return new GetVectorStoresAsyncCollectionResultOfT(
                 this,
                 options?.PageSizeLimit,
                 options?.Order?.ToString(),
@@ -192,7 +192,7 @@ namespace OpenAI.VectorStores
             Argument.AssertNotNullOrEmpty(vectorStoreId, nameof(vectorStoreId));
             Argument.AssertNotNullOrEmpty(batchId, nameof(batchId));
 
-            return new VectorStoreClientGetVectorStoreFilesInBatchCollectionResult(
+            return new GetVectorStoreFilesInBatchCollectionResult(
                 this,
                 vectorStoreId,
                 batchId,
@@ -209,7 +209,7 @@ namespace OpenAI.VectorStores
             Argument.AssertNotNullOrEmpty(vectorStoreId, nameof(vectorStoreId));
             Argument.AssertNotNullOrEmpty(batchId, nameof(batchId));
 
-            return new VectorStoreClientGetVectorStoreFilesInBatchAsyncCollectionResult(
+            return new GetVectorStoreFilesInBatchAsyncCollectionResult(
                 this,
                 vectorStoreId,
                 batchId,
@@ -226,7 +226,7 @@ namespace OpenAI.VectorStores
             Argument.AssertNotNullOrEmpty(vectorStoreId, nameof(vectorStoreId));
             Argument.AssertNotNullOrEmpty(batchId, nameof(batchId));
 
-            return new VectorStoreClientGetVectorStoreFilesInBatchCollectionResultOfT(
+            return new GetVectorStoreFilesInBatchCollectionResultOfT(
                 this,
                 vectorStoreId,
                 batchId,
@@ -243,7 +243,7 @@ namespace OpenAI.VectorStores
             Argument.AssertNotNullOrEmpty(vectorStoreId, nameof(vectorStoreId));
             Argument.AssertNotNullOrEmpty(batchId, nameof(batchId));
 
-            return new VectorStoreClientGetVectorStoreFilesInBatchAsyncCollectionResultOfT(
+            return new GetVectorStoreFilesInBatchAsyncCollectionResultOfT(
                 this,
                 vectorStoreId,
                 batchId,
@@ -259,7 +259,7 @@ namespace OpenAI.VectorStores
         {
             Argument.AssertNotNullOrEmpty(vectorStoreId, nameof(vectorStoreId));
 
-            return new VectorStoreClientGetVectorStoreFilesCollectionResult(
+            return new GetVectorStoreFilesCollectionResult(
                 this,
                 vectorStoreId,
                 limit,
@@ -274,7 +274,7 @@ namespace OpenAI.VectorStores
         {
             Argument.AssertNotNullOrEmpty(vectorStoreId, nameof(vectorStoreId));
 
-            return new VectorStoreClientGetVectorStoreFilesAsyncCollectionResult(
+            return new GetVectorStoreFilesAsyncCollectionResult(
                 this,
                 vectorStoreId,
                 limit,
@@ -289,7 +289,7 @@ namespace OpenAI.VectorStores
         {
             Argument.AssertNotNullOrEmpty(vectorStoreId, nameof(vectorStoreId));
 
-            return new VectorStoreClientGetVectorStoreFilesCollectionResultOfT(
+            return new GetVectorStoreFilesCollectionResultOfT(
                 this,
                 vectorStoreId,
                 options?.PageSizeLimit,
@@ -304,7 +304,7 @@ namespace OpenAI.VectorStores
         {
             Argument.AssertNotNullOrEmpty(vectorStoreId, nameof(vectorStoreId));
 
-            return new VectorStoreClientGetVectorStoreFilesAsyncCollectionResultOfT(
+            return new GetVectorStoreFilesAsyncCollectionResultOfT(
                 this,
                 vectorStoreId,
                 options?.PageSizeLimit,

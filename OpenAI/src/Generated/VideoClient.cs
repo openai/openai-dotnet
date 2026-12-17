@@ -24,12 +24,12 @@ namespace OpenAI.Videos
 
         public virtual CollectionResult GetVideos(int? limit = default, string order = default, string after = default, RequestOptions options = null)
         {
-            return new VideoClientGetVideosCollectionResult(this, limit, order, after, options);
+            return new GetVideosCollectionResult(this, limit, order, after, options);
         }
 
         public virtual AsyncCollectionResult GetVideosAsync(int? limit = default, string order = default, string after = default, RequestOptions options = null)
         {
-            return new VideoClientGetVideosAsyncCollectionResult(this, limit, order, after, options);
+            return new GetVideosAsyncCollectionResult(this, limit, order, after, options);
         }
 
         public virtual ClientResult CreateVideo(BinaryContent content, string contentType, RequestOptions options = null)
