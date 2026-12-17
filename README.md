@@ -924,7 +924,9 @@ By default, the client classes will automatically retry the following errors up 
 
 When a response has exactly one `x-should-retry: false` header, the default client stops retrying HTTP errors and read failures while buffering the body.
 
-The client can still resume a Responses stream if the initial `200 OK` included that header. The same header on an HTTP error during reconnection stops further attempts.
+`ResponsesClient` methods can resume a stream even if the initial `200 OK` included that header. If a reconnect attempt returns an HTTP error with the header, these methods stop reconnecting.
+
+Streams opened with `ResponsesClient.Pipeline.Send` or `SendAsync` can reconnect again, even with HTTP retries disabled.
 
 ### Observability
 
