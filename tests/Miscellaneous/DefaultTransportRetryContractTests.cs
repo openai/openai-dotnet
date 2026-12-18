@@ -89,18 +89,12 @@ public class DefaultTransportRetryContractTests
         bool truncated = scenario is "truncated" or "earlier-failure";
         using var server = new Server((n, stream) =>
         {
-            if (n == 1)
-            {
-                // The successful response's directive must not prevent resumption.
-                stream.Write(Encoding.ASCII.GetBytes(
-                    $"HTTP/1.1 200 OK\r\n{Stop}Content-Type: text/event-stream\r\n" +
-                    "Content-Length: 100\r\nConnection: close\r\n\r\nid: cursor\nretry: 0\ndata: first\n\n"));
-            }
+            if (n == 1) StartStream(stream);
             else if (n == 2)
             {
                 Reply(stream, 429, "resumed", stop ? Stop : "", truncated);
             }
-            else stream.Write("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\ndata: last\n\n"u8);
+            else FinishStream(stream);
         });
         var clientOptions = new ResponsesClientOptions { Endpoint = server.Uri };
         IOException earlierFailure = null;
@@ -119,19 +113,10 @@ public class DefaultTransportRetryContractTests
                     message.Response.BufferContent(message.CancellationToken);
             }), PipelinePosition.PerTry);
         }
-        var client = new ResponsesClient(new ApiKeyCredential("synthetic"), clientOptions);
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-        var options = new RequestOptions { BufferResponse = false, CancellationToken = timeout.Token };
-        using var body = BinaryContent.Create(BinaryData.FromString("{}"));
-        var result = _async ? await client.CreateResponseAsync(body, options) : client.CreateResponse(body, options);
-        using var response = result.GetRawResponse();
         using var events = new MemoryStream();
         ClientResultException denial = null;
-        try
-        {
-            if (_async) await response.ContentStream.CopyToAsync(events, timeout.Token);
-            else response.ContentStream.CopyTo(events);
-        }
+        try { await CopyEvents(clientOptions, events, timeout.Token); }
         catch (ClientResultException error) { denial = error; }
 
         string delivered = Encoding.ASCII.GetString(events.ToArray());
@@ -158,6 +143,100 @@ public class DefaultTransportRetryContractTests
             Assert.That(delivered, Does.Contain("data: last"));
         }
     }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task CallerCanCancelAStalledReconnectDenial(bool beforeRead)
+    {
+        using var finished = new ManualResetEventSlim();
+        using var server = new Server((n, stream) =>
+        {
+            if (n == 1) StartStream(stream);
+            else
+            {
+                Reply(stream, 429, headers: Stop, truncated: true);
+                if (!finished.Wait(TimeSpan.FromSeconds(5)))
+                    throw new TimeoutException("Cancellation did not interrupt the stalled denial.");
+            }
+        });
+        using var caller = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var options = new ResponsesClientOptions { Endpoint = server.Uri };
+        options.AddPolicy(new TestPipelinePolicy(message =>
+        {
+            if (message.Response?.Status != 429) return;
+            if (beforeRead) caller.Cancel();
+            else caller.CancelAfter(TimeSpan.FromMilliseconds(150));
+        }), PipelinePosition.PerTry);
+
+        using var events = new MemoryStream();
+        try { await Assert.CatchAsync<OperationCanceledException>(() => CopyEvents(options, events, caller.Token)); }
+        finally { finished.Set(); }
+        Assert.That(caller.IsCancellationRequested, Is.True);
+        Assert.That(Encoding.ASCII.GetString(events.ToArray()), Does.Contain("data: first"));
+        Assert.That(server.Sends, Is.EqualTo(2));
+    }
+
+    [TestCase(200, "application/json", true)]
+    [TestCase(302, "application/json", true)]
+    [TestCase(200, "Text/Event-Stream; charset=utf-8", false)]
+    public async Task EarlyBodyReadFailureStopsOnlyRejectedReconnects(int status, string contentType, bool rejected)
+    {
+        using var server = new Server((n, stream) =>
+        {
+            if (n == 1) StartStream(stream);
+            else if (n == 2) stream.Write(Encoding.ASCII.GetBytes(
+                $"HTTP/1.1 {status} Test\r\n{Stop}Content-Type: {contentType}\r\n" +
+                "X-Request-ID: short\r\nConnection: close\r\nContent-Length: 16\r\n\r\n{"));
+            else FinishStream(stream);
+        });
+        var options = new ResponsesClientOptions { Endpoint = server.Uri };
+        options.AddPolicy(new TestPipelinePolicy(message =>
+        {
+            if (message.Request.Headers.TryGetValue("Last-Event-ID", out _))
+                message.BufferResponse = true;
+        }), PipelinePosition.PerTry);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        using var events = new MemoryStream();
+        ClientResultException failure = null;
+        try { await CopyEvents(options, events, timeout.Token); }
+        catch (ClientResultException error) { failure = error; }
+
+        Assert.That(server.Sends, Is.EqualTo(rejected ? 2 : 3));
+        string delivered = Encoding.ASCII.GetString(events.ToArray());
+        Assert.That(delivered, Does.Contain("data: first"));
+        if (rejected)
+        {
+            Assert.That(failure, Is.Not.Null);
+            Assert.That(failure.Status, Is.EqualTo(status));
+            Assert.That(failure.GetRawResponse().Headers.TryGetValue("x-request-id", out var id), Is.True);
+            Assert.That(id, Is.EqualTo("short"));
+            Assert.That(failure.InnerException, Is.InstanceOf<IOException>());
+        }
+        else
+        {
+            Assert.That(failure, Is.Null);
+            Assert.That(delivered, Does.Contain("data: last"));
+        }
+    }
+
+    private async Task CopyEvents(ResponsesClientOptions clientOptions, Stream events, CancellationToken token)
+    {
+        var client = new ResponsesClient(new ApiKeyCredential("synthetic"), clientOptions);
+        var options = new RequestOptions { BufferResponse = false, CancellationToken = token };
+        using var body = BinaryContent.Create(BinaryData.FromString("{}"));
+        var result = _async ? await client.CreateResponseAsync(body, options) : client.CreateResponse(body, options);
+        using var response = result.GetRawResponse();
+        if (_async) await response.ContentStream.CopyToAsync(events, token);
+        else response.ContentStream.CopyTo(events);
+    }
+
+    // The successful response's directive must not prevent resumption.
+    private static void StartStream(Stream stream) => stream.Write(Encoding.ASCII.GetBytes(
+        $"HTTP/1.1 200 OK\r\n{Stop}Content-Type: text/event-stream\r\n" +
+        "Content-Length: 100\r\nConnection: close\r\n\r\nid: cursor\nretry: 0\ndata: first\n\n"));
+
+    private static void FinishStream(Stream stream) => stream.Write(
+        "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\ndata: last\n\n"u8);
 
     [Test]
     public async Task IndependentPostWithACallerSuppliedCursorPreservesNoThrow()
