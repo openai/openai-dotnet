@@ -24,6 +24,9 @@ model CustomTool extends Tool {
   /** The name of the custom tool, used to identify it in tool calls. */
   name: string;
 
+  /** Whether the tool result can be returned asynchronously rather than on the next response creation. */
+  async?: boolean;
+
   // feat: programmatic tool calling
   allowed_callers?: CallableToolAllowedCaller[] | null;
 

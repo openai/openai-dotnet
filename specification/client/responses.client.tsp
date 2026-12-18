@@ -96,10 +96,12 @@ namespace OpenAI.Responses;
 @@clientName(FileSearchTool.max_num_results, "MaxResultCount");
 
 @@clientName(CustomTool.name, "ToolName");
+@@clientName(CustomTool.async, "IsAsync");
 @@clientName(CustomTool.description, "ToolDescription");
 @@clientName(CustomTool.format, "ToolFormat");
 
 @@clientName(CustomToolCallItem.name, "ToolName");
+@@clientName(CustomToolCallItem.async, "IsAsync");
 @@alternateType(CustomToolCallOutputItem.output, ItemContent[]);
 
 @@alternateType(FunctionToolCallOutputItem.output, ItemContent[]);

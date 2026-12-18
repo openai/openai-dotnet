@@ -31,11 +31,12 @@ namespace OpenAI.Responses
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
-        internal CustomToolCallItem(ResponseItemKind kind, string id, in JsonPatch patch, string callId, string input, string toolName, InternalBetaAgentTag agent, InternalToolCallCaller caller, string createdBy, string @namespace, CustomToolCallStatus? status) : base(kind, id, patch)
+        internal CustomToolCallItem(ResponseItemKind kind, string id, in JsonPatch patch, string callId, string input, string toolName, bool? isAsync, InternalBetaAgentTag agent, InternalToolCallCaller caller, string createdBy, string @namespace, CustomToolCallStatus? status) : base(kind, id, patch)
         {
             CallId = callId;
             Input = input;
             ToolName = toolName;
+            IsAsync = isAsync;
             _agent = agent;
             _caller = caller;
             CreatedBy = createdBy;
@@ -50,6 +51,8 @@ namespace OpenAI.Responses
         public string Input { get; set; }
 
         public string ToolName { get; set; }
+
+        public bool? IsAsync { get; set; }
 
         internal InternalBetaAgentTag Agent
         {
