@@ -922,7 +922,9 @@ By default, the client classes will automatically retry the following errors up 
 - 503 Service Unavailable
 - 504 Gateway Timeout
 
-When a POST response includes a single `x-should-retry: false` header, the default HTTP retry policy stops even if the response body ends early. A stream that has already started can still reconnect.
+When a POST response includes a single `x-should-retry: false` header, the default HTTP retry policy stops even if the response body ends early. Duplicate headers and other values leave the usual retry rules in place.
+
+A stop header on a `200 OK` response does not prevent a server-sent event stream from resuming. For streams opened by client methods such as `ResponsesClient.CreateResponseStreamingAsync`, a POST reconnect can return one of the errors above with its own stop header. In that case, reading the stream throws a `ClientResultException` with the new response. If you use `Pipeline.Send` or `Pipeline.SendAsync` directly, System.ClientModel may still reconnect.
 
 ### Observability
 

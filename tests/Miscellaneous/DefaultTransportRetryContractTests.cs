@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using OpenAI.Chat;
+using OpenAI.Responses;
 using System;
 using System.ClientModel;
 using System.ClientModel.Primitives;
@@ -78,6 +79,105 @@ public class DefaultTransportRetryContractTests
         Assert.That(failure is not null, Is.EqualTo(stop));
     }
 
+    [TestCase("stop")]
+    [TestCase("truncated")]
+    [TestCase("earlier-failure")]
+    [TestCase("transient")]
+    public async Task ResumedPostHonorsOnlyTheCurrentDenial(string scenario)
+    {
+        bool stop = scenario != "transient";
+        bool truncated = scenario is "truncated" or "earlier-failure";
+        using var server = new Server((n, stream) =>
+        {
+            if (n == 1)
+            {
+                // The successful response's directive must not prevent resumption.
+                stream.Write(Encoding.ASCII.GetBytes(
+                    $"HTTP/1.1 200 OK\r\n{Stop}Content-Type: text/event-stream\r\n" +
+                    "Content-Length: 100\r\nConnection: close\r\n\r\nid: cursor\nretry: 0\ndata: first\n\n"));
+            }
+            else if (n == 2)
+            {
+                Reply(stream, 429, "resumed", stop ? Stop : "", truncated);
+            }
+            else stream.Write("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\ndata: last\n\n"u8);
+        });
+        var clientOptions = new ResponsesClientOptions { Endpoint = server.Uri };
+        IOException earlierFailure = null;
+        if (scenario == "earlier-failure")
+        {
+            // Fail once before dispatch, then read the short error body inside
+            // the retry policy. It reports both failures in an aggregate.
+            clientOptions.AddPolicy(new TestPipelinePolicy(message =>
+            {
+                if (earlierFailure is null && message.Request.Headers.TryGetValue("Last-Event-ID", out _))
+                {
+                    earlierFailure = new IOException("Failure before reconnect");
+                    throw earlierFailure;
+                }
+                if (message.Response?.Status == 429)
+                    message.Response.BufferContent(message.CancellationToken);
+            }), PipelinePosition.PerTry);
+        }
+        var client = new ResponsesClient(new ApiKeyCredential("synthetic"), clientOptions);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var options = new RequestOptions { BufferResponse = false, CancellationToken = timeout.Token };
+        using var body = BinaryContent.Create(BinaryData.FromString("{}"));
+        var result = _async ? await client.CreateResponseAsync(body, options) : client.CreateResponse(body, options);
+        using var response = result.GetRawResponse();
+        using var events = new MemoryStream();
+        ClientResultException denial = null;
+        try
+        {
+            if (_async) await response.ContentStream.CopyToAsync(events, timeout.Token);
+            else response.ContentStream.CopyTo(events);
+        }
+        catch (ClientResultException error) { denial = error; }
+
+        string delivered = Encoding.ASCII.GetString(events.ToArray());
+        Assert.That(delivered, Does.Contain("data: first"));
+        Assert.That(server.Sends, Is.EqualTo(stop ? 2 : 3));
+        if (stop)
+        {
+            Assert.That(denial?.Status, Is.EqualTo(429));
+            Assert.That(denial.GetRawResponse().Headers.TryGetValue("x-request-id", out var id), Is.True);
+            Assert.That(id, Is.EqualTo("resumed"));
+            if (scenario == "earlier-failure")
+            {
+                var history = (AggregateException)denial.InnerException;
+                Assert.That(history.InnerExceptions, Has.Count.EqualTo(2));
+                Assert.That(history.InnerExceptions[0], Is.SameAs(earlierFailure));
+                Assert.That(history.InnerExceptions[1], Is.InstanceOf<IOException>());
+            }
+            else if (truncated) Assert.That(denial.InnerException, Is.InstanceOf<IOException>());
+            else Assert.That(denial.GetRawResponse().Content.ToString(), Does.Contain("synthetic denial"));
+        }
+        else
+        {
+            Assert.That(denial, Is.Null);
+            Assert.That(delivered, Does.Contain("data: last"));
+        }
+    }
+
+    [Test]
+    public async Task IndependentPostWithACallerSuppliedCursorPreservesNoThrow()
+    {
+        using var server = new Server((n, stream) => Reply(stream, n == 1 ? 200 : 429, headers: Stop));
+        var client = new ResponsesClient(new ApiKeyCredential("synthetic"), new ResponsesClientOptions { Endpoint = server.Uri });
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var options = new RequestOptions { BufferResponse = false, ErrorOptions = ClientErrorBehaviors.NoThrow, CancellationToken = timeout.Token };
+        options.SetHeader("Last-Event-ID", "cursor");
+
+        foreach (int status in new[] { 200, 429 })
+        {
+            using var body = BinaryContent.Create(BinaryData.FromString("{}"));
+            var result = _async ? await client.CreateResponseAsync(body, options) : client.CreateResponse(body, options);
+            using var response = result.GetRawResponse();
+            Assert.That(response.Status, Is.EqualTo(status));
+        }
+        Assert.That(server.Sends, Is.EqualTo(2));
+    }
+
     [Test]
     public async Task PreviousResponseDoesNotSuppressAnUnrelatedPreTransportRetry()
     {
@@ -136,13 +236,13 @@ public class DefaultTransportRetryContractTests
 
     private const string Stop = "X-Should-Retry: false\r\n";
 
-    private static void Reply(Stream stream, int status, string id = "wire-final", string headers = "")
+    private static void Reply(Stream stream, int status, string id = "wire-final", string headers = "", bool truncated = false)
     {
         string body = status == 200 ? "{}" :
             "{\"error\":{\"code\":\"rate_limit_exceeded\",\"message\":\"synthetic denial\"}}";
         stream.Write(Encoding.ASCII.GetBytes(
             $"HTTP/1.1 {status} Test\r\nX-Request-ID: {id}\r\n{headers}Content-Type: application/json\r\n" +
-            $"Connection: close\r\nContent-Length: {body.Length}\r\n\r\n{body}"));
+            $"Connection: close\r\nContent-Length: {body.Length}\r\n\r\n{(truncated ? "{" : body)}"));
     }
 
     // Keep the original port and allow tests to close an intentionally short response.
