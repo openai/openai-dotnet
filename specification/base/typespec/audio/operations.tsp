@@ -87,7 +87,7 @@ namespace OpenAI;
                 voice: GeneratedSpeechVoice.Alloy
             );
 
-            using FileStream stream = File.OpenWrite("speech.mp3");
+            using FileStream stream = File.Create("speech.mp3");
             speech.ToStream().CopyTo(stream);
 
             """,
@@ -165,10 +165,10 @@ op createSpeechStreaming(
         title: "Default",
         request: #{
           curl: """
-            curl https://api.openai.com/v1/audio/transcriptions \\
+            curl -fsS https://api.openai.com/v1/audio/transcriptions \\
               -H "Authorization: Bearer $OPENAI_API_KEY" \\
               -H "Content-Type: multipart/form-data" \\
-              -F file="@/path/to/file/audio.mp3" \\
+              -F file="@audio.mp3" \\
               -F model="gpt-transcribe"
 
             """,
@@ -238,15 +238,16 @@ op createSpeechStreaming(
         title: "Legacy — Diarization (until February 26, 2027)",
         request: #{
           curl: """
-            curl https://api.openai.com/v1/audio/transcriptions \\
+            { printf 'data:audio/wav;base64,'; base64 < agent.wav | tr -d '\\n'; } |
+            curl -fsS https://api.openai.com/v1/audio/transcriptions \\
               -H "Authorization: Bearer $OPENAI_API_KEY" \\
               -H "Content-Type: multipart/form-data" \\
-              -F file="@/path/to/file/meeting.wav" \\
+              -F file="@meeting.wav" \\
               -F model="gpt-4o-transcribe-diarize" \\
               -F response_format="diarized_json" \\
               -F chunking_strategy=auto \\
               -F 'known_speaker_names[]=agent' \\
-              -F 'known_speaker_references[]=data:audio/wav;base64,AAA...'
+              -F 'known_speaker_references[]=<-'
 
             """,
           python: """
@@ -341,10 +342,10 @@ op createSpeechStreaming(
         title: "Streaming",
         request: #{
           curl: """
-            curl https://api.openai.com/v1/audio/transcriptions \\
+            curl -fsS https://api.openai.com/v1/audio/transcriptions \\
               -H "Authorization: Bearer $OPENAI_API_KEY" \\
               -H "Content-Type: multipart/form-data" \\
-              -F file="@/path/to/file/audio.mp3" \\
+              -F file="@audio.mp3" \\
               -F model="gpt-transcribe" \\
               -F stream=true
 
@@ -456,10 +457,10 @@ op createSpeechStreaming(
         title: "Logprobs",
         request: #{
           curl: """
-            curl https://api.openai.com/v1/audio/transcriptions \\
+            curl -fsS https://api.openai.com/v1/audio/transcriptions \\
               -H "Authorization: Bearer $OPENAI_API_KEY" \\
               -H "Content-Type: multipart/form-data" \\
-              -F file="@/path/to/file/audio.mp3" \\
+              -F file="@audio.mp3" \\
               -F "include[]=logprobs" \\
               -F model="gpt-transcribe" \\
               -F response_format="json"
@@ -566,10 +567,10 @@ op createSpeechStreaming(
         title: "Legacy — Word timestamps (until February 26, 2027)",
         request: #{
           curl: """
-            curl https://api.openai.com/v1/audio/transcriptions \\
+            curl -fsS https://api.openai.com/v1/audio/transcriptions \\
               -H "Authorization: Bearer $OPENAI_API_KEY" \\
               -H "Content-Type: multipart/form-data" \\
-              -F file="@/path/to/file/audio.mp3" \\
+              -F file="@audio.mp3" \\
               -F "timestamp_granularities[]=word" \\
               -F model="whisper-1" \\
               -F response_format="verbose_json"
@@ -661,10 +662,10 @@ op createSpeechStreaming(
         title: "Legacy — Segment timestamps (until February 26, 2027)",
         request: #{
           curl: """
-            curl https://api.openai.com/v1/audio/transcriptions \\
+            curl -fsS https://api.openai.com/v1/audio/transcriptions \\
               -H "Authorization: Bearer $OPENAI_API_KEY" \\
               -H "Content-Type: multipart/form-data" \\
-              -F file="@/path/to/file/audio.mp3" \\
+              -F file="@audio.mp3" \\
               -F "timestamp_granularities[]=segment" \\
               -F model="whisper-1" \\
               -F response_format="verbose_json"
