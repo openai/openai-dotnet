@@ -61,7 +61,8 @@ namespace OpenAI.Responses
         public override ContinuationToken GetContinuationToken(ClientResult page)
         {
             string nextPage = ((ResponseItemCollectionPage)page).LastId;
-            if (!string.IsNullOrEmpty(nextPage))
+            // Plugin customization: terminal pages report no continuation token
+            if (!string.IsNullOrEmpty(nextPage) && ((ResponseItemCollectionPage)page).HasMore)
             {
                 return ContinuationToken.FromBytes(BinaryData.FromString(nextPage));
             }
