@@ -2,6 +2,8 @@
 using OpenAI.Responses;
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 
 namespace OpenAI.Examples;
 
@@ -15,6 +17,14 @@ public partial class ResponseExamples
     [Test]
     public void Example06_RemoteMcpAuthentication()
     {
+        ResponsesClient client = new(apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+        string accessToken = Environment.GetEnvironmentVariable("STRIPE_OAUTH_ACCESS_TOKEN");
+        ListStripeProducts(client, accessToken, Console.In, Console.Out);
+    }
+
+    internal static void ListStripeProducts(
+        ResponsesClient client, string accessToken, TextReader input, TextWriter output)
+    {
         List<ResponseItem> inputItems =
         [
             ResponseItem.CreateUserMessageItem("List the first three products in my Stripe catalog."),
@@ -25,16 +35,38 @@ public partial class ResponseExamples
             Tools = {
                 new McpTool(serverLabel: "stripe", serverUri: new Uri("https://mcp.stripe.com"))
                 {
-                    AuthorizationToken = Environment.GetEnvironmentVariable("STRIPE_OAUTH_ACCESS_TOKEN"),
+                    AuthorizationToken = accessToken,
                 }
             }
         };
 
-        ResponsesClient client = new(apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+        const int maxApprovalRounds = 3;
+        for (int round = 0; ; round++)
+        {
+            ResponseResult response = client.CreateResponse(options);
+            var requests = response.OutputItems.OfType<McpToolCallApprovalRequestItem>().ToList();
+            if (requests.Count == 0)
+            {
+                output.WriteLine($"[ASSISTANT]: {response.GetOutputText()}");
+                return;
+            }
 
-        ResponseResult response = client.CreateResponse(options);
+            if (round == maxApprovalRounds)
+            {
+                output.WriteLine("Stopping because the server requested more approvals.");
+                return;
+            }
 
-        Console.WriteLine($"[ASSISTANT]: {response.GetOutputText()}");
+            // Keep the authenticated tool and send only the decisions for this response.
+            options.PreviousResponseId = response.Id;
+            options.InputItems.Clear();
+            foreach (var request in requests)
+            {
+                output.WriteLine($"Allow {request.ServerLabel}.{request.ToolName}({request.ToolArguments})? [y/N]");
+                bool approved = string.Equals(input.ReadLine(), "y", StringComparison.OrdinalIgnoreCase);
+                options.InputItems.Add(ResponseItem.CreateMcpApprovalResponseItem(request.Id, approved));
+            }
+        }
     }
 }
 
