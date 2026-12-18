@@ -12,7 +12,7 @@ ResponsesClient client = new(key);
 
 Uri imageUrl = new("https://openai-documentation.vercel.app/images/cat_and_otter.png");
 
-ResponseResult response = client.CreateResponse("gpt-5.2", [
+ResponseResult response = client.CreateResponse("gpt-6.2-sol", [
     ResponseItem.CreateUserMessageItem([
         ResponseContentPart.CreateInputTextPart("What is in this image?"),
         ResponseContentPart.CreateInputImagePart(imageUrl)

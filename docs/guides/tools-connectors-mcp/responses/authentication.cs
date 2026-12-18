@@ -11,7 +11,7 @@ string authToken = Environment.GetEnvironmentVariable("STRIPE_OAUTH_ACCESS_TOKEN
 string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
 ResponsesClient client = new(key);
 
-CreateResponseOptions options = new() { Model = "gpt-5.2" };
+CreateResponseOptions options = new() { Model = "gpt-6.2-sol" };
 options.Tools.Add(
     ResponseTool.CreateMcpTool(
         serverLabel: "stripe",

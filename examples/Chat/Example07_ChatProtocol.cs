@@ -11,11 +11,11 @@ public partial class ChatExamples
     [Test]
     public void Example07_ChatProtocol()
     {
-        ChatClient client = new("gpt-4o", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+        ChatClient client = new("gpt-6.2-sol", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 
         BinaryData input = BinaryData.FromBytes("""
             {
-               "model": "gpt-4o",
+               "model": "gpt-6.2-sol",
                "messages": [
                    {
                        "role": "user",
