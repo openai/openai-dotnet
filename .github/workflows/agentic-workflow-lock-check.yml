@@ -1,0 +1,62 @@
+# Fails pull requests where an agentic workflow lock file references a github/gh-aw-actions runtime
+# version that differs from the gh-aw compiler version that generated it. The compiled steps call
+# scripts shipped with that runtime, so bumping the runtime without recompiling breaks the workflow.
+name: Agentic workflow lock file check
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/*.lock.yml'
+      - '.github/workflows/agentic-workflow-lock-check.yml'
+    types: [opened, reopened, synchronize]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-runtime-version:
+    name: Check gh-aw runtime matches compiler
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Compare compiler and runtime versions
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+
+          status=0
+          for lock in .github/workflows/*.lock.yml; do
+            compiler=$(sed -n '1s/.*"compiler_version":"\([^"]*\)".*/\1/p' "$lock")
+            if [ -z "$compiler" ]; then
+              echo "::error file=$lock::Could not read compiler_version from the gh-aw-metadata header."
+              status=1
+              continue
+            fi
+
+            runtimes=$(grep -oE 'uses: github/gh-aw-actions/[^@[:space:]]+@[0-9a-f]{40} # v[0-9][^[:space:]]*' "$lock" | sed 's/.* # //' | sort -u || true)
+            if [ -z "$runtimes" ]; then
+              echo "$lock: compiled with $compiler, no github/gh-aw-actions references."
+              continue
+            fi
+
+            mismatch=0
+            for runtime in $runtimes; do
+              if [ "$runtime" != "$compiler" ]; then
+                echo "::error file=$lock::github/gh-aw-actions is $runtime but the lock file was compiled with gh-aw $compiler. Recompile instead of bumping the action alone: gh extension install github/gh-aw --pin $runtime --force, then gh aw compile, and commit the regenerated lock file."
+                mismatch=1
+              fi
+            done
+            if [ "$mismatch" -eq 0 ]; then
+              echo "$lock: compiler and runtime are both $compiler."
+            else
+              status=1
+            fi
+          done
+
+          exit "$status"
