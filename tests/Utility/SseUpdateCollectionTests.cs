@@ -208,6 +208,7 @@ public class SseUpdateCollectionTests
     [TestCase("eof")]
     [TestCase("error")]
     [TestCase("done")]
+    [TestCase("canceled")]
     public void CancellationInterruptsAnOutstandingRead(string readOnClose)
     {
         using CancellationTokenSource source = new();
@@ -236,6 +237,10 @@ public class SseUpdateCollectionTests
             var error = Assert.Catch<OperationCanceledException>(
                 () => read.WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult());
             Assert.That(error.CancellationToken, Is.EqualTo(source.Token));
+            if (readOnClose == "canceled")
+            {
+                Assert.That(error.InnerException, Is.InstanceOf<TaskCanceledException>());
+            }
             Assert.That(stream.Disposals, Is.EqualTo(1));
             Assert.That(sends, Is.EqualTo(1));
         }
@@ -243,6 +248,19 @@ public class SseUpdateCollectionTests
         {
             release.Set();
         }
+    }
+
+    [Test]
+    public void TransportCancellationDoesNotImplyCallerCancellation()
+    {
+        using CancellationTokenSource source = new();
+        using ManualResetEventSlim release = new(initialState: true);
+        BlockingStream stream = new([], release, readOnClose: "canceled");
+        SseUpdateCollection<string> collection = new(() => CreatePage(stream), DeserializeEvent, source.Token);
+
+        var error = Assert.Throws<TaskCanceledException>(() => collection.ToList());
+        Assert.That(error.CancellationToken, Is.EqualTo(CancellationToken.None));
+        Assert.That(stream.Disposals, Is.EqualTo(1));
     }
 
     [Test]
@@ -469,6 +487,7 @@ public class SseUpdateCollectionTests
                 remaining = readOnClose switch
                 {
                     "error" => throw new IOException("Stream closed during read."),
+                    "canceled" => throw new TaskCanceledException("Transport canceled the read."),
                     "done" => "data: [DONE]\n\n"u8.Slice(_position - content.Length),
                     _ => ReadOnlySpan<byte>.Empty,
                 };
