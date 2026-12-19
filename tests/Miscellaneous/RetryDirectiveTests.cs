@@ -6,6 +6,7 @@ using System.IO;
 using System;
 using System.ClientModel;
 using System.ClientModel.Primitives;
+using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Threading;
@@ -97,6 +98,28 @@ public class RetryDirectiveTests
         Assert.That(handler.Sends, Is.EqualTo(1));
         Assert.That(retry.DelaysSelected, Is.Zero);
         AssertError(error, "prestream");
+    }
+
+    [Test]
+    public async Task MessageReusedForGetKeepsItsNormalRetries()
+    {
+        using var handler = new SyntheticHandler(attempt => attempt == 2
+            ? Denied("false", false, "temporary")
+            : new HttpResponseMessage(HttpStatusCode.OK));
+        using var httpClient = new HttpClient(handler);
+        var client = CreateClient(httpClient, new ObservedRetryPolicy());
+        var classifier = PipelineMessageClassifier.Create(new ushort[] { 200 });
+        using var message = client.Pipeline.CreateMessage(new Uri("https://synthetic.invalid/v1"), "POST", classifier);
+        foreach (string method in new[] { "POST", "GET" })
+        {
+            message.Request.Method = method;
+            if (_isAsync)
+                await client.Pipeline.SendAsync(message);
+            else
+                client.Pipeline.Send(message);
+            Assert.That(message.Response.Status, Is.EqualTo(200));
+        }
+        Assert.That(handler.Methods, Is.EqualTo(new[] { HttpMethod.Post, HttpMethod.Get, HttpMethod.Get }));
     }
 
     [TestCase(false)]
@@ -222,12 +245,14 @@ public class RetryDirectiveTests
     private sealed class SyntheticHandler : HttpMessageHandler
     {
         private readonly Func<int, HttpResponseMessage> _response;
-        public int Sends { get; private set; }
+        public List<HttpMethod> Methods { get; } = new();
+        public int Sends => Methods.Count;
         public SyntheticHandler(Func<int, HttpResponseMessage> response) => _response = response;
         protected override HttpResponseMessage Send(HttpRequestMessage request, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
-            return _response(++Sends);
+            Methods.Add(request.Method);
+            return _response(Sends);
         }
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
             => Task.FromResult(Send(request, token));

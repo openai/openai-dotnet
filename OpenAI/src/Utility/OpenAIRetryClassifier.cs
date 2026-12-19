@@ -25,7 +25,8 @@ internal sealed class OpenAIRetryClassifier : PipelineMessageClassifier
     {
         // A failed body read leaves the current headers available. A failure before
         // the transport runs can leave the previous attempt's response instead.
-        if (message.Response is { Status: 429 } response
+        if (message.Request.Method == "POST"
+            && message.Response is { Status: 429 } response
             && (exception is null || !ReferenceEquals(response, _previousResponse))
             && HasSingleStop(response.Headers))
         {
