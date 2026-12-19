@@ -205,14 +205,15 @@ public class SseUpdateCollectionTests
         Assert.That(attempt.Result, Is.InstanceOf<OperationCanceledException>());
     }
 
-    [TestCase(false)]
-    [TestCase(true)]
-    public void CancellationInterruptsAnOutstandingRead(bool failReadOnClose)
+    [TestCase("eof")]
+    [TestCase("error")]
+    [TestCase("done")]
+    public void CancellationInterruptsAnOutstandingRead(string readOnClose)
     {
         using CancellationTokenSource source = new();
         using ManualResetEventSlim reading = new();
         using ManualResetEventSlim release = new();
-        BlockingStream stream = new("data: {\"value\":\"A\"}\n\n"u8.ToArray(), release, reading, failReadOnClose);
+        BlockingStream stream = new("data: {\"value\":\"A\"}\n\n"u8.ToArray(), release, reading, readOnClose);
         int sends = 0;
         SseUpdateCollection<string> collection = new(
             () =>
@@ -448,7 +449,7 @@ public class SseUpdateCollectionTests
     /// Serves <paramref name="content"/> once and then blocks until the gate is set.
     /// </summary>
     private sealed class BlockingStream(
-        byte[] content, ManualResetEventSlim gate, ManualResetEventSlim reading = null, bool failReadOnClose = false) : Stream
+        byte[] content, ManualResetEventSlim gate, ManualResetEventSlim reading = null, string readOnClose = "eof") : Stream
     {
         private int _position;
 
@@ -456,23 +457,27 @@ public class SseUpdateCollectionTests
 
         public override int Read(byte[] buffer, int offset, int count)
         {
+            ReadOnlySpan<byte> remaining;
             if (_position < content.Length)
             {
-                int copied = Math.Min(count, content.Length - _position);
-                Array.Copy(content, _position, buffer, offset, copied);
-                _position += copied;
-
-                return copied;
+                remaining = content.AsSpan(_position);
             }
-
-            reading?.Set();
-            gate.Wait();
-            if (failReadOnClose)
+            else
             {
-                throw new IOException("Stream closed during read.");
+                reading?.Set();
+                gate.Wait();
+                remaining = readOnClose switch
+                {
+                    "error" => throw new IOException("Stream closed during read."),
+                    "done" => "data: [DONE]\n\n"u8.Slice(_position - content.Length),
+                    _ => ReadOnlySpan<byte>.Empty,
+                };
             }
 
-            return 0;
+            int copied = Math.Min(count, remaining.Length);
+            remaining.Slice(0, copied).CopyTo(buffer.AsSpan(offset, count));
+            _position += copied;
+            return copied;
         }
 
         protected override void Dispose(bool disposing)

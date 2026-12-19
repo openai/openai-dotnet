@@ -170,23 +170,24 @@ internal class SseUpdateCollection<T> : CollectionResult<T>
             // look like a clean, early completion.
             while (true)
             {
-                // Cancellation is observed once per event rather than only on entry, because
-                // a run of events that yield no updates is consumed inside a single call.
-                // The check sits ahead of the read so that a canceled token does not have to
-                // wait for the server to send another event before it is noticed.
+                // A single call can skip several events. Check before starting each read.
                 _cancellationToken.ThrowIfCancellationRequested();
 
+                bool hasEvent;
                 try
                 {
-                    if (!_events.MoveNext())
-                    {
-                        _cancellationToken.ThrowIfCancellationRequested();
-                        break;
-                    }
+                    hasEvent = _events.MoveNext();
                 }
                 catch (Exception ex) when (_cancellationToken.IsCancellationRequested && ex is IOException or ObjectDisposedException)
                 {
                     throw new OperationCanceledException("The stream was canceled.", ex, _cancellationToken);
+                }
+
+                // Closing an in-flight read can still yield an event, including [DONE].
+                _cancellationToken.ThrowIfCancellationRequested();
+                if (!hasEvent)
+                {
+                    break;
                 }
 
                 if (_events.Current.Data.AsSpan().SequenceEqual(TerminalData))
