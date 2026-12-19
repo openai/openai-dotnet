@@ -205,6 +205,65 @@ public class SseUpdateCollectionTests
         Assert.That(attempt.Result, Is.InstanceOf<OperationCanceledException>());
     }
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public void CancellationInterruptsAnOutstandingRead(bool failReadOnClose)
+    {
+        using CancellationTokenSource source = new();
+        using ManualResetEventSlim reading = new();
+        using ManualResetEventSlim release = new();
+        BlockingStream stream = new("data: {\"value\":\"A\"}\n\n"u8.ToArray(), release, reading, failReadOnClose);
+        int sends = 0;
+        SseUpdateCollection<string> collection = new(
+            () =>
+            {
+                sends++;
+                return ClientResult.FromResponse(new MockPipelineResponse(200) { ContentStream = stream });
+            },
+            DeserializeEvent,
+            source.Token);
+
+        using IEnumerator<string> enumerator = collection.GetEnumerator();
+        Assert.That(enumerator.MoveNext(), Is.True);
+        Assert.That(enumerator.Current, Is.EqualTo("A"));
+
+        Task<bool> read = Task.Run(() => enumerator.MoveNext());
+        try
+        {
+            Assert.That(reading.Wait(TimeSpan.FromSeconds(10)), Is.True);
+            source.Cancel();
+            var error = Assert.Catch<OperationCanceledException>(
+                () => read.WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult());
+            Assert.That(error.CancellationToken, Is.EqualTo(source.Token));
+            Assert.That(stream.Disposals, Is.EqualTo(1));
+            Assert.That(sends, Is.EqualTo(1));
+        }
+        finally
+        {
+            release.Set();
+        }
+    }
+
+    [Test]
+    public void CancellationWhilePausedReportsCloseFailureToTheReader()
+    {
+        using CancellationTokenSource source = new();
+        FaultStream stream = new(StreamContent, "dispose");
+        SseUpdateCollection<string> collection = new(
+            () => ClientResult.FromResponse(new MockPipelineResponse(200) { ContentStream = stream }),
+            DeserializeEvent,
+            source.Token);
+
+        using IEnumerator<string> enumerator = collection.GetEnumerator();
+        Assert.That(enumerator.MoveNext(), Is.True);
+        source.Cancel();
+        Assert.That(stream.Disposals, Is.EqualTo(1));
+        var error = Assert.Throws<OperationCanceledException>(() => enumerator.MoveNext());
+        Assert.That(error.CancellationToken, Is.EqualTo(source.Token));
+        Assert.That(error.InnerException, Is.InstanceOf<IOException>());
+        Assert.That(stream.Disposals, Is.EqualTo(1));
+    }
+
     [TestCase(false, "send")]
     [TestCase(true, "send")]
     [TestCase(false, "read")]
@@ -388,9 +447,12 @@ public class SseUpdateCollectionTests
     /// <summary>
     /// Serves <paramref name="content"/> once and then blocks until the gate is set.
     /// </summary>
-    private sealed class BlockingStream(byte[] content, ManualResetEventSlim gate) : Stream
+    private sealed class BlockingStream(
+        byte[] content, ManualResetEventSlim gate, ManualResetEventSlim reading = null, bool failReadOnClose = false) : Stream
     {
         private int _position;
+
+        public int Disposals { get; private set; }
 
         public override int Read(byte[] buffer, int offset, int count)
         {
@@ -403,9 +465,27 @@ public class SseUpdateCollectionTests
                 return copied;
             }
 
+            reading?.Set();
             gate.Wait();
+            if (failReadOnClose)
+            {
+                throw new IOException("Stream closed during read.");
+            }
 
             return 0;
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                Disposals++;
+                if (reading is not null)
+                {
+                    gate.Set();
+                }
+            }
+            base.Dispose(disposing);
         }
 
         public override bool CanRead => true;
