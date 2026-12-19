@@ -236,7 +236,9 @@ internal class SseUpdateCollection<T> : CollectionResult<T>
             {
                 _response.Dispose();
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException or AccessViolationException
+                or AppDomainUnloadedException or CannotUnloadAppDomainException or ThreadAbortException
+                or BadImageFormatException or InvalidProgramException))
             {
                 // Report cleanup failures to the reader, not the thread calling Cancel().
                 _closeError = ex;
@@ -265,14 +267,16 @@ internal class SseUpdateCollection<T> : CollectionResult<T>
 
             try
             {
-                _updates?.Dispose();
-                _events?.Dispose();
+                // Wait for any running callback before deciding who owns disposal.
+                using (_cancellationRegistration)
+                {
+                    _updates?.Dispose();
+                    _events?.Dispose();
+                }
             }
             finally
             {
                 _events = null;
-                // Wait for any running callback before deciding who owns disposal.
-                _cancellationRegistration.Dispose();
                 if (!_closedOnCancellation)
                 {
                     _response.Dispose();

@@ -218,7 +218,7 @@ public class SseUpdateCollectionTests
             () =>
             {
                 sends++;
-                return ClientResult.FromResponse(new MockPipelineResponse(200) { ContentStream = stream });
+                return CreatePage(stream);
             },
             DeserializeEvent,
             source.Token);
@@ -250,7 +250,7 @@ public class SseUpdateCollectionTests
         using CancellationTokenSource source = new();
         FaultStream stream = new(StreamContent, "dispose");
         SseUpdateCollection<string> collection = new(
-            () => ClientResult.FromResponse(new MockPipelineResponse(200) { ContentStream = stream }),
+            () => CreatePage(stream),
             DeserializeEvent,
             source.Token);
 
@@ -540,10 +540,13 @@ public class SseUpdateCollectionTests
     private static ClientResult CreatePage() => CreatePage(StreamContent);
 
     private static ClientResult CreatePage(string content)
+        => CreatePage(new MemoryStream(Encoding.UTF8.GetBytes(content)));
+
+    private static ClientResult CreatePage(Stream content)
     {
         MockPipelineResponse response = new(200, "OK")
         {
-            ContentStream = new MemoryStream(Encoding.UTF8.GetBytes(content)),
+            ContentStream = content,
         };
 
         return ClientResult.FromResponse(response);
