@@ -30,11 +30,7 @@ internal static class OpenAIClientUtilities
     {
         return ClientPipeline.Create(
             options: options,
-            perCallPolicies:
-            [
-                CreateAddCustomHeadersPolicy(userAgentApplicationId, organizationId, projectId),
-                new StreamReconnectPolicy(),
-            ],
+            perCallPolicies: [CreateAddCustomHeadersPolicy(userAgentApplicationId, organizationId, projectId)],
             perTryPolicies:
             [
                 new GenericActionPipelinePolicy(message =>

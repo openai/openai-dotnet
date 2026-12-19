@@ -16,7 +16,6 @@ internal static partial class ClientPipelineExtensions
         PipelineMessage message,
         RequestOptions options)
     {
-        StreamReconnectPolicy.Track(message);
         await pipeline.SendAsync(message).ConfigureAwait(false);
 
         if (message.Response.IsError && (options?.ErrorOptions & ClientErrorBehaviors.NoThrow) != ClientErrorBehaviors.NoThrow)
@@ -39,7 +38,6 @@ internal static partial class ClientPipelineExtensions
         PipelineMessage message,
         RequestOptions options)
     {
-        StreamReconnectPolicy.Track(message);
         pipeline.Send(message);
 
         if (message.Response.IsError && (options?.ErrorOptions & ClientErrorBehaviors.NoThrow) != ClientErrorBehaviors.NoThrow)
@@ -69,7 +67,7 @@ internal static partial class ClientPipelineExtensions
         return TryCreateErrorMessageFromResponse(message.Response);
     }
 
-    internal static string TryCreateErrorMessageFromResponse(PipelineResponse response)
+    private static string TryCreateErrorMessageFromResponse(PipelineResponse response)
     {
         try
         {

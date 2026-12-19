@@ -23,7 +23,11 @@ internal sealed class OpenAIRetryClassifier : PipelineMessageClassifier
 
     public override bool TryClassify(PipelineMessage message, Exception exception, out bool isRetriable)
     {
-        if (ShouldStop(message, exception))
+        // A failed body read leaves the current headers available. A failure before
+        // the transport runs can leave the previous attempt's response instead.
+        if (message.Response is { Status: 429 } response
+            && (exception is null || !ReferenceEquals(response, _previousResponse))
+            && HasSingleStop(response.Headers))
         {
             isRetriable = false;
             return true;
@@ -31,13 +35,6 @@ internal sealed class OpenAIRetryClassifier : PipelineMessageClassifier
 
         return _inner.TryClassify(message, exception, out isRetriable);
     }
-
-    // A failed body read leaves the current headers available. A failure before
-    // the transport runs can leave the previous attempt's response instead.
-    internal bool ShouldStop(PipelineMessage message, Exception exception)
-        => message.Request.Method == "POST" && message.Response is { } response
-            && (exception is null || !ReferenceEquals(response, _previousResponse))
-            && HasSingleStop(response.Headers);
 
     private static bool HasSingleStop(PipelineResponseHeaders headers)
     {
