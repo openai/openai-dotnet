@@ -250,6 +250,41 @@ public class SseUpdateCollectionTests
         }
     }
 
+    [TestCase(true)]
+    [TestCase(false)]
+    public void OverlappingReadBetweenFragmentsReportsCancellationOnlyWhenRequested(bool cancel)
+    {
+        using CancellationTokenSource source = new();
+        using ManualResetEventSlim release = new(initialState: true);
+        NotSupportedException readError = new("Another read is pending.");
+        BlockingStream stream = new("data: {\"value\":"u8.ToArray(), release)
+        {
+            OnReadPastContent = () =>
+            {
+                if (cancel)
+                {
+                    source.Cancel();
+                }
+
+                throw readError;
+            }
+        };
+        SseUpdateCollection<string> collection = new(() => CreatePage(stream), DeserializeEvent, source.Token);
+
+        if (cancel)
+        {
+            var error = Assert.Throws<OperationCanceledException>(() => collection.ToList());
+            Assert.That(error.CancellationToken, Is.EqualTo(source.Token));
+            Assert.That(error.InnerException, Is.SameAs(readError));
+        }
+        else
+        {
+            Assert.That(Assert.Throws<NotSupportedException>(() => collection.ToList()), Is.SameAs(readError));
+        }
+
+        Assert.That(stream.Disposals, Is.EqualTo(1));
+    }
+
     [Test]
     public void TransportCancellationDoesNotImplyCallerCancellation()
     {
@@ -473,6 +508,8 @@ public class SseUpdateCollectionTests
 
         public int Disposals { get; private set; }
 
+        public Action OnReadPastContent { get; init; }
+
         public override int Read(byte[] buffer, int offset, int count)
         {
             ReadOnlySpan<byte> remaining;
@@ -482,6 +519,7 @@ public class SseUpdateCollectionTests
             }
             else
             {
+                OnReadPastContent?.Invoke();
                 reading?.Set();
                 gate.Wait();
                 remaining = readOnClose switch

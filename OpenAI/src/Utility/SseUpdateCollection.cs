@@ -176,10 +176,12 @@ internal class SseUpdateCollection<T> : CollectionResult<T>
                 bool hasEvent;
                 try
                 {
+                    // Disposing a chunked response can start a drain. SslStream throws
+                    // NotSupportedException if the parser's next read overlaps that drain.
                     hasEvent = _events.MoveNext();
                 }
                 catch (Exception ex) when (_cancellationToken.IsCancellationRequested &&
-                    (ex is IOException or ObjectDisposedException ||
+                    (ex is IOException or ObjectDisposedException or NotSupportedException ||
                      (ex is OperationCanceledException canceled && canceled.CancellationToken != _cancellationToken)))
                 {
                     throw new OperationCanceledException("The stream was canceled.", ex, _cancellationToken);
