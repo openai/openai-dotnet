@@ -3,6 +3,7 @@ using System.ClientModel;
 using System.ClientModel.Primitives;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Net.ServerSentEvents;
 using System.Text.Json;
 using System.Threading;
@@ -107,6 +108,9 @@ internal class SseUpdateCollection<T> : CollectionResult<T>
 
         private readonly CancellationToken _cancellationToken;
         private readonly PipelineResponse _response;
+        private CancellationTokenRegistration _cancellationRegistration;
+        private bool _closedOnCancellation;
+        private Exception? _closeError;
 
         // These enumerators represent what is effectively a doubly-nested
         // loop over the outer event collection and the inner update collection,
@@ -166,13 +170,26 @@ internal class SseUpdateCollection<T> : CollectionResult<T>
             // look like a clean, early completion.
             while (true)
             {
-                // Cancellation is observed once per event rather than only on entry, because
-                // a run of events that yield no updates is consumed inside a single call.
-                // The check sits ahead of the read so that a canceled token does not have to
-                // wait for the server to send another event before it is noticed.
+                // A single call can skip several events. Check before starting each read.
                 _cancellationToken.ThrowIfCancellationRequested();
 
-                if (!_events.MoveNext())
+                bool hasEvent;
+                try
+                {
+                    // Disposing a chunked response can start a drain. SslStream throws
+                    // NotSupportedException if the parser's next read overlaps that drain.
+                    hasEvent = _events.MoveNext();
+                }
+                catch (Exception ex) when (_cancellationToken.IsCancellationRequested &&
+                    (ex is IOException or ObjectDisposedException or NotSupportedException ||
+                     (ex is OperationCanceledException canceled && canceled.CancellationToken != _cancellationToken)))
+                {
+                    throw new OperationCanceledException("The stream was canceled.", ex, _cancellationToken);
+                }
+
+                // Closing an in-flight read can still yield an event, including [DONE].
+                _cancellationToken.ThrowIfCancellationRequested();
+                if (!hasEvent)
                 {
                     break;
                 }
@@ -208,7 +225,29 @@ internal class SseUpdateCollection<T> : CollectionResult<T>
 
             IEnumerable<SseItem<byte[]>> enumerable = SseParser.Create(_response.ContentStream, (_, bytes) => bytes.ToArray()).Enumerate();
 
+            // A synchronous read has no cancellation token. Close the owned response to interrupt it.
+            if (_cancellationToken.CanBeCanceled)
+            {
+                _cancellationRegistration = _cancellationToken.Register(CloseOnCancellation);
+            }
+
             return enumerable.GetEnumerator();
+        }
+
+        private void CloseOnCancellation()
+        {
+            _closedOnCancellation = true;
+            try
+            {
+                _response.Dispose();
+            }
+            catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException or AccessViolationException
+                or AppDomainUnloadedException or CannotUnloadAppDomainException or ThreadAbortException
+                or BadImageFormatException or InvalidProgramException))
+            {
+                // Report cleanup failures to the reader, not the thread calling Cancel().
+                _closeError = ex;
+            }
         }
 
         public void Reset()
@@ -233,14 +272,24 @@ internal class SseUpdateCollection<T> : CollectionResult<T>
 
             try
             {
-                _updates?.Dispose();
-                _events?.Dispose();
+                // Wait for any running callback before deciding who owns disposal.
+                using (_cancellationRegistration)
+                {
+                    _updates?.Dispose();
+                    _events?.Dispose();
+                }
             }
             finally
             {
                 _events = null;
-                // Cancellation can occur before the first parser read, but the connection is already open.
-                _response.Dispose();
+                if (!_closedOnCancellation)
+                {
+                    _response.Dispose();
+                }
+                else if (_closeError is not null)
+                {
+                    throw new OperationCanceledException("Failed to close the canceled stream.", _closeError, _cancellationToken);
+                }
             }
         }
     }
