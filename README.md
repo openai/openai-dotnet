@@ -922,6 +922,8 @@ By default, the client classes will automatically retry the following errors up 
 - 503 Service Unavailable
 - 504 Gateway Timeout
 
+If a POST returns HTTP 429 with a single `x-should-retry: false` header, the default HTTP retry policy skips further attempts, even if the error body ends early. This applies when opening a stream. An open stream can still reconnect.
+
 ### Observability
 
 OpenAI .NET library supports experimental distributed tracing and metrics with OpenTelemetry. Check out [Observability with OpenTelemetry](./docs/Observability.md) for more details.
