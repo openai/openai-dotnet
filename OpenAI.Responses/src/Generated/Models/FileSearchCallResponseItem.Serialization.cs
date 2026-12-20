@@ -74,10 +74,11 @@ namespace OpenAI.Responses
             }
             base.JsonModelWriteCore(writer, options);
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+            // Plugin customization: remove options.Format != "W" check
             if (Optional.IsDefined(Status) && !Patch.Contains("$.status"u8))
             {
                 writer.WritePropertyName("status"u8);
-                writer.WriteStringValue(Status.Value.ToSerialString());
+                writer.WriteStringValue(Status.Value.ToString());
             }
             if (Patch.Contains("$.queries"u8))
             {
@@ -118,19 +119,26 @@ namespace OpenAI.Responses
             }
             else if (Optional.IsCollectionDefined(Results))
             {
-                writer.WritePropertyName("results"u8);
-                writer.WriteStartArray();
-                bool hasPatch = Patch.Contains("$"u8, "results"u8);
-                for (int i = 0; i < Results.Count; i++)
+                if (Results != null)
                 {
-                    if (hasPatch && Patch.IsRemoved(Encoding.UTF8.GetBytes($"$.results[{i}]")) || Results[i] != null && Results[i].Patch.IsRemoved("$"u8))
+                    writer.WritePropertyName("results"u8);
+                    writer.WriteStartArray();
+                    bool hasPatch = Patch.Contains("$"u8, "results"u8);
+                    for (int i = 0; i < Results.Count; i++)
                     {
-                        continue;
+                        if (hasPatch && Patch.IsRemoved(Encoding.UTF8.GetBytes($"$.results[{i}]")) || Results[i] != null && Results[i].Patch.IsRemoved("$"u8))
+                        {
+                            continue;
+                        }
+                        writer.WriteObjectValue(Results[i], options);
                     }
-                    writer.WriteObjectValue(Results[i], options);
+                    Patch.WriteTo(writer, "$.results"u8);
+                    writer.WriteEndArray();
                 }
-                Patch.WriteTo(writer, "$.results"u8);
-                writer.WriteEndArray();
+                else
+                {
+                    writer.WriteNull("results"u8);
+                }
             }
 
             Patch.WriteTo(writer);
@@ -163,7 +171,7 @@ namespace OpenAI.Responses
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
             FileSearchCallStatus? status = default;
             IList<string> queries = default;
-            IList<FileSearchCallResult> results = default;
+            IList<FileSearchCallResult> results = new ChangeTrackingList<FileSearchCallResult>();
             foreach (var prop in element.EnumerateObject())
             {
                 if (prop.NameEquals("type"u8))
@@ -182,7 +190,7 @@ namespace OpenAI.Responses
                     {
                         continue;
                     }
-                    status = prop.Value.GetString().ToFileSearchCallStatus();
+                    status = new FileSearchCallStatus(prop.Value.GetString());
                     continue;
                 }
                 if (prop.NameEquals("queries"u8))
@@ -206,6 +214,7 @@ namespace OpenAI.Responses
                 {
                     if (prop.Value.ValueKind == JsonValueKind.Null)
                     {
+                        results = null;
                         continue;
                     }
                     List<FileSearchCallResult> array = new List<FileSearchCallResult>();
@@ -223,8 +232,8 @@ namespace OpenAI.Responses
                 id,
                 patch,
                 status,
-                queries,
-                results ?? new ChangeTrackingList<FileSearchCallResult>());
+                queries ?? new ChangeTrackingList<string>(),
+                results);
         }
 
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.

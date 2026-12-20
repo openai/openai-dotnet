@@ -12,10 +12,11 @@ namespace OpenAI.Moderations
 {
     internal partial class InternalModerationTextPart : ModerationInputPart, IJsonModel<InternalModerationTextPart>
     {
-        internal InternalModerationTextPart() : this(default, null, null)
+        internal InternalModerationTextPart() : this(ModerationInputPartKind.Text, null, null)
         {
         }
 
+#pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
         protected override ModerationInputPart PersistableModelCreateCore(BinaryData data, ModelReaderWriterOptions options)
         {
             string format = options.Format == "W" ? ((IPersistableModel<InternalModerationTextPart>)this).GetFormatFromOptions(options) : options.Format;
@@ -30,6 +31,7 @@ namespace OpenAI.Moderations
                     throw new FormatException($"The model {nameof(InternalModerationTextPart)} does not support reading '{options.Format}' format.");
             }
         }
+#pragma warning restore OPENAI001 // This generated code depends on experimental functionality.
 
         protected override BinaryData PersistableModelWriteCore(ModelReaderWriterOptions options)
         {
@@ -73,6 +75,7 @@ namespace OpenAI.Moderations
 
         InternalModerationTextPart IJsonModel<InternalModerationTextPart>.Create(ref Utf8JsonReader reader, ModelReaderWriterOptions options) => (InternalModerationTextPart)JsonModelCreateCore(ref reader, options);
 
+#pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
         protected override ModerationInputPart JsonModelCreateCore(ref Utf8JsonReader reader, ModelReaderWriterOptions options)
         {
             string format = options.Format == "W" ? ((IPersistableModel<InternalModerationTextPart>)this).GetFormatFromOptions(options) : options.Format;
@@ -83,6 +86,7 @@ namespace OpenAI.Moderations
             using JsonDocument document = JsonDocument.ParseValue(ref reader);
             return DeserializeInternalModerationTextPart(document.RootElement, options);
         }
+#pragma warning restore OPENAI001 // This generated code depends on experimental functionality.
 
         internal static InternalModerationTextPart DeserializeInternalModerationTextPart(JsonElement element, ModelReaderWriterOptions options)
         {
@@ -97,7 +101,7 @@ namespace OpenAI.Moderations
             {
                 if (prop.NameEquals("type"u8))
                 {
-                    kind = prop.Value.GetString().ToModerationInputPartKind();
+                    kind = new ModerationInputPartKind(prop.Value.GetString());
                     continue;
                 }
                 if (prop.NameEquals("text"u8))

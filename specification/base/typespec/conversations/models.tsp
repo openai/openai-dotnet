@@ -6,8 +6,9 @@ import "../responses/main.tsp";
 using TypeSpec.OpenAPI;
 using TypeSpec.Http;
 using Azure.ClientGenerator.Core;
+using OpenAI.Responses;
 
-namespace OpenAI;
+namespace OpenAI.Conversations;
 
 model CreateConversationBody {
   metadata?: Record<string>;

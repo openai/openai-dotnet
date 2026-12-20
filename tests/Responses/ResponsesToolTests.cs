@@ -1,3 +1,4 @@
+using Azure;
 using Microsoft.ClientModel.TestFramework;
 using NUnit.Framework;
 using OpenAI.Containers;
@@ -38,7 +39,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
         CreateResponseOptions options = new(TestModel.Responses, inputItems)
         {
             Tools = { s_GetWeatherAtLocationTool },
-            ToolChoice = ResponseToolChoice.CreateFunctionChoice(s_GetWeatherAtLocationToolName),
+            ToolChoice = new ResponseFunctionToolChoice(s_GetWeatherAtLocationToolName),
             StoredOutputEnabled = !isStateless
         };
 
@@ -70,7 +71,9 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
             Assert.That(document.RootElement.GetProperty("unit").GetString(), Is.AnyOf("C", "F", "K"));
         }, Throws.Nothing);
 
-        ResponseItem functionCallOutput = ResponseItem.CreateFunctionCallOutputItem(functionCall.CallId, "22 degrees Celsius and windy");
+        ResponseItem functionCallOutput = ResponseItem.CreateFunctionCallOutputItem(
+            functionCall.CallId,
+            [ResponseContentPart.CreateInputTextPart("22 degrees Celsius and windy")]);
 
         if (isStateless)
         {
@@ -87,7 +90,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
             Assert.That(options.InputItems.Count, Is.EqualTo(0));
         }
 
-        options.ToolChoice = ResponseToolChoice.CreateAutoChoice();
+        options.ToolChoice = ResponseToolChoiceEnum.Auto;
         options.InputItems.Add(functionCallOutput);
 
         // Second turn.
@@ -100,6 +103,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
     }
 
     [RecordedTest]
+    [AsyncOnly]
     public async Task FunctionToolStreamingWorks()
     {
         ResponsesClient client = GetProxiedResponsesClient();
@@ -109,7 +113,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
         CreateResponseOptions options = new(TestModel.Responses, inputItems)
         {
             Tools = { s_GetWeatherAtLocationTool },
-            ToolChoice = ResponseToolChoice.CreateFunctionChoice(s_GetWeatherAtLocationToolName),
+            ToolChoice = new ResponseFunctionToolChoice(s_GetWeatherAtLocationToolName),
             StreamingEnabled = true,
         };
 
@@ -119,7 +123,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
         string toolCallItemId = null;
         FunctionCallResponseItem completedFunctionToolCall = null;
 
-        await foreach (StreamingResponseUpdate update in client.CreateResponseStreamingAsync(options))
+        await foreach (StreamingResponseUpdate update in await client.CreateResponseStreamingAsync(options))
         {
             if (update is StreamingResponseFunctionCallArgumentsDeltaUpdate argumentsDeltaUpdate)
             {
@@ -180,7 +184,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
         CreateResponseOptions options = new("gpt-5.6", inputItems)
         {
             Tools = { customTool },
-            ToolChoice = ResponseToolChoice.CreateRequiredChoice(),
+            ToolChoice = ResponseToolChoiceEnum.Required,
             StoredOutputEnabled = !isStateless,
         };
 
@@ -224,7 +228,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
             Assert.That(options.InputItems.Count, Is.EqualTo(0));
         }
 
-        options.ToolChoice = ResponseToolChoice.CreateAutoChoice();
+        options.ToolChoice = ResponseToolChoiceEnum.Auto;
         options.InputItems.Add(customToolOutput);
 
         // Second turn.
@@ -237,6 +241,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
     }
 
     [RecordedTest]
+    [AsyncOnly]
     public async Task CustomToolStreamingWorks()
     {
         const string toolName = "code_exec";
@@ -254,7 +259,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
         CreateResponseOptions options = new("gpt-5.6", inputItems)
         {
             Tools = { customTool },
-            ToolChoice = ResponseToolChoice.CreateRequiredChoice(),
+            ToolChoice = ResponseToolChoiceEnum.Required,
             StreamingEnabled = true,
         };
 
@@ -264,7 +269,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
         string toolCallItemId = null;
         CustomToolCallItem completedCustomToolCall = null;
 
-        await foreach (StreamingResponseUpdate update in client.CreateResponseStreamingAsync(options))
+        await foreach (StreamingResponseUpdate update in await client.CreateResponseStreamingAsync(options))
         {
             if (update is StreamingResponseCustomToolCallInputDeltaUpdate inputDeltaUpdate)
             {
@@ -317,7 +322,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
         CreateResponseOptions options = new("gpt-5.6", inputItems)
         {
             Tools = { customTool },
-            ToolChoice = ResponseToolChoice.CreateRequiredChoice(),
+            ToolChoice = ResponseToolChoiceEnum.Required,
         };
 
         ResponseResult response = await client.CreateResponseAsync(options);
@@ -401,6 +406,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
     }
 
     [RecordedTest]
+    [AsyncOnly]
     public async Task MCPToolStreamingWorks()
     {
         string serverLabel = "microsoft-learn";
@@ -423,7 +429,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
 
         ResponsesClient client = GetProxiedResponsesClient();
 
-        AsyncCollectionResult<StreamingResponseUpdate> responseUpdates = client.CreateResponseStreamingAsync(options);
+        AsyncStreamingResult<StreamingResponseUpdate> responseUpdates = await client.CreateResponseStreamingAsync(options);
 
         int mcpCallArgumentsDeltaUpdateCount = 0;
         int mcpCallArgumentsDoneUpdateCount = 0;
@@ -749,6 +755,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
     }
 
     [RecordedTest]
+    [AsyncOnly]
     public async Task FileSearchCallStreaming()
     {
         OpenAIFileClient fileClient = GetProxiedOpenAIClient<OpenAIFileClient>();
@@ -794,7 +801,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
         FileCitationMessageAnnotation fileCitationAnnotation = null;
 
         await foreach (StreamingResponseUpdate update
-            in client.CreateResponseStreamingAsync(responseOptions))
+            in await client.CreateResponseStreamingAsync(responseOptions))
         {
             if (update is StreamingResponseFileSearchCallInProgressUpdate fileSearchCallInProgressUpdate)
             {
@@ -1037,6 +1044,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
     }
 
     [RecordedTest]
+    [AsyncOnly]
     public async Task CodeInterpreterToolStreaming()
     {
         ResponsesClient client = GetProxiedResponsesClient();
@@ -1057,7 +1065,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
         StringBuilder codeBuilder = new StringBuilder();
 
         await foreach (StreamingResponseUpdate update
-            in client.CreateResponseStreamingAsync(responseOptions))
+            in await client.CreateResponseStreamingAsync(responseOptions))
         {
             ValidateCodeInterpreterEvent(ref inProgressCount, ref interpretingCount, ref codeDeltaCount, ref codeDoneCount, ref completedCount, ref gotFinishedCodeInterpreterItem, codeBuilder, update);
         }
@@ -1071,6 +1079,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
     }
 
     [RecordedTest]
+    [AsyncOnly]
     public async Task CodeInterpreterToolStreamingWithFiles()
     {
         OpenAIFileClient fileClient = GetProxiedOpenAIClient<OpenAIFileClient>();
@@ -1105,7 +1114,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
             StringBuilder codeBuilder = new StringBuilder();
 
             await foreach (StreamingResponseUpdate update
-                in client.CreateResponseStreamingAsync(responseOptions))
+                in await client.CreateResponseStreamingAsync(responseOptions))
             {
                 ValidateCodeInterpreterEvent(ref inProgressCount, ref interpretingCount, ref codeDeltaCount, ref codeDoneCount, ref completedCount, ref gotFinishedCodeInterpreterItem, codeBuilder, update);
             }
@@ -1164,7 +1173,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
                     BinaryData screenshotBytes = BinaryData.FromBytes(File.ReadAllBytes(screenshotPath));
                     ResponseItem screenshotReply = ResponseItem.CreateComputerCallOutputItem(
                         computerCall.CallId,
-                        ComputerCallOutput.CreateScreenshotOutput(screenshotBytes, "image/png"));
+                        ComputerCallOutput.CreateComputerScreenshotOutput(screenshotBytes, "image/png"));
 
                     responseOptions.PreviousResponseId = response.Id;
                     responseOptions.InputItems.Clear();
@@ -1211,13 +1220,12 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
             Tools =
             {
                 ResponseTool.CreateImageGenerationTool(
-                    model: "gpt-image-1",
+                    model: "gpt-image-2.6-flare",
                     quality: ImageGenerationToolQuality.High,
                     size: ImageGenerationToolSize.W1024xH1024,
                     outputFileFormat: ImageGenerationToolOutputFileFormat.Png,
                     moderationLevel: ImageGenerationToolModerationLevel.Auto,
-                    background: ImageGenerationToolBackground.Transparent,
-                    inputFidelity: ImageGenerationToolInputFidelity.High)
+                    background: ImageGenerationToolBackground.Transparent)
             }
         };
 
@@ -1244,7 +1252,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
         ResponsesClient client = GetProxiedResponsesClient();
 
         ImageGenerationTool imageGenTool = ResponseTool.CreateImageGenerationTool(
-            model: "gpt-image-1",
+            model: "gpt-image-2.6-flare",
             quality: ImageGenerationToolQuality.High,
             size: ImageGenerationToolSize.W1024xH1024,
             outputFileFormat: ImageGenerationToolOutputFileFormat.Png,
@@ -1281,6 +1289,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
     }
 
     [RecordedTest]
+    [AsyncOnly]
     public async Task ImageGenToolStreaming()
     {
         ResponsesClient client = GetProxiedResponsesClient();
@@ -1292,7 +1301,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
             Tools =
             {
                 ResponseTool.CreateImageGenerationTool(
-                    model: "gpt-image-1",
+                    model: "gpt-image-2.6-flare",
                     quality: ImageGenerationToolQuality.High,
                     size: ImageGenerationToolSize.W1024xH1024,
                     outputFileFormat: ImageGenerationToolOutputFileFormat.Png,
@@ -1311,7 +1320,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
         bool gotCompletedResponseItem = false;
 
         await foreach (StreamingResponseUpdate update
-            in client.CreateResponseStreamingAsync(responseOptions))
+            in await client.CreateResponseStreamingAsync(responseOptions))
         {
             if (update is StreamingResponseImageGenerationCallPartialImageUpdate imageGenCallInPartialUpdate)
             {
@@ -1549,7 +1558,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
                     SearchContextSize = WebSearchToolContextSize.Low
                 }
             },
-            ToolChoice = ResponseToolChoice.CreateWebSearchChoice(),
+            ToolChoice = new ResponseWebSearchToolChoice(),
             IncludedProperties = { IncludedResponseProperty.WebSearchCallActionSources }
         };
 
@@ -1592,7 +1601,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
         CreateResponseOptions createResponseOptions = new("gpt-5.1", inputItems)
         {
             Tools = { new WebSearchTool() },
-            ToolChoice = ResponseToolChoice.CreateWebSearchChoice(),
+            ToolChoice = new ResponseWebSearchPreviewToolChoice(),
             ReasoningOptions = new() { ReasoningEffortLevel = ResponseReasoningEffortLevel.High },
             IncludedProperties = { IncludedResponseProperty.WebSearchCallActionSources }
         };
@@ -1643,7 +1652,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
         CreateResponseOptions createResponseOptions = new(TestModel.Responses, inputItems)
         {
             Tools = { new WebSearchPreviewTool() },
-            ToolChoice = ResponseToolChoice.CreateWebSearchChoice(),
+            ToolChoice = new ResponseWebSearchPreviewToolChoice(),
             IncludedProperties = { IncludedResponseProperty.WebSearchCallActionSources }
         };
 
@@ -1673,6 +1682,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
     }
 
     [RecordedTest]
+    [AsyncOnly]
     public async Task WebSearchCallStreaming()
     {
         ResponsesClient client = GetProxiedResponsesClient();
@@ -1692,7 +1702,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
                     SearchContextSize = WebSearchToolContextSize.Low
                 }
             },
-            ToolChoice = ResponseToolChoice.CreateWebSearchChoice(),
+            ToolChoice = new ResponseWebSearchToolChoice(),
             StreamingEnabled = true,
         };
 
@@ -1702,7 +1712,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
         int completedCount = 0;
         bool gotFinishedSearchItem = false;
 
-        await foreach (StreamingResponseUpdate update in client.CreateResponseStreamingAsync(createResponseOptions))
+        await foreach (StreamingResponseUpdate update in await client.CreateResponseStreamingAsync(createResponseOptions))
         {
             if (update is StreamingResponseWebSearchCallInProgressUpdate searchCallInProgressUpdate)
             {
@@ -1811,7 +1821,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
         CreateResponseOptions responseOptions = new("gpt-5.1", inputItems)
         {
             Tools = { ResponseTool.CreateApplyPatchTool() },
-            ToolChoice = ResponseToolChoice.CreateRequiredChoice(),
+            ToolChoice = ResponseToolChoiceEnum.Required,
         };
 
         ResponseResult response = await client.CreateResponseAsync(responseOptions);
@@ -1867,7 +1877,7 @@ public partial class ResponsesToolTests : OpenAIRecordedTestBase
         }
 
         responseOptions.PreviousResponseId = response.Id;
-        responseOptions.ToolChoice = ResponseToolChoice.CreateAutoChoice();
+    responseOptions.ToolChoice = ResponseToolChoiceEnum.Auto;
         responseOptions.InputItems.Clear();
 
         foreach (ApplyPatchCallItem applyPatchCall in applyPatchCalls)

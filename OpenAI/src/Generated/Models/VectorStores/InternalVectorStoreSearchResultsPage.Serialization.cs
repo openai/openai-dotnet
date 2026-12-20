@@ -13,7 +13,7 @@ namespace OpenAI.VectorStores
 {
     internal partial class InternalVectorStoreSearchResultsPage : IJsonModel<InternalVectorStoreSearchResultsPage>
     {
-        internal InternalVectorStoreSearchResultsPage() : this(null, null, null, default, null, null)
+        internal InternalVectorStoreSearchResultsPage() : this("vector_store.search_results.page", null, null, default, null, null)
         {
         }
 
@@ -219,8 +219,8 @@ namespace OpenAI.VectorStores
             }
             return new InternalVectorStoreSearchResultsPage(
                 @object,
-                searchQuery,
-                data,
+                searchQuery ?? new ChangeTrackingList<string>(),
+                data ?? new ChangeTrackingList<InternalVectorStoreSearchResultItem>(),
                 hasMore,
                 nextPage,
                 additionalBinaryDataProperties);

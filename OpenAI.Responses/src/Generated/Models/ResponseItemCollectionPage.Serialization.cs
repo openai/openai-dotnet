@@ -14,7 +14,7 @@ namespace OpenAI.Responses
 {
     public partial class ResponseItemCollectionPage : IJsonModel<ResponseItemCollectionPage>
     {
-        public ResponseItemCollectionPage() : this(null, null, default, null, null, default)
+        public ResponseItemCollectionPage() : this("list", null, default, null, null, default)
         {
         }
 
@@ -194,7 +194,7 @@ namespace OpenAI.Responses
             }
             return new ResponseItemCollectionPage(
                 @object,
-                data0,
+                data0 ?? new ChangeTrackingList<ResponseItem>(),
                 hasMore,
                 firstId,
                 lastId,

@@ -13,7 +13,7 @@ namespace OpenAI.Batch
 {
     internal partial class InternalListBatchesResponse : IJsonModel<InternalListBatchesResponse>
     {
-        internal InternalListBatchesResponse() : this(null, null, null, default, null, null)
+        internal InternalListBatchesResponse() : this(null, null, null, default, "list", null)
         {
         }
 
@@ -184,7 +184,7 @@ namespace OpenAI.Batch
                 additionalBinaryDataProperties.Add(prop.Name, prop.Value.GetUtf8Bytes());
             }
             return new InternalListBatchesResponse(
-                data,
+                data ?? new ChangeTrackingList<BatchJob>(),
                 firstId,
                 lastId,
                 hasMore,

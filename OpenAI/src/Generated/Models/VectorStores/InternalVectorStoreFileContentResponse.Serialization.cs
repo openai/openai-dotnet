@@ -13,7 +13,7 @@ namespace OpenAI.VectorStores
 {
     internal partial class InternalVectorStoreFileContentResponse : IJsonModel<InternalVectorStoreFileContentResponse>
     {
-        internal InternalVectorStoreFileContentResponse() : this(null, null, default, null, null)
+        internal InternalVectorStoreFileContentResponse() : this("vector_store.file_content.page", null, default, null, null)
         {
         }
 
@@ -184,7 +184,7 @@ namespace OpenAI.VectorStores
                 // Plugin customization: remove options.Format != "W" check
                 additionalBinaryDataProperties.Add(prop.Name, prop.Value.GetUtf8Bytes());
             }
-            return new InternalVectorStoreFileContentResponse(@object, data, hasMore, nextPage, additionalBinaryDataProperties);
+            return new InternalVectorStoreFileContentResponse(@object, data ?? new ChangeTrackingList<InternalVectorStoreFileContentResponseDatum>(), hasMore, nextPage, additionalBinaryDataProperties);
         }
     }
 }

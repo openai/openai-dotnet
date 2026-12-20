@@ -18,6 +18,8 @@ namespace OpenAI.Chat
         private const string LowValue = "low";
         private const string MediumValue = "medium";
         private const string HighValue = "high";
+        private const string ExtraHighValue = "xhigh";
+        private const string MaxValue = "max";
 
         public ChatReasoningEffortLevel(string value)
         {
@@ -36,13 +38,17 @@ namespace OpenAI.Chat
 
         public static ChatReasoningEffortLevel High { get; } = new ChatReasoningEffortLevel(HighValue);
 
+        public static ChatReasoningEffortLevel ExtraHigh { get; } = new ChatReasoningEffortLevel(ExtraHighValue);
+
+        public static ChatReasoningEffortLevel Max { get; } = new ChatReasoningEffortLevel(MaxValue);
+
         public static bool operator ==(ChatReasoningEffortLevel left, ChatReasoningEffortLevel right) => left.Equals(right);
 
         public static bool operator !=(ChatReasoningEffortLevel left, ChatReasoningEffortLevel right) => !left.Equals(right);
 
         public static implicit operator ChatReasoningEffortLevel(string value) => new ChatReasoningEffortLevel(value);
 
-        public static implicit operator ChatReasoningEffortLevel?(string value) => value == null ? null : new ChatReasoningEffortLevel(value);
+        public static implicit operator ChatReasoningEffortLevel?(string value) => value == null ? (ChatReasoningEffortLevel?)null : new ChatReasoningEffortLevel(value);
 
         [EditorBrowsable(EditorBrowsableState.Never)]
         public override bool Equals(object obj) => obj is ChatReasoningEffortLevel other && Equals(other);

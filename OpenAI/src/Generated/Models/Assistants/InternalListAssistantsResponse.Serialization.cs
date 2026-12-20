@@ -13,7 +13,7 @@ namespace OpenAI.Assistants
 {
     internal partial class InternalListAssistantsResponse : IJsonModel<InternalListAssistantsResponse>
     {
-        internal InternalListAssistantsResponse() : this(null, null, null, null, default, null)
+        internal InternalListAssistantsResponse() : this("list", null, null, null, default, null)
         {
         }
 
@@ -186,7 +186,7 @@ namespace OpenAI.Assistants
             }
             return new InternalListAssistantsResponse(
                 @object,
-                data,
+                data ?? new ChangeTrackingList<Assistant>(),
                 firstId,
                 lastId,
                 hasMore,

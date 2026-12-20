@@ -12,10 +12,11 @@ namespace OpenAI.Responses
 {
     internal partial class InternalResponsesTextFormatJsonSchema : ResponseTextFormat, IJsonModel<InternalResponsesTextFormatJsonSchema>
     {
-        public InternalResponsesTextFormatJsonSchema() : this(InternalResponsesTextFormatType.JsonSchema, default, null, null, null, default)
+        public InternalResponsesTextFormatJsonSchema() : this(ResponseTextFormatKind.JsonSchema, default, null, null, null, default)
         {
         }
 
+#pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
         protected override ResponseTextFormat PersistableModelCreateCore(BinaryData data, ModelReaderWriterOptions options)
         {
             string format = options.Format == "W" ? ((IPersistableModel<InternalResponsesTextFormatJsonSchema>)this).GetFormatFromOptions(options) : options.Format;
@@ -30,6 +31,7 @@ namespace OpenAI.Responses
                     throw new FormatException($"The model {nameof(InternalResponsesTextFormatJsonSchema)} does not support reading '{options.Format}' format.");
             }
         }
+#pragma warning restore OPENAI001 // This generated code depends on experimental functionality.
 
         protected override BinaryData PersistableModelWriteCore(ModelReaderWriterOptions options)
         {
@@ -95,10 +97,17 @@ namespace OpenAI.Responses
                 }
 #endif
             }
-            if (Optional.IsDefined(Strict) && !Patch.Contains("$.strict"u8))
+            if (Optional.IsDefined(Strict, _strictIsDefined) && !Patch.Contains("$.strict"u8))
             {
-                writer.WritePropertyName("strict"u8);
-                writer.WriteBooleanValue(Strict.Value);
+                if (Strict != null)
+                {
+                    writer.WritePropertyName("strict"u8);
+                    writer.WriteBooleanValue(Strict.Value);
+                }
+                else
+                {
+                    writer.WriteNull("strict"u8);
+                }
             }
 
             Patch.WriteTo(writer);
@@ -107,6 +116,7 @@ namespace OpenAI.Responses
 
         InternalResponsesTextFormatJsonSchema IJsonModel<InternalResponsesTextFormatJsonSchema>.Create(ref Utf8JsonReader reader, ModelReaderWriterOptions options) => (InternalResponsesTextFormatJsonSchema)JsonModelCreateCore(ref reader, options);
 
+#pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
         protected override ResponseTextFormat JsonModelCreateCore(ref Utf8JsonReader reader, ModelReaderWriterOptions options)
         {
             string format = options.Format == "W" ? ((IPersistableModel<InternalResponsesTextFormatJsonSchema>)this).GetFormatFromOptions(options) : options.Format;
@@ -117,6 +127,7 @@ namespace OpenAI.Responses
             using JsonDocument document = JsonDocument.ParseValue(ref reader);
             return DeserializeInternalResponsesTextFormatJsonSchema(document.RootElement, null, options);
         }
+#pragma warning restore OPENAI001 // This generated code depends on experimental functionality.
 
         internal static InternalResponsesTextFormatJsonSchema DeserializeInternalResponsesTextFormatJsonSchema(JsonElement element, BinaryData data, ModelReaderWriterOptions options)
         {
@@ -124,19 +135,20 @@ namespace OpenAI.Responses
             {
                 return null;
             }
-            InternalResponsesTextFormatType internalType = default;
+            ResponseTextFormatKind kind = default;
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
             JsonPatch patch = new JsonPatch(data is null ? ReadOnlyMemory<byte>.Empty : data.ToMemory());
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
             string description = default;
             string name = default;
             BinaryData schema = default;
+            bool strictIsDefined = false;
             bool? strict = default;
             foreach (var prop in element.EnumerateObject())
             {
                 if (prop.NameEquals("type"u8))
                 {
-                    internalType = new InternalResponsesTextFormatType(prop.Value.GetString());
+                    kind = new ResponseTextFormatKind(prop.Value.GetString());
                     continue;
                 }
                 if (prop.NameEquals("description"u8))
@@ -156,6 +168,7 @@ namespace OpenAI.Responses
                 }
                 if (prop.NameEquals("strict"u8))
                 {
+                    strictIsDefined = true;
                     if (prop.Value.ValueKind == JsonValueKind.Null)
                     {
                         strict = null;
@@ -167,12 +180,15 @@ namespace OpenAI.Responses
                 patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
             }
             return new InternalResponsesTextFormatJsonSchema(
-                internalType,
+                kind,
                 patch,
                 description,
                 name,
                 schema,
-                strict);
+                strict)
+            {
+                _strictIsDefined = strictIsDefined
+            };
         }
     }
 }

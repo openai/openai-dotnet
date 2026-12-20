@@ -15,6 +15,8 @@ namespace OpenAI.Assistants
         private const string LowValue = "low";
         private const string MediumValue = "medium";
         private const string HighValue = "high";
+        private const string ExtraHighValue = "xhigh";
+        private const string MaxValue = "max";
 
         public RunReasoningEffortLevel(string value)
         {
@@ -31,13 +33,17 @@ namespace OpenAI.Assistants
 
         internal static RunReasoningEffortLevel High { get; } = new RunReasoningEffortLevel(HighValue);
 
+        internal static RunReasoningEffortLevel ExtraHigh { get; } = new RunReasoningEffortLevel(ExtraHighValue);
+
+        internal static RunReasoningEffortLevel Max { get; } = new RunReasoningEffortLevel(MaxValue);
+
         public static bool operator ==(RunReasoningEffortLevel left, RunReasoningEffortLevel right) => left.Equals(right);
 
         public static bool operator !=(RunReasoningEffortLevel left, RunReasoningEffortLevel right) => !left.Equals(right);
 
         public static implicit operator RunReasoningEffortLevel(string value) => new RunReasoningEffortLevel(value);
 
-        public static implicit operator RunReasoningEffortLevel?(string value) => value == null ? null : new RunReasoningEffortLevel(value);
+        public static implicit operator RunReasoningEffortLevel?(string value) => value == null ? (RunReasoningEffortLevel?)null : new RunReasoningEffortLevel(value);
 
         [EditorBrowsable(EditorBrowsableState.Never)]
         public override bool Equals(object obj) => obj is RunReasoningEffortLevel other && Equals(other);

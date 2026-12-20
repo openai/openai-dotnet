@@ -9,6 +9,7 @@ using OpenAI;
 
 namespace OpenAI.Responses
 {
+    [PersistableModelProxy(typeof(InternalUnknownItemContent))]
     public partial class ResponseContentPart : IJsonModel<ResponseContentPart>
     {
         internal ResponseContentPart()
@@ -74,7 +75,7 @@ namespace OpenAI.Responses
             if (!Patch.Contains("$.type"u8))
             {
                 writer.WritePropertyName("type"u8);
-                writer.WriteStringValue(InternalType.ToString());
+                writer.WriteStringValue(Kind.ToString());
             }
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
         }

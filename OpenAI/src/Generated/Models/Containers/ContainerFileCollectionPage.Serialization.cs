@@ -14,7 +14,7 @@ namespace OpenAI.Containers
 {
     public partial class ContainerFileCollectionPage : IJsonModel<ContainerFileCollectionPage>
     {
-        public ContainerFileCollectionPage() : this(null, null, null, null, default, default)
+        public ContainerFileCollectionPage() : this("list", null, null, null, default, default)
         {
         }
 
@@ -194,7 +194,7 @@ namespace OpenAI.Containers
             }
             return new ContainerFileCollectionPage(
                 @object,
-                data0,
+                data0 ?? new ChangeTrackingList<ContainerFileResource>(),
                 firstId,
                 lastId,
                 hasMore,

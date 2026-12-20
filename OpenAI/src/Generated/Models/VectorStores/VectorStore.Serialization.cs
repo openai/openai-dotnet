@@ -13,7 +13,7 @@ namespace OpenAI.VectorStores
 {
     public partial class VectorStore : IJsonModel<VectorStore>
     {
-        internal VectorStore() : this(null, null, default, null, default, null, default, null, default, default, null, null)
+        internal VectorStore() : this(null, "vector_store", default, null, default, null, default, null, default, default, null, null)
         {
         }
 
@@ -84,7 +84,7 @@ namespace OpenAI.VectorStores
             if (_additionalBinaryDataProperties?.ContainsKey("created_at") != true)
             {
                 writer.WritePropertyName("created_at"u8);
-                writer.WriteNumberValue(CreatedAt, "U");
+                writer.WriteNumberValue(CreatedOn, "U");
             }
             if (_additionalBinaryDataProperties?.ContainsKey("name") != true)
             {
@@ -104,24 +104,31 @@ namespace OpenAI.VectorStores
             if (_additionalBinaryDataProperties?.ContainsKey("status") != true)
             {
                 writer.WritePropertyName("status"u8);
-                writer.WriteStringValue(Status.ToSerialString());
+                writer.WriteStringValue(Status.ToString());
             }
             if (Optional.IsDefined(ExpirationPolicy) && _additionalBinaryDataProperties?.ContainsKey("expires_after") != true)
             {
                 writer.WritePropertyName("expires_after"u8);
                 writer.WriteObjectValue(ExpirationPolicy, options);
             }
-            if (Optional.IsDefined(ExpiresAt) && _additionalBinaryDataProperties?.ContainsKey("expires_at") != true)
+            if (Optional.IsDefined(ExpiresOn, _expiresOnIsDefined) && _additionalBinaryDataProperties?.ContainsKey("expires_at") != true)
             {
-                writer.WritePropertyName("expires_at"u8);
-                writer.WriteNumberValue(ExpiresAt.Value, "U");
+                if (ExpiresOn != null)
+                {
+                    writer.WritePropertyName("expires_at"u8);
+                    writer.WriteNumberValue(ExpiresOn.Value, "U");
+                }
+                else
+                {
+                    writer.WriteNull("expires_at"u8);
+                }
             }
             if (_additionalBinaryDataProperties?.ContainsKey("last_active_at") != true)
             {
-                if (Optional.IsDefined(LastActiveAt))
+                if (Optional.IsDefined(LastActiveOn))
                 {
                     writer.WritePropertyName("last_active_at"u8);
-                    writer.WriteNumberValue(LastActiveAt.Value, "U");
+                    writer.WriteNumberValue(LastActiveOn.Value, "U");
                 }
                 else
                 {
@@ -188,14 +195,15 @@ namespace OpenAI.VectorStores
             }
             string id = default;
             string @object = default;
-            DateTimeOffset createdAt = default;
+            DateTimeOffset createdOn = default;
             string name = default;
             long usageBytes = default;
             VectorStoreFileCounts fileCounts = default;
             VectorStoreStatus status = default;
             VectorStoreExpirationPolicy expirationPolicy = default;
-            DateTimeOffset? expiresAt = default;
-            DateTimeOffset? lastActiveAt = default;
+            bool expiresOnIsDefined = false;
+            DateTimeOffset? expiresOn = default;
+            DateTimeOffset? lastActiveOn = default;
             IReadOnlyDictionary<string, string> metadata = default;
             IDictionary<string, BinaryData> additionalBinaryDataProperties = new ChangeTrackingDictionary<string, BinaryData>();
             foreach (var prop in element.EnumerateObject())
@@ -212,7 +220,7 @@ namespace OpenAI.VectorStores
                 }
                 if (prop.NameEquals("created_at"u8))
                 {
-                    createdAt = DateTimeOffset.FromUnixTimeSeconds(prop.Value.GetInt64());
+                    createdOn = DateTimeOffset.FromUnixTimeSeconds(prop.Value.GetInt64());
                     continue;
                 }
                 if (prop.NameEquals("name"u8))
@@ -232,7 +240,7 @@ namespace OpenAI.VectorStores
                 }
                 if (prop.NameEquals("status"u8))
                 {
-                    status = prop.Value.GetString().ToVectorStoreStatus();
+                    status = new VectorStoreStatus(prop.Value.GetString());
                     continue;
                 }
                 if (prop.NameEquals("expires_after"u8))
@@ -246,22 +254,23 @@ namespace OpenAI.VectorStores
                 }
                 if (prop.NameEquals("expires_at"u8))
                 {
+                    expiresOnIsDefined = true;
                     if (prop.Value.ValueKind == JsonValueKind.Null)
                     {
-                        expiresAt = null;
+                        expiresOn = null;
                         continue;
                     }
-                    expiresAt = DateTimeOffset.FromUnixTimeSeconds(prop.Value.GetInt64());
+                    expiresOn = DateTimeOffset.FromUnixTimeSeconds(prop.Value.GetInt64());
                     continue;
                 }
                 if (prop.NameEquals("last_active_at"u8))
                 {
                     if (prop.Value.ValueKind == JsonValueKind.Null)
                     {
-                        lastActiveAt = null;
+                        lastActiveOn = null;
                         continue;
                     }
-                    lastActiveAt = DateTimeOffset.FromUnixTimeSeconds(prop.Value.GetInt64());
+                    lastActiveOn = DateTimeOffset.FromUnixTimeSeconds(prop.Value.GetInt64());
                     continue;
                 }
                 if (prop.NameEquals("metadata"u8))
@@ -292,16 +301,19 @@ namespace OpenAI.VectorStores
             return new VectorStore(
                 id,
                 @object,
-                createdAt,
+                createdOn,
                 name,
                 usageBytes,
                 fileCounts,
                 status,
                 expirationPolicy,
-                expiresAt,
-                lastActiveAt,
+                expiresOn,
+                lastActiveOn,
                 metadata,
-                additionalBinaryDataProperties);
+                additionalBinaryDataProperties)
+            {
+                _expiresOnIsDefined = expiresOnIsDefined
+            };
         }
     }
 }

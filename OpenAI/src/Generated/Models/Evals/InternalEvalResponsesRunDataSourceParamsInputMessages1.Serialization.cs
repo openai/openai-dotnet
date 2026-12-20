@@ -12,7 +12,7 @@ namespace OpenAI.Evals
 {
     internal partial class InternalEvalResponsesRunDataSourceParamsInputMessages1 : IJsonModel<InternalEvalResponsesRunDataSourceParamsInputMessages1>
     {
-        internal InternalEvalResponsesRunDataSourceParamsInputMessages1() : this(null, null, null)
+        internal InternalEvalResponsesRunDataSourceParamsInputMessages1() : this("template", null, null)
         {
         }
 
@@ -161,7 +161,7 @@ namespace OpenAI.Evals
                 // Plugin customization: remove options.Format != "W" check
                 additionalBinaryDataProperties.Add(prop.Name, prop.Value.GetUtf8Bytes());
             }
-            return new InternalEvalResponsesRunDataSourceParamsInputMessages1(kind, template, additionalBinaryDataProperties);
+            return new InternalEvalResponsesRunDataSourceParamsInputMessages1(kind, template ?? new ChangeTrackingList<BinaryData>(), additionalBinaryDataProperties);
         }
     }
 }

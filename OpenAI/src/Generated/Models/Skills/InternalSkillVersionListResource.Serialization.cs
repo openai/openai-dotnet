@@ -13,7 +13,7 @@ namespace OpenAI.Skills
 {
     internal partial class InternalSkillVersionListResource : IJsonModel<InternalSkillVersionListResource>
     {
-        internal InternalSkillVersionListResource() : this(null, null, null, null, default, null)
+        internal InternalSkillVersionListResource() : this("list", null, null, null, default, null)
         {
         }
 
@@ -209,7 +209,7 @@ namespace OpenAI.Skills
             }
             return new InternalSkillVersionListResource(
                 @object,
-                data,
+                data ?? new ChangeTrackingList<InternalSkillVersionResource>(),
                 firstId,
                 lastId,
                 hasMore,

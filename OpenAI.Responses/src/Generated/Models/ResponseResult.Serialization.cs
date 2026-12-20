@@ -14,7 +14,7 @@ namespace OpenAI.Responses
 {
     public partial class ResponseResult : IJsonModel<ResponseResult>
     {
-        public ResponseResult() : this(null, default, default, default, null, null, default, null, null, null, default, default, default, null, null, null, default, null, null, default, default, null, null, null, null, null, default, null, null, default, default)
+        public ResponseResult() : this(null, default, default, default, null, null, default, null, null, null, default, default, default, null, null, null, default, null, "response", default, default, null, null, null, null, null, default, null, null, default, default)
         {
         }
 
@@ -175,10 +175,17 @@ namespace OpenAI.Responses
                 writer.WritePropertyName("service_tier"u8);
                 writer.WriteStringValue(ServiceTier.Value.ToString());
             }
-            if (Optional.IsDefined(PreviousResponseId) && !Patch.Contains("$.previous_response_id"u8))
+            if (Optional.IsDefined(PreviousResponseId, _previousResponseIdIsDefined) && !Patch.Contains("$.previous_response_id"u8))
             {
-                writer.WritePropertyName("previous_response_id"u8);
-                writer.WriteStringValue(PreviousResponseId);
+                if (PreviousResponseId != null)
+                {
+                    writer.WritePropertyName("previous_response_id"u8);
+                    writer.WriteStringValue(PreviousResponseId);
+                }
+                else
+                {
+                    writer.WriteNull("previous_response_id"u8);
+                }
             }
             if (Optional.IsDefined(Model) && !Patch.Contains("$.model"u8))
             {
@@ -257,12 +264,12 @@ namespace OpenAI.Responses
             if (Optional.IsDefined(Status) && !Patch.Contains("$.status"u8))
             {
                 writer.WritePropertyName("status"u8);
-                writer.WriteStringValue(Status.Value.ToSerialString());
+                writer.WriteStringValue(Status.Value.ToString());
             }
             if (!Patch.Contains("$.created_at"u8))
             {
                 writer.WritePropertyName("created_at"u8);
-                writer.WriteNumberValue(CreatedAt, "U");
+                writer.WriteNumberValue(CreatedOn, "U");
             }
             if (Optional.IsDefined(Error) && !Patch.Contains("$.error"u8))
             {
@@ -390,6 +397,7 @@ namespace OpenAI.Responses
             string endUserId = default;
             string safetyIdentifier = default;
             ResponseServiceTier? serviceTier = default;
+            bool previousResponseIdIsDefined = false;
             string previousResponseId = default;
             string model = default;
             ResponseReasoningOptions reasoningOptions = default;
@@ -403,7 +411,7 @@ namespace OpenAI.Responses
             string id = default;
             string @object = default;
             ResponseStatus? status = default;
-            DateTimeOffset createdAt = default;
+            DateTimeOffset createdOn = default;
             ResponseError error = default;
             ResponseIncompleteStatusDetails incompleteStatusDetails = default;
             IList<ResponseItem> outputItems = default;
@@ -496,6 +504,7 @@ namespace OpenAI.Responses
                 }
                 if (prop.NameEquals("previous_response_id"u8))
                 {
+                    previousResponseIdIsDefined = true;
                     if (prop.Value.ValueKind == JsonValueKind.Null)
                     {
                         previousResponseId = null;
@@ -578,7 +587,7 @@ namespace OpenAI.Responses
                     {
                         continue;
                     }
-                    toolChoice = ResponseToolChoice.DeserializeResponseToolChoice(prop.Value, options);
+                    toolChoice = ResponseToolChoice.DeserializeResponseToolChoice(prop.Value, prop.Value.GetUtf8Bytes(), options);
                     continue;
                 }
                 if (prop.NameEquals("truncation"u8))
@@ -607,12 +616,12 @@ namespace OpenAI.Responses
                     {
                         continue;
                     }
-                    status = prop.Value.GetString().ToResponseStatus();
+                    status = new ResponseStatus(prop.Value.GetString());
                     continue;
                 }
                 if (prop.NameEquals("created_at"u8))
                 {
-                    createdAt = DateTimeOffset.FromUnixTimeSeconds(prop.Value.GetInt64());
+                    createdOn = DateTimeOffset.FromUnixTimeSeconds(prop.Value.GetInt64());
                     continue;
                 }
                 if (prop.NameEquals("error"u8))
@@ -711,17 +720,20 @@ namespace OpenAI.Responses
                 id,
                 @object,
                 status,
-                createdAt,
+                createdOn,
                 error,
                 incompleteStatusDetails,
-                outputItems,
+                outputItems ?? new ChangeTrackingList<ResponseItem>(),
                 instructions,
                 usage,
                 parallelToolCallsEnabled,
                 conversationOptions,
                 promptCacheKey,
                 promptCacheRetentionPolicy,
-                patch);
+                patch)
+            {
+                _previousResponseIdIsDefined = previousResponseIdIsDefined
+            };
         }
 
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
@@ -745,6 +757,14 @@ namespace OpenAI.Responses
                     return false;
                 }
                 return TextOptions.Patch.TryGetEncodedValue([.. "$"u8, .. local.Slice("text"u8.Length)], out value);
+            }
+            if (local.StartsWith("tool_choice"u8) && !local.SequenceEqual("tool_choice"u8))
+            {
+                if (ToolChoice == null)
+                {
+                    return false;
+                }
+                return ToolChoice.Patch.TryGetEncodedValue([.. "$"u8, .. local.Slice("tool_choice"u8.Length)], out value);
             }
             if (local.StartsWith("error"u8))
             {
@@ -869,6 +889,15 @@ namespace OpenAI.Responses
                     return false;
                 }
                 TextOptions.Patch.Set([.. "$"u8, .. local.Slice("text"u8.Length)], value);
+                return true;
+            }
+            if (local.StartsWith("tool_choice"u8) && !local.SequenceEqual("tool_choice"u8))
+            {
+                if (ToolChoice == null)
+                {
+                    return false;
+                }
+                ToolChoice.Patch.Set([.. "$"u8, .. local.Slice("tool_choice"u8.Length)], value);
                 return true;
             }
             if (local.StartsWith("error"u8))

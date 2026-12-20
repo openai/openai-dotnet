@@ -73,10 +73,11 @@ namespace OpenAI.Responses
             }
             base.JsonModelWriteCore(writer, options);
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+            // Plugin customization: remove options.Format != "W" check
             if (Optional.IsDefined(Status) && !Patch.Contains("$.status"u8))
             {
                 writer.WritePropertyName("status"u8);
-                writer.WriteStringValue(Status.Value.ToSerialString());
+                writer.WriteStringValue(Status.Value.ToString());
             }
             if (Optional.IsDefined(Action) && !Patch.Contains("$.action"u8))
             {
@@ -93,15 +94,29 @@ namespace OpenAI.Responses
                 writer.WritePropertyName("output_format"u8);
                 writer.WriteStringValue(OutputFileFormat.Value.ToString());
             }
-            if (Optional.IsDefined(Quality) && !Patch.Contains("$.quality"u8))
+            if (Optional.IsDefined(Quality, _qualityIsDefined) && !Patch.Contains("$.quality"u8))
             {
-                writer.WritePropertyName("quality"u8);
-                writer.WriteStringValue(Quality.Value.ToString());
+                if (Quality != null)
+                {
+                    writer.WritePropertyName("quality"u8);
+                    writer.WriteStringValue(Quality.Value.ToString());
+                }
+                else
+                {
+                    writer.WriteNull("quality"u8);
+                }
             }
-            if (Optional.IsDefined(Size) && !Patch.Contains("$.size"u8))
+            if (Optional.IsDefined(Size, _sizeIsDefined) && !Patch.Contains("$.size"u8))
             {
-                writer.WritePropertyName("size"u8);
-                writer.WriteStringValue(Size.Value.ToString());
+                if (Size != null)
+                {
+                    writer.WritePropertyName("size"u8);
+                    writer.WriteStringValue(Size.Value.ToString());
+                }
+                else
+                {
+                    writer.WriteNull("size"u8);
+                }
             }
             if (Optional.IsDefined(RevisedPrompt) && !Patch.Contains("$.revised_prompt"u8))
             {
@@ -150,7 +165,9 @@ namespace OpenAI.Responses
             ImageGenerationToolAction? action = default;
             ImageGenerationToolBackground? background = default;
             ImageGenerationToolOutputFileFormat? outputFileFormat = default;
+            bool qualityIsDefined = false;
             ImageGenerationToolQuality? quality = default;
+            bool sizeIsDefined = false;
             ImageGenerationToolSize? size = default;
             string revisedPrompt = default;
             BinaryData imageResultBytes = default;
@@ -172,7 +189,7 @@ namespace OpenAI.Responses
                     {
                         continue;
                     }
-                    status = prop.Value.GetString().ToImageGenerationCallStatus();
+                    status = new ImageGenerationCallStatus(prop.Value.GetString());
                     continue;
                 }
                 if (prop.NameEquals("action"u8))
@@ -205,6 +222,7 @@ namespace OpenAI.Responses
                 }
                 if (prop.NameEquals("quality"u8))
                 {
+                    qualityIsDefined = true;
                     if (prop.Value.ValueKind == JsonValueKind.Null)
                     {
                         quality = null;
@@ -215,6 +233,7 @@ namespace OpenAI.Responses
                 }
                 if (prop.NameEquals("size"u8))
                 {
+                    sizeIsDefined = true;
                     if (prop.Value.ValueKind == JsonValueKind.Null)
                     {
                         size = null;
@@ -251,7 +270,11 @@ namespace OpenAI.Responses
                 quality,
                 size,
                 revisedPrompt,
-                imageResultBytes);
+                imageResultBytes)
+            {
+                _qualityIsDefined = qualityIsDefined,
+                _sizeIsDefined = sizeIsDefined
+            };
         }
     }
 }

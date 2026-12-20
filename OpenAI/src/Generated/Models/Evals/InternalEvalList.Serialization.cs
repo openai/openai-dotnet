@@ -13,7 +13,7 @@ namespace OpenAI.Evals
 {
     internal partial class InternalEvalList : IJsonModel<InternalEvalList>
     {
-        internal InternalEvalList() : this(null, null, null, null, default, null)
+        internal InternalEvalList() : this("list", null, null, null, default, null)
         {
         }
 
@@ -185,7 +185,7 @@ namespace OpenAI.Evals
             }
             return new InternalEvalList(
                 @object,
-                data,
+                data ?? new ChangeTrackingList<InternalEval>(),
                 firstId,
                 lastId,
                 hasMore,

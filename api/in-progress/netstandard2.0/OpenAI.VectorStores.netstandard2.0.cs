@@ -22,12 +22,12 @@ namespace OpenAI.VectorStores {
         public int OverlappingTokenCount { get; }
     }
     public class VectorStore : IJsonModel<VectorStore>, IPersistableModel<VectorStore> {
-        public DateTimeOffset CreatedAt { get; }
+        public DateTimeOffset CreatedOn { get; }
         public VectorStoreExpirationPolicy ExpirationPolicy { get; }
-        public DateTimeOffset? ExpiresAt { get; }
+        public DateTimeOffset? ExpiresOn { get; }
         public VectorStoreFileCounts FileCounts { get; }
         public string Id { get; }
-        public DateTimeOffset? LastActiveAt { get; }
+        public DateTimeOffset? LastActiveOn { get; }
         public IReadOnlyDictionary<string, string> Metadata { get; }
         public string Name { get; }
         public VectorStoreStatus Status { get; }
@@ -37,11 +37,11 @@ namespace OpenAI.VectorStores {
     public class VectorStoreClient {
         protected VectorStoreClient();
         public VectorStoreClient(VectorStoreClientSettings settings);
-        public VectorStoreClient(ApiKeyCredential credential, OpenAIClientOptions options);
+        public VectorStoreClient(ApiKeyCredential credential, VectorStoreClientOptions options);
         public VectorStoreClient(ApiKeyCredential credential);
-        public VectorStoreClient(AuthenticationPolicy authenticationPolicy, OpenAIClientOptions options);
+        public VectorStoreClient(AuthenticationPolicy authenticationPolicy, VectorStoreClientOptions options);
         public VectorStoreClient(AuthenticationPolicy authenticationPolicy);
-        protected internal VectorStoreClient(ClientPipeline pipeline, OpenAIClientOptions options);
+        protected internal VectorStoreClient(ClientPipeline pipeline, VectorStoreClientOptions options);
         public VectorStoreClient(string apiKey);
         public Uri Endpoint { get; }
         public ClientPipeline Pipeline { get; }
@@ -106,8 +106,14 @@ namespace OpenAI.VectorStores {
         public virtual Task<ClientResult> UpdateVectorStoreFileAttributesAsync(string vectorStoreId, string fileId, BinaryContent content, RequestOptions options = null);
         public virtual Task<ClientResult<VectorStoreFile>> UpdateVectorStoreFileAttributesAsync(string vectorStoreId, string fileId, IDictionary<string, BinaryData> attributes, CancellationToken cancellationToken = default);
     }
+    public class VectorStoreClientOptions : ClientPipelineOptions {
+        public Uri Endpoint { get; set; }
+        public string OrganizationId { get; set; }
+        public string ProjectId { get; set; }
+        public string UserAgentApplicationId { get; set; }
+    }
     public sealed class VectorStoreClientSettings : ClientSettings {
-        public OpenAIClientOptions Options { get; set; }
+        public VectorStoreClientOptions Options { get; set; }
         protected override void BindCore(Microsoft.Extensions.Configuration.IConfigurationSection section);
     }
     public class VectorStoreCollectionOptions : IJsonModel<VectorStoreCollectionOptions>, IPersistableModel<VectorStoreCollectionOptions> {
@@ -144,9 +150,19 @@ namespace OpenAI.VectorStores {
         public string VectorStoreId { get; }
         public static explicit operator VectorStoreDeletionResult(ClientResult result);
     }
-    public enum VectorStoreExpirationAnchor {
-        Unknown = 0,
-        LastActiveAt = 1
+    public readonly partial struct VectorStoreExpirationAnchor : IEquatable<VectorStoreExpirationAnchor> {
+        public VectorStoreExpirationAnchor(string value);
+        public static VectorStoreExpirationAnchor LastActiveAt { get; }
+        public readonly bool Equals(VectorStoreExpirationAnchor other);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(VectorStoreExpirationAnchor left, VectorStoreExpirationAnchor right);
+        public static implicit operator VectorStoreExpirationAnchor(string value);
+        public static implicit operator VectorStoreExpirationAnchor?(string value);
+        public static bool operator !=(VectorStoreExpirationAnchor left, VectorStoreExpirationAnchor right);
+        public override readonly string ToString();
     }
     public class VectorStoreExpirationPolicy : IJsonModel<VectorStoreExpirationPolicy>, IPersistableModel<VectorStoreExpirationPolicy> {
         public VectorStoreExpirationPolicy(VectorStoreExpirationAnchor anchor, int days);
@@ -156,7 +172,7 @@ namespace OpenAI.VectorStores {
     public class VectorStoreFile : IJsonModel<VectorStoreFile>, IPersistableModel<VectorStoreFile> {
         public IDictionary<string, BinaryData> Attributes { get; }
         public FileChunkingStrategy ChunkingStrategy { get; }
-        public DateTimeOffset CreatedAt { get; }
+        public DateTimeOffset CreatedOn { get; }
         public string FileId { get; }
         public VectorStoreFileError LastError { get; }
         public VectorStoreFileStatus Status { get; }
@@ -166,7 +182,7 @@ namespace OpenAI.VectorStores {
     }
     public class VectorStoreFileBatch : IJsonModel<VectorStoreFileBatch>, IPersistableModel<VectorStoreFileBatch> {
         public string BatchId { get; }
-        public DateTimeOffset CreatedAt { get; }
+        public DateTimeOffset CreatedOn { get; }
         public VectorStoreFileCounts FileCounts { get; }
         public VectorStoreFileBatchStatus Status { get; }
         public string VectorStoreId { get; }
@@ -238,12 +254,22 @@ namespace OpenAI.VectorStores {
         public static bool operator !=(VectorStoreFileErrorCode left, VectorStoreFileErrorCode right);
         public override readonly string ToString();
     }
-    public enum VectorStoreFileStatus {
-        Unknown = 0,
-        InProgress = 1,
-        Completed = 2,
-        Cancelled = 3,
-        Failed = 4
+    public readonly partial struct VectorStoreFileStatus : IEquatable<VectorStoreFileStatus> {
+        public VectorStoreFileStatus(string value);
+        public static VectorStoreFileStatus Cancelled { get; }
+        public static VectorStoreFileStatus Completed { get; }
+        public static VectorStoreFileStatus Failed { get; }
+        public static VectorStoreFileStatus InProgress { get; }
+        public readonly bool Equals(VectorStoreFileStatus other);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(VectorStoreFileStatus left, VectorStoreFileStatus right);
+        public static implicit operator VectorStoreFileStatus(string value);
+        public static implicit operator VectorStoreFileStatus?(string value);
+        public static bool operator !=(VectorStoreFileStatus left, VectorStoreFileStatus right);
+        public override readonly string ToString();
     }
     public readonly partial struct VectorStoreFileStatusFilter : IEquatable<VectorStoreFileStatusFilter> {
         public VectorStoreFileStatusFilter(string value);
@@ -267,10 +293,20 @@ namespace OpenAI.VectorStores {
         public IDictionary<string, string> Metadata { get; }
         public string Name { get; set; }
     }
-    public enum VectorStoreStatus {
-        Unknown = 0,
-        InProgress = 1,
-        Completed = 2,
-        Expired = 3
+    public readonly partial struct VectorStoreStatus : IEquatable<VectorStoreStatus> {
+        public VectorStoreStatus(string value);
+        public static VectorStoreStatus Completed { get; }
+        public static VectorStoreStatus Expired { get; }
+        public static VectorStoreStatus InProgress { get; }
+        public readonly bool Equals(VectorStoreStatus other);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly bool Equals(object obj);
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public override readonly int GetHashCode();
+        public static bool operator ==(VectorStoreStatus left, VectorStoreStatus right);
+        public static implicit operator VectorStoreStatus(string value);
+        public static implicit operator VectorStoreStatus?(string value);
+        public static bool operator !=(VectorStoreStatus left, VectorStoreStatus right);
+        public override readonly string ToString();
     }
 }

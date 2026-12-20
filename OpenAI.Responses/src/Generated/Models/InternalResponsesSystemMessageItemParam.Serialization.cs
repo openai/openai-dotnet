@@ -13,7 +13,7 @@ namespace OpenAI.Responses
 {
     internal partial class InternalResponsesSystemMessageItemParam : InternalResponsesMessageItemParam, IJsonModel<InternalResponsesSystemMessageItemParam>
     {
-        public InternalResponsesSystemMessageItemParam() : this(default, default, InternalResponsesMessageRole.System, null)
+        public InternalResponsesSystemMessageItemParam() : this(default, default, MessageRole.System, null)
         {
         }
 
@@ -126,7 +126,7 @@ namespace OpenAI.Responses
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
             JsonPatch patch = new JsonPatch(data is null ? ReadOnlyMemory<byte>.Empty : data.ToMemory());
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
-            InternalResponsesMessageRole role = default;
+            MessageRole role = default;
             IList<ResponseContentPart> content = default;
             foreach (var prop in element.EnumerateObject())
             {
@@ -137,7 +137,7 @@ namespace OpenAI.Responses
                 }
                 if (prop.NameEquals("role"u8))
                 {
-                    role = new InternalResponsesMessageRole(prop.Value.GetString());
+                    role = new MessageRole(prop.Value.GetString());
                     continue;
                 }
                 if (prop.NameEquals("content"u8))
@@ -152,7 +152,7 @@ namespace OpenAI.Responses
                 }
                 patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
             }
-            return new InternalResponsesSystemMessageItemParam(kind, patch, role, content);
+            return new InternalResponsesSystemMessageItemParam(kind, patch, role, content ?? new ChangeTrackingList<ResponseContentPart>());
         }
 
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
@@ -227,6 +227,7 @@ namespace OpenAI.Responses
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+#pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
         private IEnumerable<ResponseContentPart> ActiveContent()
         {
             if (!Optional.IsCollectionDefined(Content))
@@ -243,5 +244,6 @@ namespace OpenAI.Responses
             }
         }
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+#pragma warning restore OPENAI001 // This generated code depends on experimental functionality.
     }
 }

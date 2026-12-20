@@ -16,6 +16,7 @@ namespace OpenAI.Responses
         {
         }
 
+#pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
         protected override ComputerCallAction PersistableModelCreateCore(BinaryData data, ModelReaderWriterOptions options)
         {
             string format = options.Format == "W" ? ((IPersistableModel<InternalComputerActionClick>)this).GetFormatFromOptions(options) : options.Format;
@@ -30,6 +31,7 @@ namespace OpenAI.Responses
                     throw new FormatException($"The model {nameof(InternalComputerActionClick)} does not support reading '{options.Format}' format.");
             }
         }
+#pragma warning restore OPENAI001 // This generated code depends on experimental functionality.
 
         protected override BinaryData PersistableModelWriteCore(ModelReaderWriterOptions options)
         {
@@ -76,7 +78,7 @@ namespace OpenAI.Responses
             if (!Patch.Contains("$.button"u8))
             {
                 writer.WritePropertyName("button"u8);
-                writer.WriteStringValue(Button.ToSerialString());
+                writer.WriteStringValue(Button.ToString());
             }
             if (!Patch.Contains("$.x"u8))
             {
@@ -95,6 +97,7 @@ namespace OpenAI.Responses
 
         InternalComputerActionClick IJsonModel<InternalComputerActionClick>.Create(ref Utf8JsonReader reader, ModelReaderWriterOptions options) => (InternalComputerActionClick)JsonModelCreateCore(ref reader, options);
 
+#pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
         protected override ComputerCallAction JsonModelCreateCore(ref Utf8JsonReader reader, ModelReaderWriterOptions options)
         {
             string format = options.Format == "W" ? ((IPersistableModel<InternalComputerActionClick>)this).GetFormatFromOptions(options) : options.Format;
@@ -105,6 +108,7 @@ namespace OpenAI.Responses
             using JsonDocument document = JsonDocument.ParseValue(ref reader);
             return DeserializeInternalComputerActionClick(document.RootElement, null, options);
         }
+#pragma warning restore OPENAI001 // This generated code depends on experimental functionality.
 
         internal static InternalComputerActionClick DeserializeInternalComputerActionClick(JsonElement element, BinaryData data, ModelReaderWriterOptions options)
         {
@@ -123,12 +127,12 @@ namespace OpenAI.Responses
             {
                 if (prop.NameEquals("type"u8))
                 {
-                    kind = prop.Value.GetString().ToComputerCallActionKind();
+                    kind = new ComputerCallActionKind(prop.Value.GetString());
                     continue;
                 }
                 if (prop.NameEquals("button"u8))
                 {
-                    button = prop.Value.GetString().ToComputerCallActionMouseButton();
+                    button = new ComputerCallActionMouseButton(prop.Value.GetString());
                     continue;
                 }
                 if (prop.NameEquals("x"u8))

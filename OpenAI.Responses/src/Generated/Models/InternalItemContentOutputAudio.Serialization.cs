@@ -12,10 +12,11 @@ namespace OpenAI.Responses
 {
     internal partial class InternalItemContentOutputAudio : ResponseContentPart, IJsonModel<InternalItemContentOutputAudio>
     {
-        public InternalItemContentOutputAudio() : this(InternalItemContentType.OutputAudio, default, null, null)
+        public InternalItemContentOutputAudio() : this(ResponseContentPartKind.OutputAudio, default, null, null)
         {
         }
 
+#pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
         protected override ResponseContentPart PersistableModelCreateCore(BinaryData data, ModelReaderWriterOptions options)
         {
             string format = options.Format == "W" ? ((IPersistableModel<InternalItemContentOutputAudio>)this).GetFormatFromOptions(options) : options.Format;
@@ -30,6 +31,7 @@ namespace OpenAI.Responses
                     throw new FormatException($"The model {nameof(InternalItemContentOutputAudio)} does not support reading '{options.Format}' format.");
             }
         }
+#pragma warning restore OPENAI001 // This generated code depends on experimental functionality.
 
         protected override BinaryData PersistableModelWriteCore(ModelReaderWriterOptions options)
         {
@@ -90,6 +92,7 @@ namespace OpenAI.Responses
 
         InternalItemContentOutputAudio IJsonModel<InternalItemContentOutputAudio>.Create(ref Utf8JsonReader reader, ModelReaderWriterOptions options) => (InternalItemContentOutputAudio)JsonModelCreateCore(ref reader, options);
 
+#pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
         protected override ResponseContentPart JsonModelCreateCore(ref Utf8JsonReader reader, ModelReaderWriterOptions options)
         {
             string format = options.Format == "W" ? ((IPersistableModel<InternalItemContentOutputAudio>)this).GetFormatFromOptions(options) : options.Format;
@@ -100,6 +103,7 @@ namespace OpenAI.Responses
             using JsonDocument document = JsonDocument.ParseValue(ref reader);
             return DeserializeInternalItemContentOutputAudio(document.RootElement, null, options);
         }
+#pragma warning restore OPENAI001 // This generated code depends on experimental functionality.
 
         internal static InternalItemContentOutputAudio DeserializeInternalItemContentOutputAudio(JsonElement element, BinaryData data, ModelReaderWriterOptions options)
         {
@@ -107,7 +111,7 @@ namespace OpenAI.Responses
             {
                 return null;
             }
-            InternalItemContentType internalType = default;
+            ResponseContentPartKind kind = default;
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
             JsonPatch patch = new JsonPatch(data is null ? ReadOnlyMemory<byte>.Empty : data.ToMemory());
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
@@ -117,7 +121,7 @@ namespace OpenAI.Responses
             {
                 if (prop.NameEquals("type"u8))
                 {
-                    internalType = new InternalItemContentType(prop.Value.GetString());
+                    kind = new ResponseContentPartKind(prop.Value.GetString());
                     continue;
                 }
                 if (prop.NameEquals("data"u8))
@@ -132,7 +136,7 @@ namespace OpenAI.Responses
                 }
                 patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
             }
-            return new InternalItemContentOutputAudio(internalType, patch, data0, transcript);
+            return new InternalItemContentOutputAudio(kind, patch, data0, transcript);
         }
     }
 }
