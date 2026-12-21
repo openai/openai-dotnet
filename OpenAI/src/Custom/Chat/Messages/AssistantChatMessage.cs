@@ -32,7 +32,7 @@ public partial class AssistantChatMessage : ChatMessage
               functionCall: null,
               outputAudioReference: null)
     {
-        Argument.AssertNotNullOrEmpty(contentParts, nameof(contentParts));
+        Argument.AssertNotNullOrEmpty(Content, nameof(contentParts));
     }
 
     /// <summary>
@@ -91,9 +91,7 @@ public partial class AssistantChatMessage : ChatMessage
               functionCall: null,
               outputAudioReference: null)
     {
-        Argument.AssertNotNullOrEmpty(toolCalls, nameof(toolCalls));
-
-        foreach (ChatToolCall toolCall in toolCalls)
+        foreach (ChatToolCall toolCall in toolCalls.RequireNonEmpty(nameof(toolCalls)))
         {
             ToolCalls.Add(toolCall);
         }

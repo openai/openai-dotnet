@@ -39,7 +39,7 @@ public partial class ToolChatMessage : ChatMessage
         : this(content: new(contentParts), role: ChatMessageRole.Tool, patch: default, toolCallId: toolCallId)
     {
         Argument.AssertNotNull(toolCallId, nameof(toolCallId));
-        Argument.AssertNotNullOrEmpty(contentParts, nameof(contentParts));
+        Argument.AssertNotNullOrEmpty(Content, nameof(contentParts));
     }
 
     /// <summary>
