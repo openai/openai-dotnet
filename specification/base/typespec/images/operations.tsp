@@ -6,7 +6,7 @@ using TypeSpec.Http;
 using TypeSpec.OpenAPI;
 using TypeSpec.SSE;
 namespace OpenAI;
-/** Creates an edited or extended image given one or more source images and a prompt. This endpoint only supports `gpt-image-1` and `dall-e-2`. */
+/** Creates an edited or extended image given one or more source images and a prompt. This endpoint supports GPT Image models. */
 #suppress "@azure-tools/typespec-azure-core/byos" "Auto-suppressed warnings non-applicable rules during import."
 #suppress "@azure-tools/typespec-azure-core/response-schema-problem" "Auto-suppressed warnings non-applicable rules during import."
 #suppress "@azure-tools/typespec-azure-core/use-standard-operations" "Auto-suppressed warnings non-applicable rules during import."
@@ -25,108 +25,86 @@ namespace OpenAI;
         title: "Edit image",
         request: #{
           curl: """
-            curl -s -D >(grep -i x-request-id >&2) \\
-              -o >(jq -r '.data[0].b64_json' | base64 --decode > gift-basket.png) \\
-              -X POST "https://api.openai.com/v1/images/edits" \\
-              -H "Authorization: Bearer $OPENAI_API_KEY" \\
-              -F "model=gpt-image-1.5" \\
-              -F "image[]=@body-lotion.png" \\
-              -F "image[]=@bath-bomb.png" \\
-              -F "image[]=@incense-kit.png" \\
-              -F "image[]=@soap.png" \\
-              -F 'prompt=Create a lovely gift basket with these four items in it'
-            
+            image_base64=$(
+              curl -fsS -X POST "https://api.openai.com/v1/images/edits" \\
+                -H "Authorization: Bearer $OPENAI_API_KEY" \\
+                -F "model=gpt-image-2.6-flare" \\
+                -F "image[]=@body-lotion.png" \\
+                -F "image[]=@bath-bomb.png" \\
+                -F "image[]=@incense-kit.png" \\
+                -F "image[]=@soap.png" \\
+                -F 'prompt=Create a lovely gift basket with these four items in it' |
+                jq -er '.data[0].b64_json | strings | select(length > 0)'
+            ) && [ -n "$image_base64" ] &&
+              printf '%s' "$image_base64" | base64 --decode > gift-basket.png
+
             """,
           python: """
-            import os
+            import base64
             from openai import OpenAI
-            
-            client = OpenAI(
-                api_key=os.environ.get("OPENAI_API_KEY"),  # This is the default and can be omitted
+            client = OpenAI()
+
+            prompt = \"\"\"
+            Generate a photorealistic image of a gift basket on a white background
+            labeled 'Relax & Unwind' with a ribbon and handwriting-like font,
+            containing all the items in the reference pictures.
+            \"\"\"
+
+            result = client.images.edit(
+                model="gpt-image-2.6-flare",
+                image=[
+                    open("body-lotion.png", "rb"),
+                    open("bath-bomb.png", "rb"),
+                    open("incense-kit.png", "rb"),
+                    open("soap.png", "rb"),
+                ],
+                prompt=prompt
             )
-            images_response = client.images.edit(
-                image=b"raw file contents",
-                prompt="A cute baby sea otter wearing a beret",
-            )
-            print(images_response)
+
+            if not result.data or not result.data[0].b64_json:
+                raise ValueError("No image data was returned.")
+            image_base64 = result.data[0].b64_json
+            image_bytes = base64.b64decode(image_base64)
+
+            # Save the image to a file
+            with open("gift-basket.png", "wb") as f:
+                f.write(image_bytes)
+
             """,
-          `node.js`: """
-            import OpenAI from 'openai';
-            
-            const client = new OpenAI({
-              apiKey: process.env['OPENAI_API_KEY'], // This is the default and can be omitted
+          javascript: """
+            import fs from "fs";
+            import OpenAI, { toFile } from "openai";
+
+            const client = new OpenAI();
+
+            const imageFiles = [
+                "bath-bomb.png",
+                "body-lotion.png",
+                "incense-kit.png",
+                "soap.png",
+            ];
+
+            const images = await Promise.all(
+                imageFiles.map(async (file) =>
+                    await toFile(fs.createReadStream(file), null, {
+                        type: "image/png",
+                    })
+                ),
+            );
+
+            const rsp = await client.images.edit({
+                model: "gpt-image-2.6-flare",
+                image: images,
+                prompt: "Create a lovely gift basket with these four items in it",
             });
-            
-            const imagesResponse = await client.images.edit({
-              image: fs.createReadStream('path/to/file'),
-              prompt: 'A cute baby sea otter wearing a beret',
-            });
-            
-            console.log(imagesResponse);
-            """,
-          go: """
-            package main
-            
-            import (
-              "bytes"
-              "context"
-              "fmt"
-              "io"
-            
-              "github.com/openai/openai-go"
-              "github.com/openai/openai-go/option"
-            )
-            
-            func main() {
-              client := openai.NewClient(
-                option.WithAPIKey("My API Key"),
-              )
-              imagesResponse, err := client.Images.Edit(context.TODO(), openai.ImageEditParams{
-                Image: openai.ImageEditParamsImageUnion{
-                  OfFile: io.Reader(bytes.NewBuffer([]byte("some file contents"))),
-                },
-                Prompt: "A cute baby sea otter wearing a beret",
-              })
-              if err != nil {
-                panic(err.Error())
-              }
-              fmt.Printf("%+v
-            ", imagesResponse)
+
+            const imageBase64 = rsp.data?.[0]?.b64_json;
+            if (!imageBase64) {
+                throw new Error("No image data was returned.");
             }
-            
-            """,
-          java: """
-            package com.openai.example;
-            
-            import com.openai.client.OpenAIClient;
-            import com.openai.client.okhttp.OpenAIOkHttpClient;
-            import com.openai.models.images.ImageEditParams;
-            import com.openai.models.images.ImagesResponse;
-            import java.io.ByteArrayInputStream;
-            import java.io.InputStream;
-            
-            public final class Main {
-                private Main() {}
-            
-                public static void main(String[] args) {
-                    OpenAIClient client = OpenAIOkHttpClient.fromEnv();
-            
-                    ImageEditParams params = ImageEditParams.builder()
-                        .image(ByteArrayInputStream("some content".getBytes()))
-                        .prompt("A cute baby sea otter wearing a beret")
-                        .build();
-                    ImagesResponse imagesResponse = client.images().edit(params);
-                }
-            }
-            """,
-          ruby: """
-            require "openai"
-            
-            openai = OpenAI::Client.new(api_key: "My API Key")
-            
-            images_response = openai.images.edit(image: Pathname(__FILE__), prompt: "A cute baby sea otter wearing a beret")
-            
-            puts(images_response)
+
+            fs.writeFileSync("basket.png", Buffer.from(imageBase64, "base64"));
+
             """,
         },
       },
@@ -136,114 +114,83 @@ namespace OpenAI;
           curl: """
             curl -s -N -X POST "https://api.openai.com/v1/images/edits" \\
               -H "Authorization: Bearer $OPENAI_API_KEY" \\
-              -F "model=gpt-image-1.5" \\
+              -F "model=gpt-image-2.6-flare" \\
               -F "image[]=@body-lotion.png" \\
               -F "image[]=@bath-bomb.png" \\
               -F "image[]=@incense-kit.png" \\
               -F "image[]=@soap.png" \\
               -F 'prompt=Create a lovely gift basket with these four items in it' \\
               -F "stream=true"
-            
+
             """,
           python: """
-            import os
             from openai import OpenAI
-            
-            client = OpenAI(
-                api_key=os.environ.get("OPENAI_API_KEY"),  # This is the default and can be omitted
+
+            client = OpenAI()
+
+            prompt = \"\"\"
+            Generate a photorealistic image of a gift basket on a white background
+            labeled 'Relax & Unwind' with a ribbon and handwriting-like font,
+            containing all the items in the reference pictures.
+            \"\"\"
+
+            stream = client.images.edit(
+                model="gpt-image-2.6-flare",
+                image=[
+                    open("body-lotion.png", "rb"),
+                    open("bath-bomb.png", "rb"),
+                    open("incense-kit.png", "rb"),
+                    open("soap.png", "rb"),
+                ],
+                prompt=prompt,
+                stream=True
             )
-            images_response = client.images.edit(
-                image=b"raw file contents",
-                prompt="A cute baby sea otter wearing a beret",
-            )
-            print(images_response)
+
+            for event in stream:
+                print(event)
+
             """,
-          `node.js`: """
-            import OpenAI from 'openai';
-            
-            const client = new OpenAI({
-              apiKey: process.env['OPENAI_API_KEY'], // This is the default and can be omitted
+          javascript: """
+            import fs from "fs";
+            import OpenAI, { toFile } from "openai";
+
+            const client = new OpenAI();
+
+            const imageFiles = [
+                "bath-bomb.png",
+                "body-lotion.png",
+                "incense-kit.png",
+                "soap.png",
+            ];
+
+            const images = await Promise.all(
+                imageFiles.map(async (file) =>
+                    await toFile(fs.createReadStream(file), null, {
+                        type: "image/png",
+                    })
+                ),
+            );
+
+            const stream = await client.images.edit({
+                model: "gpt-image-2.6-flare",
+                image: images,
+                prompt: "Create a lovely gift basket with these four items in it",
+                stream: true,
             });
-            
-            const imagesResponse = await client.images.edit({
-              image: fs.createReadStream('path/to/file'),
-              prompt: 'A cute baby sea otter wearing a beret',
-            });
-            
-            console.log(imagesResponse);
-            """,
-          go: """
-            package main
-            
-            import (
-              "bytes"
-              "context"
-              "fmt"
-              "io"
-            
-              "github.com/openai/openai-go"
-              "github.com/openai/openai-go/option"
-            )
-            
-            func main() {
-              client := openai.NewClient(
-                option.WithAPIKey("My API Key"),
-              )
-              imagesResponse, err := client.Images.Edit(context.TODO(), openai.ImageEditParams{
-                Image: openai.ImageEditParamsImageUnion{
-                  OfFile: io.Reader(bytes.NewBuffer([]byte("some file contents"))),
-                },
-                Prompt: "A cute baby sea otter wearing a beret",
-              })
-              if err != nil {
-                panic(err.Error())
-              }
-              fmt.Printf("%+v
-            ", imagesResponse)
+
+            for await (const event of stream) {
+                console.log(event);
             }
-            
-            """,
-          java: """
-            package com.openai.example;
-            
-            import com.openai.client.OpenAIClient;
-            import com.openai.client.okhttp.OpenAIOkHttpClient;
-            import com.openai.models.images.ImageEditParams;
-            import com.openai.models.images.ImagesResponse;
-            import java.io.ByteArrayInputStream;
-            import java.io.InputStream;
-            
-            public final class Main {
-                private Main() {}
-            
-                public static void main(String[] args) {
-                    OpenAIClient client = OpenAIOkHttpClient.fromEnv();
-            
-                    ImageEditParams params = ImageEditParams.builder()
-                        .image(ByteArrayInputStream("some content".getBytes()))
-                        .prompt("A cute baby sea otter wearing a beret")
-                        .build();
-                    ImagesResponse imagesResponse = client.images().edit(params);
-                }
-            }
-            """,
-          ruby: """
-            require "openai"
-            
-            openai = OpenAI::Client.new(api_key: "My API Key")
-            
-            images_response = openai.images.edit(image: Pathname(__FILE__), prompt: "A cute baby sea otter wearing a beret")
-            
-            puts(images_response)
+
             """,
         },
         response: """
           event: image_edit.partial_image
           data: {"type":"image_edit.partial_image","b64_json":"...","partial_image_index":0}
-          
+
           event: image_edit.completed
           data: {"type":"image_edit.completed","b64_json":"...","usage":{"total_tokens":100,"input_tokens":50,"output_tokens":50,"input_tokens_details":{"text_tokens":10,"image_tokens":40}}}
-          
+
           """,
       }
     ],
@@ -301,91 +248,52 @@ op createImageEditStreaming(
               -H "Content-Type: application/json" \\
               -H "Authorization: Bearer $OPENAI_API_KEY" \\
               -d '{
-                "model": "gpt-image-1.5",
+                "model": "gpt-image-2.6-flare",
                 "prompt": "A cute baby sea otter",
                 "n": 1,
                 "size": "1024x1024"
               }'
-            
+
             """,
           python: """
-            import os
+            import base64
             from openai import OpenAI
-            
-            client = OpenAI(
-                api_key=os.environ.get("OPENAI_API_KEY"),  # This is the default and can be omitted
-            )
-            images_response = client.images.generate(
+            client = OpenAI()
+
+            img = client.images.generate(
+                model="gpt-image-2.6-flare",
                 prompt="A cute baby sea otter",
+                n=1,
+                size="1024x1024"
             )
-            print(images_response)
+
+            if not img.data or not img.data[0].b64_json:
+                raise ValueError("No image data was returned.")
+            image_bytes = base64.b64decode(img.data[0].b64_json)
+            with open("output.png", "wb") as f:
+                f.write(image_bytes)
+
             """,
-          `node.js`: """
-            import OpenAI from 'openai';
-            
-            const client = new OpenAI({
-              apiKey: process.env['OPENAI_API_KEY'], // This is the default and can be omitted
+          javascript: """
+            import OpenAI from "openai";
+            import { writeFile } from "fs/promises";
+
+            const client = new OpenAI();
+
+            const img = await client.images.generate({
+              model: "gpt-image-2.6-flare",
+              prompt: "A cute baby sea otter",
+              n: 1,
+              size: "1024x1024"
             });
-            
-            const imagesResponse = await client.images.generate({ prompt: 'A cute baby sea otter' });
-            
-            console.log(imagesResponse);
-            """,
-          go: """
-            package main
-            
-            import (
-              "context"
-              "fmt"
-            
-              "github.com/openai/openai-go"
-              "github.com/openai/openai-go/option"
-            )
-            
-            func main() {
-              client := openai.NewClient(
-                option.WithAPIKey("My API Key"),
-              )
-              imagesResponse, err := client.Images.Generate(context.TODO(), openai.ImageGenerateParams{
-                Prompt: "A cute baby sea otter",
-              })
-              if err != nil {
-                panic(err.Error())
-              }
-              fmt.Printf("%+v
-            ", imagesResponse)
+
+            const imageBase64 = img.data?.[0]?.b64_json;
+            if (!imageBase64) {
+              throw new Error("No image data was returned.");
             }
-            
-            """,
-          java: """
-            package com.openai.example;
-            
-            import com.openai.client.OpenAIClient;
-            import com.openai.client.okhttp.OpenAIOkHttpClient;
-            import com.openai.models.images.ImageGenerateParams;
-            import com.openai.models.images.ImagesResponse;
-            
-            public final class Main {
-                private Main() {}
-            
-                public static void main(String[] args) {
-                    OpenAIClient client = OpenAIOkHttpClient.fromEnv();
-            
-                    ImageGenerateParams params = ImageGenerateParams.builder()
-                        .prompt("A cute baby sea otter")
-                        .build();
-                    ImagesResponse imagesResponse = client.images().generate(params);
-                }
-            }
-            """,
-          ruby: """
-            require "openai"
-            
-            openai = OpenAI::Client.new(api_key: "My API Key")
-            
-            images_response = openai.images.generate(prompt: "A cute baby sea otter")
-            
-            puts(images_response)
+
+            await writeFile("output.png", Buffer.from(imageBase64, "base64"));
+
             """,
         },
         response: """
@@ -406,7 +314,7 @@ op createImageEditStreaming(
               }
             }
           }
-          
+
           """,
       },
       #{
@@ -417,102 +325,58 @@ op createImageEditStreaming(
               -H "Content-Type: application/json" \\
               -H "Authorization: Bearer $OPENAI_API_KEY" \\
               -d '{
-                "model": "gpt-image-1.5",
+                "model": "gpt-image-2.6-flare",
                 "prompt": "A cute baby sea otter",
                 "n": 1,
                 "size": "1024x1024",
                 "stream": true
               }' \\
               --no-buffer
-            
+
             """,
           python: """
-            import os
             from openai import OpenAI
-            
-            client = OpenAI(
-                api_key=os.environ.get("OPENAI_API_KEY"),  # This is the default and can be omitted
-            )
-            images_response = client.images.generate(
+
+            client = OpenAI()
+
+            stream = client.images.generate(
+                model="gpt-image-2.6-flare",
                 prompt="A cute baby sea otter",
+                n=1,
+                size="1024x1024",
+                stream=True
             )
-            print(images_response)
+
+            for event in stream:
+                print(event)
+
             """,
-          `node.js`: """
-            import OpenAI from 'openai';
-            
-            const client = new OpenAI({
-              apiKey: process.env['OPENAI_API_KEY'], // This is the default and can be omitted
+          javascript: """
+            import OpenAI from "openai";
+
+            const client = new OpenAI();
+
+            const stream = await client.images.generate({
+              model: "gpt-image-2.6-flare",
+              prompt: "A cute baby sea otter",
+              n: 1,
+              size: "1024x1024",
+              stream: true,
             });
-            
-            const imagesResponse = await client.images.generate({ prompt: 'A cute baby sea otter' });
-            
-            console.log(imagesResponse);
-            """,
-          go: """
-            package main
-            
-            import (
-              "context"
-              "fmt"
-            
-              "github.com/openai/openai-go"
-              "github.com/openai/openai-go/option"
-            )
-            
-            func main() {
-              client := openai.NewClient(
-                option.WithAPIKey("My API Key"),
-              )
-              imagesResponse, err := client.Images.Generate(context.TODO(), openai.ImageGenerateParams{
-                Prompt: "A cute baby sea otter",
-              })
-              if err != nil {
-                panic(err.Error())
-              }
-              fmt.Printf("%+v
-            ", imagesResponse)
+
+            for await (const event of stream) {
+              console.log(event);
             }
-            
-            """,
-          java: """
-            package com.openai.example;
-            
-            import com.openai.client.OpenAIClient;
-            import com.openai.client.okhttp.OpenAIOkHttpClient;
-            import com.openai.models.images.ImageGenerateParams;
-            import com.openai.models.images.ImagesResponse;
-            
-            public final class Main {
-                private Main() {}
-            
-                public static void main(String[] args) {
-                    OpenAIClient client = OpenAIOkHttpClient.fromEnv();
-            
-                    ImageGenerateParams params = ImageGenerateParams.builder()
-                        .prompt("A cute baby sea otter")
-                        .build();
-                    ImagesResponse imagesResponse = client.images().generate(params);
-                }
-            }
-            """,
-          ruby: """
-            require "openai"
-            
-            openai = OpenAI::Client.new(api_key: "My API Key")
-            
-            images_response = openai.images.generate(prompt: "A cute baby sea otter")
-            
-            puts(images_response)
+
             """,
         },
         response: """
           event: image_generation.partial_image
           data: {"type":"image_generation.partial_image","b64_json":"...","partial_image_index":0}
-          
+
           event: image_generation.completed
           data: {"type":"image_generation.completed","b64_json":"...","usage":{"total_tokens":100,"input_tokens":50,"output_tokens":50,"input_tokens_details":{"text_tokens":10,"image_tokens":40}}}
-          
+
           """,
       }
     ],
@@ -539,7 +403,7 @@ op createImageStreaming(
   body: CreateImageRequest,
 ): SSEStream<CreateImageStreamingResponse>;
 
-/** Creates a variation of a given image. This endpoint only supports `dall-e-2`. */
+/** Image variations have retired. Use the image edits endpoint with a source image and a prompt. */
 #suppress "@azure-tools/typespec-azure-core/byos" "Auto-suppressed warnings non-applicable rules during import."
 #suppress "@azure-tools/typespec-azure-core/use-standard-operations" "Auto-suppressed warnings non-applicable rules during import."
 #suppress "@azure-tools/typespec-azure-core/no-openapi" "Auto-suppressed warnings non-applicable rules during import."
@@ -552,130 +416,9 @@ op createImageStreaming(
   #{
     name: "Create image variation",
     group: "images",
-    returns: "Returns a list of [image](https://platform.openai.com/docs/api-reference/images/object) objects.",
-    examples: #{
-      response: """
-        {
-          "created": 1589478378,
-          "data": [
-            {
-              "url": "https://..."
-            },
-            {
-              "url": "https://..."
-            }
-          ]
-        }
-        
-        """,
-      request: #{
-        curl: """
-          curl https://api.openai.com/v1/images/variations \\
-            -H "Authorization: Bearer $OPENAI_API_KEY" \\
-            -F image="@otter.png" \\
-            -F n=2 \\
-            -F size="1024x1024"
-          
-          """,
-        python: """
-          import os
-          from openai import OpenAI
-          
-          client = OpenAI(
-              api_key=os.environ.get("OPENAI_API_KEY"),  # This is the default and can be omitted
-          )
-          images_response = client.images.create_variation(
-              image=b"raw file contents",
-          )
-          print(images_response.created)
-          """,
-        `node.js`: """
-          import OpenAI from 'openai';
-          
-          const client = new OpenAI({
-            apiKey: process.env['OPENAI_API_KEY'], // This is the default and can be omitted
-          });
-          
-          const imagesResponse = await client.images.createVariation({ image: fs.createReadStream('otter.png') });
-          
-          console.log(imagesResponse.created);
-          """,
-        csharp: """
-          using System;
-          
-          using OpenAI.Images;
-          
-          ImageClient client = new(
-              model: "dall-e-2",
-              apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY")
-          );
-          
-          GeneratedImage image = client.GenerateImageVariation(imageFilePath: "otter.png");
-          
-          Console.WriteLine(image.ImageUri);
-          
-          """,
-        go: """
-          package main
-          
-          import (
-            "bytes"
-            "context"
-            "fmt"
-            "io"
-          
-            "github.com/openai/openai-go"
-            "github.com/openai/openai-go/option"
-          )
-          
-          func main() {
-            client := openai.NewClient(
-              option.WithAPIKey("My API Key"),
-            )
-            imagesResponse, err := client.Images.NewVariation(context.TODO(), openai.ImageNewVariationParams{
-              Image: io.Reader(bytes.NewBuffer([]byte("some file contents"))),
-            })
-            if err != nil {
-              panic(err.Error())
-            }
-            fmt.Printf("%+v
-          ", imagesResponse.Created)
-          }
-          
-          """,
-        java: """
-          package com.openai.example;
-          
-          import com.openai.client.OpenAIClient;
-          import com.openai.client.okhttp.OpenAIOkHttpClient;
-          import com.openai.models.images.ImageCreateVariationParams;
-          import com.openai.models.images.ImagesResponse;
-          import java.io.ByteArrayInputStream;
-          
-          public final class Main {
-              private Main() {}
-          
-              public static void main(String[] args) {
-                  OpenAIClient client = OpenAIOkHttpClient.fromEnv();
-          
-                  ImageCreateVariationParams params = ImageCreateVariationParams.builder()
-                      .image(ByteArrayInputStream("some content".getBytes()))
-                      .build();
-                  ImagesResponse imagesResponse = client.images().createVariation(params);
-              }
-          }
-          """,
-        ruby: """
-          require "openai"
-          
-          openai = OpenAI::Client.new(api_key: "My API Key")
-          
-          images_response = openai.images.create_variation(image: Pathname(__FILE__))
-          
-          puts(images_response)
-          """,
-      },
-    },
+    legacy: true,
+    returns: "Image variations retired on May 12, 2026. Requests return HTTP 410. Use [image edits](https://developers.openai.com/api/reference/resources/images/methods/edit) with a GPT Image model, a source image and a prompt.",
+    examples: #[],
   }
 )
 @tag("Images")
