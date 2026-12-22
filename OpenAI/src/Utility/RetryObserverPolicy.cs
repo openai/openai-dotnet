@@ -61,6 +61,7 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
         private readonly Stopwatch _wait = new();
         private int _attemptsSent;
         private int _lastRetry;
+        private bool _exhausted;
         private PipelineResponse _previous;
         private string _reason;
 
@@ -96,22 +97,32 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
 
         protected override bool ShouldRetry(PipelineMessage message, Exception exception)
         {
-            _reason = Reason(exception);
+            ObserveFailure(message, exception);
             return base.ShouldRetry(message, exception);
         }
 
         protected override ValueTask<bool> ShouldRetryAsync(PipelineMessage message, Exception exception)
         {
-            _reason = Reason(exception);
+            ObserveFailure(message, exception);
             return base.ShouldRetryAsync(message, exception);
         }
 
-        private static string Reason(Exception exception) => exception switch
+        private void ObserveFailure(PipelineMessage message, Exception exception)
         {
-            null => "http",
-            OperationCanceledException or TimeoutException => "timeout",
-            _ => "connection",
-        };
+            _reason = exception switch
+            {
+                null => "http",
+                OperationCanceledException or TimeoutException => "timeout",
+                _ => "connection",
+            };
+
+            // At the attempt limit, ClientRetryPolicy stops before classifying the
+            // failure. Report exhaustion only for an otherwise retryable failure.
+            if (onFinished is not null && _lastRetry >= MaxRetries && (exception is not null || message.Response is not null))
+            {
+                PipelineMessageClassifier.Default.TryClassify(message, exception, out _exhausted);
+            }
+        }
 
         protected override TimeSpan GetNextDelay(PipelineMessage message, int tryCount)
         {
@@ -207,7 +218,7 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
                     : "error";
                 string stopReason = outcome != "error" ? outcome
                     : RetryDecision.Get(message)?.StopReason
-                    ?? (_lastRetry >= MaxRetries ? "retries_exhausted" : completed ? "non_retryable" : "error");
+                    ?? (_exhausted ? "retries_exhausted" : completed ? "non_retryable" : "error");
                 onFinished(new CallFinishedEvent(_callId, response?.Status, RequestId(response),
                     outcome, stopReason, _attemptsSent, _wait.Elapsed, _elapsed.Elapsed));
             }

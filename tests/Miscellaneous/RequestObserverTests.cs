@@ -73,6 +73,23 @@ public class RequestObserverTests(bool isAsync)
         Assert.That(typeof(CallFinishedEvent).GetProperties().Any(p => p.CanWrite), Is.False);
     }
 
+    [TestCase(0, 401)]
+    [TestCase(1, 400)]
+    public async Task PermanentErrorOnTheLastAttemptIsNotExhaustion(int retries, int status)
+    {
+        using var handler = new RetryTestHandler(n => Response(n, n <= retries ? 503 : status));
+        using var http = new HttpClient(handler);
+        var options = Options(http, new OpenAIRetryPolicy(retries));
+        var finals = new List<CallFinishedEvent>();
+        options.SetOnCallFinished(finals.Add);
+
+        var error = await Assert.ThrowsAsync<ClientResultException>(() => Send(isAsync, options));
+        Assert.That(error.Status, Is.EqualTo(status));
+        Assert.That(finals.Single().StopReason, Is.EqualTo("non_retryable"));
+        Assert.That(finals[0].RequestId, Is.EqualTo($"req_{retries + 1}"));
+        Assert.That(finals[0].AttemptsSent, Is.EqualTo(retries + 1));
+    }
+
     [Test]
     public async Task RequestOverridesOneCallbackAtATime()
     {
