@@ -932,9 +932,11 @@ To limit how long the client can keep retrying 429 errors, call `options.SetRetr
 
 Use a cancellation token to interrupt an ongoing request or wait. The SDK cannot infer a deadline from the token. `NetworkTimeout` applies separately to each attempt.
 
-Once it accepts a retry, the SDK releases the unbuffered 429 response stream before waiting. With a budget or deadline, it first saves up to 4 MiB from a non-seekable stream. It stops collecting after 50 ms or half the time left after the planned wait, whichever is shorter. If time runs out before the next send, the response keeps its status, request ID and any bytes saved. The body can be partial or empty. A custom stream must return control from `ReadAsync` and `Dispose` for cancellation and time limits to work.
+Once it accepts a retry, the SDK releases the unbuffered 429 response stream before waiting. With a budget or deadline, it first saves up to 4 MiB from a non-seekable stream by default. To save up to 8 MiB, use `options.SetRetryBudget(TimeSpan.FromSeconds(10), maxSavedErrorBytes: 8 * 1024 * 1024)`. A request inherits the client limit unless you pass `maxSavedErrorBytes` to `request.SetRetryDeadline`. Zero skips the copy. Negative limits are invalid.
 
-The 4 MiB limit applies only to that copy. If the server says to stop or the delay won't fit, the client leaves a readable error body intact. With a budget or deadline, if reading that error fails, `ClientResultException` keeps the 429 response and includes the read failure in `InnerException`. The body can be empty.
+The copy stops after 50 ms or half the time left after the planned wait, whichever is shorter. If time runs out before the next send, the response keeps its status, request ID and any bytes saved. The body can be incomplete, so an error code may be unavailable. A custom stream must return control from `ReadAsync` and `Dispose` for cancellation and time limits to work.
+
+The byte limit applies only to this copy. If the server says to stop or the delay won't fit, the client leaves a readable error body intact. With a budget or deadline, if reading that error fails, `ClientResultException` keeps the 429 response and includes the read failure in `InnerException`. The body can be empty.
 
 Set `options.RetryPolicy = new OpenAIRetryPolicy(maxRetries: 0)` to disable automatic retries. Other retry policies define their own behavior. If a stream resumes and the reconnect ends with a 429, reading the stream raises a `ClientResultException` with the response from the failed reconnect.
 

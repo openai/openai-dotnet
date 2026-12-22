@@ -116,7 +116,7 @@ namespace OpenAI {
     }
     [Experimental("OPENAI001")]
     public static class RetryBudgetExtensions {
-        public static void SetRetryBudget(this ClientPipelineOptions options, TimeSpan budget);
-        public static void SetRetryDeadline(this RequestOptions options, DateTimeOffset deadline);
+        public static void SetRetryBudget(this ClientPipelineOptions options, TimeSpan budget, int maxSavedErrorBytes = 4194304);
+        public static void SetRetryDeadline(this RequestOptions options, DateTimeOffset deadline, int? maxSavedErrorBytes = null);
     }
 }

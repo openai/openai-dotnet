@@ -225,6 +225,60 @@ public class RateLimitRetryTests(bool isAsync)
     }
 
     [Test]
+    public async Task RequestCanSaveALargerErrorForALateWake()
+    {
+        var bytes = Encoding.UTF8.GetBytes(new string(' ', 4 * 1024 * 1024) + ErrorBody);
+        using var body = new AvailableBody(bytes);
+        using var handler = new RetryTestHandler(n => ResponseWithStream(n, body));
+        using var http = new HttpClient(handler);
+        var policy = new RecordingPolicy { OnWait = () => Thread.Sleep(550) };
+        var options = Options(http, policy);
+        options.SetRetryBudget(TimeSpan.FromSeconds(10), maxSavedErrorBytes: 0);
+        var request = new RequestOptions { BufferResponse = false };
+        request.SetRetryDeadline(DateTimeOffset.UtcNow.AddMilliseconds(500), maxSavedErrorBytes: bytes.Length);
+
+        var error = await Assert.ThrowsAsync<ClientResultException>(() => Send(isAsync, options, request));
+        using var response = error.GetRawResponse();
+        Assert.That(response.Status, Is.EqualTo(429));
+        Assert.That(response.Headers.TryGetValue("x-request-id", out string id), Is.True);
+        Assert.That(id, Is.EqualTo("req_1"));
+        Assert.That(response.Content.ToMemory().Span.SequenceEqual(bytes), Is.True);
+        Assert.That(error.Message, Does.Contain("insufficient_quota"));
+        Assert.That(policy.Waits, Has.Count.EqualTo(1));
+        Assert.That(handler.Requests, Has.Count.EqualTo(1));
+    }
+
+    private sealed class AvailableBody(byte[] bytes) : MemoryStream(bytes)
+    {
+        public override bool CanSeek => false;
+    }
+
+    [Test]
+    public async Task RequestDeadlineInheritsZeroByteLimit()
+    {
+        using var body = new TrackingStream(Encoding.UTF8.GetBytes(ErrorBody));
+        using var handler = new RetryTestHandler(n => n == 1 ? ResponseWithStream(n, body) : Response(n, 200));
+        using var http = new HttpClient(handler);
+        var options = Options(http);
+        options.SetRetryBudget(TimeSpan.FromSeconds(10), maxSavedErrorBytes: 0);
+        var request = new RequestOptions { BufferResponse = false };
+        request.SetRetryDeadline(DateTimeOffset.UtcNow.AddSeconds(5));
+
+        using var response = (await Send(isAsync, options, request)).GetRawResponse();
+        Assert.That(response.Status, Is.EqualTo(200));
+        Assert.That(body.BytesRead, Is.Zero);
+        Assert.That(body.IsDisposed, Is.True);
+        Assert.That(handler.Requests, Has.Count.EqualTo(2));
+    }
+
+    [Test]
+    public void RejectNegativeByteLimits()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new OpenAIClientOptions().SetRetryBudget(TimeSpan.Zero, -1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new RequestOptions().SetRetryDeadline(DateTimeOffset.UtcNow, -1));
+    }
+
+    [Test]
     public async Task PendingReadCannotBlockOrOverwriteTheRetainedError()
     {
         using var body = new PendingRead();

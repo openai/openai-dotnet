@@ -15,11 +15,16 @@ namespace OpenAI;
 [Experimental("OPENAI001")]
 public static class RetryBudgetExtensions
 {
+    private const int DefaultMaxSavedErrorBytes = 4 * 1024 * 1024;
+
     /// <summary>
     /// Starts a new budget for each HTTP call. If a 429 retry delay would exhaust the budget,
     /// the client returns the error immediately. Use a cancellation token to interrupt an ongoing request.
     /// </summary>
-    public static void SetRetryBudget(this ClientPipelineOptions options, TimeSpan budget)
+    /// <param name="options"> The client options. </param>
+    /// <param name="budget"> How long each call can retry 429 responses. </param>
+    /// <param name="maxSavedErrorBytes"> Maximum bytes to copy from an unbuffered 429 before retrying. Defaults to 4 MiB. Zero skips the copy. </param>
+    public static void SetRetryBudget(this ClientPipelineOptions options, TimeSpan budget, int maxSavedErrorBytes = DefaultMaxSavedErrorBytes)
     {
         Argument.AssertNotNull(options, nameof(options));
         if (budget < TimeSpan.Zero)
@@ -27,21 +32,27 @@ public static class RetryBudgetExtensions
             throw new ArgumentOutOfRangeException(nameof(budget));
         }
 
-        options.AddPolicy(new BudgetPolicy(() => budget), PipelinePosition.PerCall);
+        options.AddPolicy(new BudgetPolicy(() => budget, maxSavedErrorBytes), PipelinePosition.PerCall);
     }
 
     /// <summary>
     /// Overrides the client retry budget for this call. If a 429 retry would start at or after
     /// this time, the client returns the error immediately. Use a cancellation token to stop an ongoing request.
     /// </summary>
-    public static void SetRetryDeadline(this RequestOptions options, DateTimeOffset deadline)
+    /// <param name="options"> The request options. </param>
+    /// <param name="deadline"> The time by which a retry must start. </param>
+    /// <param name="maxSavedErrorBytes"> Overrides the client limit for copying an unbuffered 429. Omit to keep the client limit or the 4 MiB default. Zero skips the copy. </param>
+    public static void SetRetryDeadline(this RequestOptions options, DateTimeOffset deadline, int? maxSavedErrorBytes = null)
     {
         Argument.AssertNotNull(options, nameof(options));
-        options.AddPolicy(new BudgetPolicy(() => deadline - DateTimeOffset.UtcNow), PipelinePosition.PerCall);
+        options.AddPolicy(new BudgetPolicy(() => deadline - DateTimeOffset.UtcNow, maxSavedErrorBytes), PipelinePosition.PerCall);
     }
 
-    private sealed class BudgetPolicy(Func<TimeSpan> duration) : PipelinePolicy
+    private sealed class BudgetPolicy(Func<TimeSpan> duration, int? maxSavedErrorBytes) : PipelinePolicy
     {
+        private readonly int? _maxSavedErrorBytes = maxSavedErrorBytes < 0
+            ? throw new ArgumentOutOfRangeException(nameof(maxSavedErrorBytes)) : maxSavedErrorBytes;
+
         public override void Process(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
             => Run(message, pipeline, currentIndex, isAsync: false).GetAwaiter().GetResult();
 
@@ -50,7 +61,9 @@ public static class RetryBudgetExtensions
 
         private async ValueTask Run(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex, bool isAsync)
         {
-            using var budget = new RetryBudget(duration());
+            message.TryGetProperty(typeof(RetryBudget), out object previous);
+            int limit = _maxSavedErrorBytes ?? (previous as RetryBudget)?.MaxSavedErrorBytes ?? DefaultMaxSavedErrorBytes;
+            using var budget = new RetryBudget(duration(), limit);
             message.SetProperty(typeof(RetryBudget), budget);
             var guarded = OpenAIRetryPolicy.BeforeDispatch(pipeline, RetryBudget.BeforeTransport);
             try
@@ -74,7 +87,7 @@ public static class RetryBudgetExtensions
     }
 }
 
-internal sealed class RetryBudget(TimeSpan duration) : IDisposable
+internal sealed class RetryBudget(TimeSpan duration, int maxSavedErrorBytes) : IDisposable
 {
     private readonly Stopwatch _elapsed = Stopwatch.StartNew();
     private PipelineResponse _denial;
@@ -85,6 +98,7 @@ internal sealed class RetryBudget(TimeSpan duration) : IDisposable
     internal static PipelinePolicy BeforeTransport { get; } = new Guard(dispatch: true);
 
     internal TimeSpan Remaining => duration - _elapsed.Elapsed;
+    internal int MaxSavedErrorBytes { get; } = maxSavedErrorBytes;
     internal bool SkipRetry { get; set; }
     internal bool HasPendingRetry => _denial is not null;
     private Exception ReadFailure { get; set; }
@@ -167,7 +181,12 @@ internal sealed class RetryBudget(TimeSpan duration) : IDisposable
         {
             return;
         }
-        const int maxBytes = 4 * 1024 * 1024;
+        if (MaxSavedErrorBytes == 0)
+        {
+            _body.Dispose();
+            _body = Stream.Null;
+            return;
+        }
         int milliseconds = (int)Math.Min(50, slack / 2);
         TimeSpan until = _elapsed.Elapsed + TimeSpan.FromMilliseconds(milliseconds);
         using var capture = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -175,13 +194,14 @@ internal sealed class RetryBudget(TimeSpan duration) : IDisposable
         using var registration = capture.Token.Register(() => stopped.TrySetResult(true));
         capture.CancelAfter(milliseconds);
         using Stream source = _body;
-        byte[] chunk = new byte[16 * 1024];
-        _body = new MemoryStream(chunk.Length);
+        byte[] chunk = new byte[Math.Min(16 * 1024, MaxSavedErrorBytes)];
+        var saved = new MemoryStream(chunk.Length);
+        _body = saved;
         try
         {
-            while (_body.Length < maxBytes && _elapsed.Elapsed < until && !capture.IsCancellationRequested)
+            while (saved.Length < MaxSavedErrorBytes && _elapsed.Elapsed < until && !capture.IsCancellationRequested)
             {
-                int size = Math.Min(chunk.Length, maxBytes - (int)_body.Length);
+                int size = Math.Min(chunk.Length, MaxSavedErrorBytes - (int)saved.Length);
                 Task<int> read = source.ReadAsync(chunk, 0, size, capture.Token);
                 if (!read.IsCompleted && await Task.WhenAny(read, stopped.Task).ConfigureAwait(false) != read)
                 {
@@ -193,7 +213,12 @@ internal sealed class RetryBudget(TimeSpan duration) : IDisposable
                 }
                 int count = await read.ConfigureAwait(false);
                 if (count == 0) break;
-                _body.Write(chunk, 0, count);
+                // MemoryStream normally doubles its capacity when it grows.
+                if (saved.Length + count > saved.Capacity && saved.Capacity > MaxSavedErrorBytes / 2)
+                {
+                    saved.Capacity = MaxSavedErrorBytes;
+                }
+                saved.Write(chunk, 0, count);
             }
         }
         catch (Exception error) when (IsReadError(error))
