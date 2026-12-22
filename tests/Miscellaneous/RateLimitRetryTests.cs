@@ -159,6 +159,10 @@ public class RateLimitRetryTests(bool isAsync)
     [TestCase("-1", "1.5", 1500)]
     [TestCase(null, "90", 90000)]
     [TestCase(null, "300", 300000)]
+    [TestCase(null, "301", 301000)]
+    [TestCase("300001", "301", 300001)]
+    [TestCase("2147483647", "2147484", int.MaxValue)]
+    [TestCase("8000", null, 8000)]
     public async Task UsesServerDelayEvenWithAShorterNetworkTimeout(string ms, string seconds, int expectedMs)
     {
         using var handler = new RetryTestHandler(n => n == 1
@@ -512,8 +516,41 @@ public class RateLimitRetryTests(bool isAsync)
         }
     }
 
-    [Test]
-    public async Task RequestDeadlineOverridesClientBudgetAndAllowsHttpDate()
+    [TestCase("300001", "1")]
+    [TestCase("300001", "0")]
+    [TestCase("300001", null)]
+    [TestCase(null, "300.001")]
+    public async Task LongNewHintsRequireABudgetToExtendTheWait(string ms, string seconds)
+    {
+        foreach (int budget in new[] { 0, 10, 400 })
+        {
+            using var handler = new RetryTestHandler(n => n == 1 ? Response(n, milliseconds: ms, seconds: seconds) : Response(n, 200));
+            using var http = new HttpClient(handler);
+            var policy = new RecordingPolicy();
+            var options = Options(http, policy);
+            if (budget > 0) options.SetRetryBudget(TimeSpan.FromSeconds(budget));
+            if (budget == 10)
+            {
+                AssertDenial(await Assert.ThrowsAsync<ClientResultException>(() => Send(isAsync, options)), 1);
+                Assert.That(policy.Waits, Is.Empty);
+                Assert.That(handler.Requests, Has.Count.EqualTo(1));
+                continue;
+            }
+
+            using var response = (await Send(isAsync, options)).GetRawResponse();
+            Assert.That(response.Status, Is.EqualTo(200));
+            Assert.That(handler.Requests, Has.Count.EqualTo(2));
+            Assert.That(policy.Waits, Has.Count.EqualTo(1));
+            double wait = policy.Waits[0].TotalMilliseconds;
+            if (budget == 400) Assert.That(wait, Is.EqualTo(300001));
+            else if (seconds == "1") Assert.That(wait, Is.EqualTo(1000));
+            else Assert.That(wait, Is.InRange(0, 800));
+        }
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task RequestDeadlineOverridesClientBudgetAndAllowsHttpDate(bool configured)
     {
         var date = DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 3600);
         using var handler = new RetryTestHandler(n => n == 1
@@ -522,9 +559,12 @@ public class RateLimitRetryTests(bool isAsync)
         using var http = new HttpClient(handler);
         var policy = new RecordingPolicy();
         var options = Options(http, policy);
-        options.SetRetryBudget(TimeSpan.FromSeconds(10));
         var request = new RequestOptions();
-        request.SetRetryDeadline(date.AddMinutes(1));
+        if (configured)
+        {
+            options.SetRetryBudget(TimeSpan.FromSeconds(10));
+            request.SetRetryDeadline(date.AddMinutes(1));
+        }
 
         var before = DateTimeOffset.UtcNow;
         var result = await Send(isAsync, options, request);
@@ -536,7 +576,8 @@ public class RateLimitRetryTests(bool isAsync)
     }
 
     [TestCase("90", true)]
-    [TestCase("301", false)]
+    [TestCase("301", true)]
+    [TestCase("2147483.648", false)]
     [TestCase("99999999999999999999999999999999999999", false)]
     [TestCase("99999999999999999999999999999999999999.5", false)]
     public async Task UnaffordableWaitReturnsTheOriginalError(string seconds, bool deadline)

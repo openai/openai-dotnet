@@ -10,6 +10,7 @@ namespace OpenAI;
 
 public partial class OpenAIRetryPolicy
 {
+    private const int MaxBackoffMilliseconds = 8000;
     private static readonly Random s_random = new();
 
     /// <inheritdoc/>
@@ -71,10 +72,14 @@ public partial class OpenAIRetryPolicy
 
         message.TryGetProperty(typeof(RetryBudget), out object value);
         decision.Budget = value as RetryBudget;
-        if (decision.Budget is null ? decision.Delay > TimeSpan.FromMinutes(5) : decision.Delay >= decision.Budget.Remaining)
+        if (decision.Budget is not null && decision.Delay >= decision.Budget.Remaining)
         {
             decision.StopReason = "retry_delay_exceeded";
             return false;
+        }
+        if (decision.Budget is null && decision.Delay.TotalMilliseconds > MaxBackoffMilliseconds)
+        {
+            PreserveUnconfiguredWait(message, decision, attempts + 1);
         }
         decision.Budget?.PrepareRetry(message);
         return true;
@@ -158,6 +163,30 @@ public partial class OpenAIRetryPolicy
     // the next decision so even a jittered delay can be compared with the deadline.
     private sealed class AttemptCount { }
 
+    // ClientRetryPolicy already honors long whole-second and HTTP-date waits.
+    // Without a budget, don't introduce a longer blocking wait for a newly
+    // supported millisecond or fractional hint. Preserve the server hint for observers.
+    private void PreserveUnconfiguredWait(PipelineMessage message, RateLimitDecision decision, int tryCount)
+    {
+        message.Response.Headers.TryGetValue("retry-after", out string value);
+        RetryConditionHeaderValue.TryParse(value, out var advice);
+        TimeSpan? standardDelay = advice?.Delta ?? advice?.Date - DateTimeOffset.UtcNow;
+        if (standardDelay >= TimeSpan.Zero && decision.DelaySource == "retry-after")
+        {
+            return;
+        }
+
+        TimeSpan legacy = base.GetNextDelay(message, tryCount);
+        if (legacy < decision.Delay)
+        {
+            decision.Delay = TimeSpan.FromMilliseconds(Math.Max(0, Math.Ceiling(legacy.TotalMilliseconds)));
+            // ClientRetryPolicy can prefer backoff to a shorter Retry-After.
+            bool fromHeader = legacy <= standardDelay;
+            decision.DelaySource = fromHeader ? "retry-after" : "backoff";
+            decision.RetryAt = fromHeader ? advice.Date : null;
+        }
+    }
+
     private static RateLimitDecision DecideRateLimitRetry(PipelineMessage message, int attempts)
     {
         var decision = new RateLimitDecision();
@@ -186,7 +215,7 @@ public partial class OpenAIRetryPolicy
         }
         else
         {
-            double milliseconds = Math.Min(800 * (1 << Math.Min(attempts, 4)), 8000);
+            double milliseconds = Math.Min(800 * (1 << Math.Min(attempts, 4)), MaxBackoffMilliseconds);
             lock (s_random)
             {
                 milliseconds *= 1 - 0.25 * s_random.NextDouble();
