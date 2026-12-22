@@ -163,13 +163,11 @@ public partial class OpenAIRetryPolicy
     private void PreserveUnconfiguredWait(PipelineMessage message, RateLimitDecision decision, int tryCount, DateTimeOffset now)
     {
         TimeSpan? standard = StandardRetryAfter(message.Response, now, out DateTimeOffset? date);
-        if (standard.HasValue && decision.DelaySource == "retry-after")
-        {
-            return;
-        }
-
         TimeSpan legacy = ImmediateBackoff ? standard ?? TimeSpan.Zero : base.GetNextDelay(message, tryCount);
-        if (legacy < decision.Delay)
+        // Standard hints retain the pipeline's backoff floor. Millisecond
+        // and fractional hints can shorten the wait.
+        bool conventional = standard.HasValue && decision.DelaySource == "retry-after";
+        if (conventional ? legacy > decision.Delay : legacy < decision.Delay)
         {
             decision.Delay = legacy;
             bool fromHeader = legacy <= standard;

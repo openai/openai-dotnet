@@ -77,6 +77,7 @@ public class RateLimitRetryTests(bool isAsync)
     [TestCase("late-buffered")]
     [TestCase("late-raw")]
     [TestCase("derived-policy")]
+    [TestCase("veto")]
     [TestCase("transient")]
     public async Task StreamReconnectKeepsTheCurrentDenial(string scenario)
     {
@@ -85,7 +86,7 @@ public class RateLimitRetryTests(bool isAsync)
         using var handler = new RetryTestHandler(n =>
         {
             if (n != 2) return EventStream(n);
-            var denial = Response(n, directive: late || scenario == "transient" ? null : "false", milliseconds: "1");
+            var denial = Response(n, directive: late || scenario is "transient" or "veto" ? null : "false", milliseconds: "1");
             if (interrupted)
             {
                 denial.Content = new StreamContent(new InterruptedStream("{"u8.ToArray()));
@@ -94,6 +95,11 @@ public class RateLimitRetryTests(bool isAsync)
         });
         using var http = new HttpClient(handler);
         var options = Options(http, scenario == "derived-policy" ? new RecordingPolicy() : null);
+        if (scenario == "veto")
+        {
+            options.RetryPolicy = new VetoPolicy(isAsync);
+            options.SetRetryBudget(TimeSpan.FromSeconds(60));
+        }
         var client = new OpenAIClient(new ApiKeyCredential("test"), options).GetResponsesClient();
         using var body = BinaryContent.Create(BinaryData.FromString("{}"));
         var request = new RequestOptions { BufferResponse = false };
@@ -445,6 +451,7 @@ public class RateLimitRetryTests(bool isAsync)
 
     [TestCase("exhausted")]
     [TestCase("permanent")]
+    [TestCase("authentication")]
     [TestCase("cancelled")]
     [TestCase("within-budget")]
     public async Task PreparationFailureAfterDeadlineKeepsTheLastDenial(string scenario)
@@ -462,6 +469,7 @@ public class RateLimitRetryTests(bool isAsync)
             if (scenario != "within-budget") Thread.Sleep(1050);
             if (scenario == "cancelled") abort.Cancel();
             if (scenario == "permanent") throw new InvalidOperationException();
+            if (scenario == "authentication") throw new System.Security.Authentication.AuthenticationException();
             throw error;
         }), PipelinePosition.BeforeTransport);
         var request = new RequestOptions { BufferResponse = false, CancellationToken = abort.Token };
@@ -514,6 +522,25 @@ public class RateLimitRetryTests(bool isAsync)
             Assert.That(policy.Waits, Is.Empty);
             Assert.That(preparations, Is.EqualTo(2)); // Before and after the first send only.
         }
+    }
+
+    [Test]
+    public async Task DefaultWithLoggingOptionsKeepsTheBackoffFloorForWholeSeconds()
+    {
+        var elapsed = new System.Diagnostics.Stopwatch();
+        using var handler = new RetryTestHandler(n =>
+        {
+            if (n == 1) elapsed.Start();
+            return n >= 4 && elapsed.Elapsed >= TimeSpan.FromSeconds(4)
+                ? Response(n, 200) : Response(n, seconds: "1");
+        });
+        using var http = new HttpClient(handler);
+        var options = Options(http);
+        options.ClientLoggingOptions = new ClientLoggingOptions { EnableLogging = false };
+
+        using var response = (await Send(isAsync, options)).GetRawResponse();
+        Assert.That(response.Status, Is.EqualTo(200));
+        Assert.That(handler.Requests, Has.Count.EqualTo(4));
     }
 
     [TestCase(429, null, null)]

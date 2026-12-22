@@ -277,7 +277,8 @@ internal sealed class RetryBudget(TimeSpan duration, int maxSavedErrorBytes) : I
                 }
             }
             catch (Exception error) when (!dispatch && budget is { HasPendingRetry: true }
-                && (error is IOException or HttpRequestException or InvalidOperationException or TimeoutException or OperationCanceledException))
+                && ReferenceEquals(message.Response, budget._denial)
+                && error is not (OutOfMemoryException or StackOverflowException or AccessViolationException))
             {
                 // Preparation can fail after the deadline, before the transport guard runs.
                 // Preserve the failure if another attempt is still allowed.
