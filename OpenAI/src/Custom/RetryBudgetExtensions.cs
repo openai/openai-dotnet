@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace OpenAI;
@@ -69,7 +71,7 @@ internal sealed class RetryBudget(TimeSpan duration) : IDisposable
     internal bool SkipRetry { get; set; }
     internal bool HasPendingRetry => _denial is not null;
 
-    // Defer the base policy's stream disposal until the retry actually reaches transport.
+    // Keep the original response available until the retry reaches transport.
     internal void PrepareRetry(PipelineMessage message)
     {
         _denial = message.Response;
@@ -78,6 +80,39 @@ internal sealed class RetryBudget(TimeSpan duration) : IDisposable
             _body = _denial.ContentStream;
             _denial.ContentStream = Stream.Null;
         }
+    }
+
+    internal async ValueTask ReleaseConnectionAsync(TimeSpan delay, CancellationToken cancellationToken)
+    {
+        if (_body is null || _body.CanSeek)
+        {
+            return;
+        }
+
+        // Keep bytes already available for a late refusal. Limit the time spent
+        // copying so a stalled 429 cannot occupy the connection during backoff.
+        double slack = (Remaining - delay).TotalMilliseconds;
+        if (slack <= 0)
+        {
+            return;
+        }
+        using var capture = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        capture.CancelAfter((int)Math.Min(50, slack / 2));
+        using Stream source = _body;
+        _body = new MemoryStream();
+        try
+        {
+            await source.CopyToAsync(_body, 81920, capture.Token).ConfigureAwait(false);
+        }
+        catch (Exception error) when (error is OperationCanceledException or IOException or HttpRequestException)
+        {
+            // A truncated response must not replace the 429 or prevent a retry.
+        }
+        finally
+        {
+            _body.Position = 0;
+        }
+        OpenAIRetryPolicy.ThrowIfCanceled(cancellationToken);
     }
 
     // If no further send took ownership, restore the original body for the caller.

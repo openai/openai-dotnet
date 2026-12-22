@@ -932,6 +932,8 @@ To limit how long the client can keep retrying 429 errors, call `options.SetRetr
 
 Use a cancellation token to interrupt an ongoing request or wait. The SDK cannot infer a deadline from the token. `NetworkTimeout` applies separately to each attempt.
 
+For unbuffered calls, the SDK releases the 429 connection before waiting. If you set a retry budget or deadline, it briefly collects the available error bytes first. If the budget expires during the wait or request preparation, the response keeps its status and request ID. A stalled or interrupted body can be partial or empty. When the SDK declines a retry up front, it leaves the error body intact.
+
 Set `options.RetryPolicy = new OpenAIRetryPolicy(maxRetries: 0)` to disable automatic retries. Other retry policies define their own behavior. If a stream resumes and the reconnect ends with a 429, reading the stream raises a `ClientResultException` with the response from the failed reconnect.
 
 ### Observability

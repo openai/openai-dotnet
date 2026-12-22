@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Net.Http;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using static OpenAI.Tests.Utility.RetryTestHandler;
@@ -158,7 +159,8 @@ public class RateLimitRetryTests(bool isAsync)
     [TestCase(false)]
     public async Task BudgetCanExpireDuringRetryPreparation(bool buffered)
     {
-        using var handler = new RetryTestHandler(n => n == 1 ? Response(n, milliseconds: "1") : Response(n, 200));
+        using var body = new TrackingStream(Encoding.UTF8.GetBytes(ErrorBody));
+        using var handler = new RetryTestHandler(n => ResponseWithStream(n, body));
         using var http = new HttpClient(handler);
         var options = Options(http);
         options.SetRetryBudget(TimeSpan.FromSeconds(1));
@@ -167,7 +169,11 @@ public class RateLimitRetryTests(bool isAsync)
         request.AddPolicy(new TestPipelinePolicy(_ =>
         {
             // Called before and after each transport invocation.
-            if (++calls == 3) Thread.Sleep(1050);
+            if (++calls == 3)
+            {
+                if (!buffered) Assert.That(body.IsDisposed, Is.True);
+                Thread.Sleep(1050);
+            }
         }), PipelinePosition.BeforeTransport);
 
         using var response = (await Send(isAsync, options, request)).GetRawResponse();
@@ -177,6 +183,57 @@ public class RateLimitRetryTests(bool isAsync)
         Assert.That(response.Headers.TryGetValue("x-request-id", out string id), Is.True);
         Assert.That(id, Is.EqualTo("req_1"));
         Assert.That((await response.BufferContentAsync()).ToString(), Is.EqualTo(ErrorBody));
+    }
+
+    [Test]
+    public async Task ReleaseRawDenialBeforeWaiting()
+    {
+        using var body = new TrackingStream(Encoding.UTF8.GetBytes(ErrorBody));
+        using var handler = new RetryTestHandler(n => n == 1 ? ResponseWithStream(n, body) : Response(n, 200));
+        using var http = new HttpClient(handler);
+        var policy = new RecordingPolicy { OnWait = () => Assert.That(body.IsDisposed, Is.True) };
+
+        using var response = (await Send(isAsync, Options(http, policy), new RequestOptions { BufferResponse = false })).GetRawResponse();
+        Assert.That(response.Status, Is.EqualTo(200));
+        Assert.That(body.BytesRead, Is.Zero);
+        Assert.That(handler.Requests, Has.Count.EqualTo(2));
+    }
+
+    [Test]
+    public async Task CallerVetoLeavesTheRawDenialUntouched()
+    {
+        using var body = new TrackingStream(Encoding.UTF8.GetBytes(ErrorBody));
+        using var handler = new RetryTestHandler(n => ResponseWithStream(n, body));
+        using var http = new HttpClient(handler);
+        var options = Options(http, new VetoPolicy(isAsync));
+        options.SetRetryBudget(TimeSpan.FromSeconds(1));
+        var request = new RequestOptions { BufferResponse = false, ErrorOptions = ClientErrorBehaviors.NoThrow };
+
+        using var response = (await Send(isAsync, options, request)).GetRawResponse();
+        Assert.That(body.BytesRead, Is.Zero);
+        Assert.That(response.Status, Is.EqualTo(429));
+        Assert.That((await response.BufferContentAsync()).ToString(), Is.EqualTo(ErrorBody));
+        Assert.That(handler.Requests, Has.Count.EqualTo(1));
+    }
+
+    private sealed class VetoPolicy(bool isAsync) : OpenAIRetryPolicy
+    {
+        protected override bool ShouldRetry(PipelineMessage message, Exception exception)
+            => base.ShouldRetry(message, exception) && isAsync;
+
+        protected override async ValueTask<bool> ShouldRetryAsync(PipelineMessage message, Exception exception)
+        {
+            await base.ShouldRetryAsync(message, exception);
+            return false;
+        }
+    }
+
+    private static HttpResponseMessage ResponseWithStream(int attempt, Stream body)
+    {
+        var response = Response(attempt, milliseconds: "1");
+        response.Content.Dispose();
+        response.Content = new StreamContent(body);
+        return response;
     }
 
     [Test]

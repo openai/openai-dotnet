@@ -13,11 +13,14 @@ public partial class OpenAIRetryPolicy : ClientRetryPolicy
 {
     internal const int DefaultMaxRetries = 3;
     internal int MaxRetries { get; }
+    private readonly bool _isCustomPolicy;
 
     /// <summary> Creates the OpenAI retry policy with the specified maximum number of retries. </summary>
     /// <param name="maxRetries"> The number of additional attempts allowed. Set to zero to disable retries. </param>
     public OpenAIRetryPolicy(int maxRetries = DefaultMaxRetries) : this(maxRetries, null)
     {
+        // A caller's subclass can still veto a retry after invoking the base policy.
+        _isCustomPolicy = GetType() != typeof(OpenAIRetryPolicy);
     }
 
     internal OpenAIRetryPolicy(int maxRetries, ClientLoggingOptions logging)

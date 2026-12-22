@@ -93,6 +93,7 @@ namespace OpenAI {
         protected override void OnSendingRequest(PipelineMessage message);
         protected override ValueTask OnSendingRequestAsync(PipelineMessage message);
         protected override bool ShouldRetry(PipelineMessage message, Exception exception);
+        protected override ValueTask<bool> ShouldRetryAsync(PipelineMessage message, Exception exception);
     }
     public static class RetryBudgetExtensions {
         public static void SetRetryBudget(this ClientPipelineOptions options, TimeSpan budget);

@@ -1,6 +1,7 @@
 using System;
 using System.ClientModel.Primitives;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Net.Http.Headers;
 using System.Threading.Tasks;
@@ -79,6 +80,17 @@ public partial class OpenAIRetryPolicy
         return true;
     }
 
+    /// <inheritdoc/>
+    protected override async ValueTask<bool> ShouldRetryAsync(PipelineMessage message, Exception exception)
+    {
+        bool retry = await base.ShouldRetryAsync(message, exception).ConfigureAwait(false);
+        if (retry && !_isCustomPolicy && RetryDecision.Get(message) is RateLimitDecision { Budget: not null } decision)
+        {
+            await decision.Budget.ReleaseConnectionAsync(decision.Delay, message.CancellationToken).ConfigureAwait(false);
+        }
+        return retry;
+    }
+
     private static bool IsPreviousResponse(PipelineMessage message)
         => message.TryGetProperty(typeof(OpenAIRetryPolicy), out object previous) && ReferenceEquals(previous, message.Response);
 
@@ -100,6 +112,19 @@ public partial class OpenAIRetryPolicy
 
             var decision = new RateLimitDecision { Delay = delay, DelaySource = "backoff", Budget = budget };
             message.SetProperty(typeof(RetryDecision), decision);
+        }
+        else if (!message.BufferResponse && RetryDecision.Get(message) is RateLimitDecision admitted)
+        {
+            if (admitted.Budget is null)
+            {
+                message.Response.ContentStream?.Dispose();
+                message.Response.ContentStream = Stream.Null;
+            }
+            else if (!_isCustomPolicy)
+            {
+                // Async requests have already released the connection in ShouldRetryAsync.
+                admitted.Budget.ReleaseConnectionAsync(admitted.Delay, message.CancellationToken).GetAwaiter().GetResult();
+            }
         }
         return RetryDecision.Get(message)?.BeforeWait() ?? base.GetNextDelay(message, tryCount);
     }
