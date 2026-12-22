@@ -90,6 +90,39 @@ public class RequestObserverTests(bool isAsync)
         Assert.That(finals[0].AttemptsSent, Is.EqualTo(retries + 1));
     }
 
+    [TestCase(400, "retry", "retries_exhausted")]
+    [TestCase(503, "permanent", "non_retryable")]
+    [TestCase(503, "abstain", "retries_exhausted")]
+    [TestCase(400, "throw", "non_retryable")]
+    public async Task ExhaustionRespectsTheMessageClassifier(int status, string classification, string reason)
+    {
+        using var handler = new RetryTestHandler(n => Response(n, status));
+        using var http = new HttpClient(handler);
+        var options = Options(http, new OpenAIRetryPolicy(0));
+        options.AddPolicy(new TestPipelinePolicy(m => m.ResponseClassifier = new TestClassifier(classification)),
+            PipelinePosition.PerTry);
+        var finals = new List<CallFinishedEvent>();
+        options.SetOnCallFinished(finals.Add);
+
+        var failure = await Assert.ThrowsAsync<ClientResultException>(() => Send(isAsync, options));
+        Assert.That(failure.Status, Is.EqualTo(status));
+        Assert.That(finals.Single().StopReason, Is.EqualTo(reason));
+        Assert.That(finals[0].AttemptsSent, Is.EqualTo(1));
+    }
+
+    private sealed class TestClassifier(string classification) : PipelineMessageClassifier
+    {
+        public override bool TryClassify(PipelineMessage message, out bool isError)
+            => Default.TryClassify(message, out isError);
+
+        public override bool TryClassify(PipelineMessage message, Exception exception, out bool isRetriable)
+        {
+            if (classification == "throw") throw new InvalidOperationException();
+            isRetriable = classification == "retry";
+            return classification != "abstain";
+        }
+    }
+
     [Test]
     public async Task RequestOverridesOneCallbackAtATime()
     {

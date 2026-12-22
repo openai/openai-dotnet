@@ -96,12 +96,7 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
 
         protected override bool ShouldRetry(PipelineMessage message, Exception exception)
         {
-            ObserveFailure(message, exception);
-            return base.ShouldRetry(message, exception);
-        }
-
-        private void ObserveFailure(PipelineMessage message, Exception exception)
-        {
+            bool retry = base.ShouldRetry(message, exception);
             _reason = exception switch
             {
                 null => "http",
@@ -111,10 +106,29 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
 
             // At the attempt limit, ClientRetryPolicy stops before classifying the
             // failure. Report exhaustion only for an otherwise retryable failure.
-            if (onFinished is not null && _lastRetry >= MaxRetries && (exception is not null || message.Response is not null))
+            if (!retry && onFinished is not null && _lastRetry >= MaxRetries
+                && RetryDecision.Get(message)?.StopReason is null && (exception is not null || message.Response is not null))
             {
-                PipelineMessageClassifier.Default.TryClassify(message, exception, out _exhausted);
+                _exhausted = IsTransient(message, exception);
             }
+            return retry;
+        }
+
+        private static bool IsTransient(PipelineMessage message, Exception exception)
+        {
+            try
+            {
+                if (message.ResponseClassifier.TryClassify(message, exception, out bool retry))
+                {
+                    return retry;
+                }
+            }
+            catch (Exception error) when (IsObserverError(error))
+            {
+                // A classifier invoked only for observation must not replace the original error.
+            }
+            PipelineMessageClassifier.Default.TryClassify(message, exception, out bool fallback);
+            return fallback;
         }
 
         protected override TimeSpan GetNextDelay(PipelineMessage message, int tryCount)
