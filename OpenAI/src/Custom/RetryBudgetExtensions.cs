@@ -138,7 +138,8 @@ internal sealed class RetryBudget(TimeSpan duration, int maxSavedErrorBytes) : I
             try
             {
                 // A cancellable HttpClient read must be asynchronous.
-                if (isAsync || token.CanBeCanceled)
+                if (isAsync || (token.CanBeCanceled && message.TryGetProperty(typeof(StreamReconnectPolicy), out object httpResponse)
+                    && ReferenceEquals(httpResponse, message.Response)))
                 {
                     await message.Response.BufferContentAsync(token).ConfigureAwait(false);
                 }

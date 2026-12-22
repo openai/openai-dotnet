@@ -392,6 +392,20 @@ public class RateLimitRetryTests(bool isAsync)
         Assert.That(handler.Requests, Has.Count.EqualTo(1));
     }
 
+    [Test]
+    public async Task CancellationPreservesCustomTransportReadMode()
+    {
+        using var abort = new CancellationTokenSource();
+        var transport = new MockPipelineTransport(_ =>
+            new MockPipelineResponse(429) { ContentStream = new MemoryStream(Encoding.UTF8.GetBytes(ErrorBody)) }
+                .WithHeader("x-request-id", "req_1")
+                .WithHeader("x-should-retry", "false")) { ExpectSyncPipeline = !isAsync };
+        var request = new RequestOptions { BufferResponse = false, CancellationToken = abort.Token };
+        var options = new OpenAIClientOptions { Transport = transport };
+
+        AssertDenial(await Assert.ThrowsAsync<ClientResultException>(() => Send(isAsync, options, request)), 1);
+    }
+
     private sealed class PendingRead(Action onPending = null) : MemoryStream
     {
         private readonly TaskCompletionSource<int> _pending = new(TaskCreationOptions.RunContinuationsAsynchronously);
