@@ -12,7 +12,7 @@ public partial class ChatExamples
     [Test]
     public async Task Example06_StructuredOutputsAsync()
     {
-        ChatClient client = new("gpt-4o-mini", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+        ChatClient client = new("gpt-6.2-sol", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 
         List<ChatMessage> messages =
         [

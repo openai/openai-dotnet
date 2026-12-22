@@ -12,7 +12,7 @@ string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
 ResponsesClient client = new(key);
 
 var responses = await client.CreateResponseStreamingAsync(
-    "gpt-5.2",
+    "gpt-6.2-sol",
     "Say 'double bubble bath' ten times fast."
 );
 

@@ -4,7 +4,7 @@
 // native .NET support for certificate stores, proxies, and credential rotation.
 
 using NUnit.Framework;
-using OpenAI.Chat;
+using OpenAI.Responses;
 using System;
 using System.ClientModel;
 using System.ClientModel.Primitives;
@@ -13,6 +13,8 @@ using System.Net.Http;
 using System.Net.Security;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading.Tasks;
+
+#pragma warning disable OPENAI001
 
 namespace OpenAI.Examples;
 
@@ -67,11 +69,11 @@ public partial class MutualTlsExamples
             };
 
             OpenAIClient client = new(new ApiKeyCredential(apiKey), options);
-            ChatCompletion completion = await client
-                .GetChatClient("gpt-4o-mini")
-                .CompleteChatAsync("Reply with exactly: mTLS request succeeded.");
+            ResponseResult response = await client
+                .GetResponsesClient()
+                .CreateResponseAsync("gpt-6.2-sol", "Reply with exactly: mTLS request succeeded.");
 
-            Console.WriteLine(completion.Content[0].Text);
+            Console.WriteLine(response.GetOutputText());
         }
         finally
         {

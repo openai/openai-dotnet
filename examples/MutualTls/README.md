@@ -39,7 +39,7 @@ dotnet test .\examples\OpenAI.Examples.csproj `
   -- NUnit.Where="test == 'OpenAI.Examples.MutualTlsExamples.Example01_MutualTlsAsync'"
 ```
 
-The example calls the supported Chat Completions endpoint and prints its text
+The example calls the Responses endpoint and prints its text
 response. For EU Data Residency, set:
 
 ```powershell
@@ -53,7 +53,7 @@ The handler disables automatic redirects so the certificate-bearing transport do
 The automated mTLS tests create a private root, intermediate, server, and client
 certificate for each test. They start a loopback TLS server that requires a
 trusted client certificate, send a request through the real
-`SocketsHttpHandler`, `HttpClientPipelineTransport`, and OpenAI Chat client, and
+`SocketsHttpHandler`, `HttpClientPipelineTransport`, and both the Responses and Chat clients. They
 verify the TLS chain, API key, HTTP request, and deserialized SDK response. They
 also verify that missing or untrusted client credentials fail closed and that
 the certificate-bearing handler does not follow redirects.

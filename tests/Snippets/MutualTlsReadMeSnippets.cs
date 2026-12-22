@@ -1,6 +1,6 @@
 #if SNIPPET || NET9_0_OR_GREATER
 using NUnit.Framework;
-using OpenAI.Chat;
+using OpenAI.Responses;
 using System;
 using System.ClientModel;
 using System.ClientModel.Primitives;
@@ -9,6 +9,8 @@ using System.Net.Http;
 using System.Net.Security;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading.Tasks;
+
+#pragma warning disable OPENAI001
 
 namespace OpenAI.Tests.Snippets;
 
@@ -68,9 +70,10 @@ public class MutualTlsReadMeSnippets
                 new ApiKeyCredential(apiKey),
                 options);
 
-            ChatCompletion completion = await client
-                .GetChatClient("gpt-4o-mini")
-                .CompleteChatAsync("Reply with exactly: mTLS request succeeded.");
+            ResponseResult response = await client
+                .GetResponsesClient()
+                .CreateResponseAsync("gpt-6.2-sol", "Reply with exactly: mTLS request succeeded.");
+            Console.WriteLine(response.GetOutputText());
         }
         finally
         {
