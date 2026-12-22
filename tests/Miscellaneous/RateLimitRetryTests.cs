@@ -853,13 +853,15 @@ public class RateLimitRetryTests(bool isAsync)
     [TestCase("responses", true, false, true)]
     [TestCase("responses", false, false, false)]
     [TestCase("redirect", false, false, true)]
+    [TestCase("upload", true, true, false)]
+    [TestCase("upload", false, false, false)]
     public async Task BudgetedRefusalKeepsTheResponseWhenTheErrorBodyIsInterrupted(string api, bool buffered, bool noThrow, bool marked)
     {
         int attempt = api == "redirect" ? 2 : 1;
         using var handler = new RetryTestHandler(n =>
         {
             if (n < attempt) return Redirect(n);
-            var response = ResponseWithStream(n, new InterruptedStream("{"u8.ToArray()), "90");
+            var response = ResponseWithStream(n, new InterruptedStream("{"u8.ToArray()), api == "upload" ? null : "90");
             if (marked) response.Headers.Add("x-should-retry", "false");
             return response;
         });
@@ -870,6 +872,16 @@ public class RateLimitRetryTests(bool isAsync)
         async Task<ClientResult> SendRequest()
         {
             if (api == "chat") return await Send(isAsync, options, request);
+            if (api == "upload")
+            {
+                var audio = new AudioClient("test-model", new ApiKeyCredential("test"), options);
+                using var file = new TrackingStream([1, 2, 3]);
+                using var multipart = new MultiPartFormDataBinaryContent();
+                multipart.Add(file, "file", "test.wav");
+                multipart.Add("test-model", "model");
+                return isAsync ? await audio.TranscribeAudioAsync(multipart, multipart.ContentType, request)
+                    : audio.TranscribeAudio(multipart, multipart.ContentType, request);
+            }
             var client = new OpenAIClient(new ApiKeyCredential("test"), options).GetResponsesClient();
             using var content = BinaryContent.Create(BinaryData.FromString("{}"));
             return isAsync ? await client.CreateResponseAsync(content, request) : client.CreateResponse(content, request);

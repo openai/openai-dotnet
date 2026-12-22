@@ -124,7 +124,7 @@ internal sealed class RetryBudget(TimeSpan duration, int maxSavedErrorBytes, Sto
 
     internal static RetryBudget ForDenial(PipelineMessage message)
         => message.Response?.Status == 429
-            && RetryDecision.Get(message)?.StopReason is "non_retryable" or "retry_delay_exceeded"
+            && RetryDecision.Get(message)?.StopReason is not null
             && message.TryGetProperty(typeof(RetryBudget), out object budget) ? budget as RetryBudget : null;
 
     private static bool IsReadError(Exception error)
