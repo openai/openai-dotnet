@@ -2,6 +2,7 @@ using System;
 using System.ClientModel;
 using System.ClientModel.Primitives;
 using System.Collections.Generic;
+using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Threading;
@@ -33,17 +34,43 @@ internal sealed class RetryTestHandler(Func<int, HttpResponseMessage> respond) :
         return response;
     }
 
+    internal static HttpResponseMessage EventStream(int attempt)
+    {
+        var response = Response(attempt, 200, body: "data: last\n\n");
+        if (attempt == 1)
+        {
+            response.Content = new StreamContent(new InterruptedStream("id: cursor\nretry: 0\ndata: first\n\n"u8.ToArray()));
+        }
+        response.Content.Headers.ContentType = new("text/event-stream");
+        return response;
+    }
+
+    internal sealed class InterruptedStream(byte[] first) : MemoryStream(first)
+    {
+        public override int Read(byte[] buffer, int offset, int count)
+            => Position == Length ? throw new IOException("Interrupted") : base.Read(buffer, offset, count);
+
+        public override int Read(Span<byte> buffer)
+            => Position == Length ? throw new IOException("Interrupted") : base.Read(buffer);
+
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+            => new(Read(buffer.Span));
+
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+            => Task.FromResult(Read(buffer, offset, count));
+    }
+
     internal static OpenAIClientOptions Options(HttpClient http, PipelinePolicy policy = null) => new()
     {
         Transport = new HttpClientPipelineTransport(http),
         RetryPolicy = policy,
     };
 
-    internal static async Task<ClientResult> Send(bool async, OpenAIClientOptions options, RequestOptions request = null)
+    internal static async Task<ClientResult> Send(bool isAsync, OpenAIClientOptions options, RequestOptions request = null)
     {
         var client = new ChatClient("test-model", new ApiKeyCredential("test"), options);
         using BinaryContent body = BinaryContent.Create(BinaryData.FromString("""{"model":"test-model","messages":[]}"""));
-        return async ? await client.CompleteChatAsync(body, request) : client.CompleteChat(body, request);
+        return isAsync ? await client.CompleteChatAsync(body, request) : client.CompleteChat(body, request);
     }
 
     protected override HttpResponseMessage Send(HttpRequestMessage request, CancellationToken cancellationToken)

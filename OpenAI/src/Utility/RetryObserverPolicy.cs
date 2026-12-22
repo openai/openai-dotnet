@@ -1,0 +1,220 @@
+using OpenAI.Diagnostics;
+using System;
+using System.ClientModel.Primitives;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Net.Http.Headers;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace OpenAI;
+
+// ClientRetryPolicy owns the retry loop. Its wait hooks don't receive a message,
+// so only subscribed calls get a separate policy to measure their own waits.
+internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggingOptions logging) : PipelinePolicy
+{
+    internal static ClientPipelineOptions UseObservers(ClientPipelineOptions options)
+    {
+        if (options.RetryPolicy.GetType() == typeof(OpenAIRetryPolicy))
+        {
+            options.RetryPolicy = new RetryObserverPolicy((OpenAIRetryPolicy)options.RetryPolicy, options.ClientLoggingOptions);
+        }
+        return options;
+    }
+
+    public override void Process(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
+    {
+        if (CreateObserver(message) is Observer observer)
+        {
+            observer.Run(message, pipeline, currentIndex, isAsync: false).GetAwaiter().GetResult();
+        }
+        else
+        {
+            policy.Process(message, pipeline, currentIndex);
+        }
+    }
+
+    public override ValueTask ProcessAsync(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
+        => CreateObserver(message) is Observer observer
+            ? observer.Run(message, pipeline, currentIndex, isAsync: true)
+            : policy.ProcessAsync(message, pipeline, currentIndex);
+
+    private Observer CreateObserver(PipelineMessage message)
+    {
+        message.TryGetProperty(typeof(RetryEvent), out object retry);
+        message.TryGetProperty(typeof(CallFinishedEvent), out object finished);
+        if ((retry is null && finished is null) || StreamState.IsReconnect(message))
+        {
+            return null;
+        }
+
+        message.SetProperty(typeof(RetryEvent), null);
+        message.SetProperty(typeof(CallFinishedEvent), null);
+        return new Observer(policy.MaxRetries, logging, retry as Action<RetryEvent>, finished as Action<CallFinishedEvent>);
+    }
+
+    private sealed class Observer(int maxRetries, ClientLoggingOptions logging,
+        Action<RetryEvent> onRetry, Action<CallFinishedEvent> onFinished) : OpenAIRetryPolicy(maxRetries, logging)
+    {
+        private readonly Guid _callId = Guid.NewGuid();
+        private readonly Stopwatch _elapsed = Stopwatch.StartNew();
+        private readonly Stopwatch _wait = new();
+        private int _attemptsSent;
+        private int _lastRetry;
+        private PipelineResponse _previous;
+        private string _reason;
+
+        internal async ValueTask Run(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int index, bool isAsync)
+        {
+            var observed = BeforeDispatch(pipeline, new GenericActionPipelinePolicy(m =>
+            {
+                ThrowIfCanceled(m.CancellationToken);
+                _previous = m.Response;
+                _attemptsSent++;
+            }));
+            _previous = message.Response;
+
+            bool completed = false;
+            try
+            {
+                ThrowIfCanceled(message.CancellationToken);
+                if (isAsync)
+                {
+                    await ProcessAsync(message, observed, index).ConfigureAwait(false);
+                }
+                else
+                {
+                    Process(message, observed, index);
+                }
+                completed = true;
+            }
+            finally
+            {
+                Finish(message, completed);
+            }
+        }
+
+        protected override bool ShouldRetry(PipelineMessage message, Exception exception)
+        {
+            _reason = Reason(exception);
+            return base.ShouldRetry(message, exception);
+        }
+
+        protected override ValueTask<bool> ShouldRetryAsync(PipelineMessage message, Exception exception)
+        {
+            _reason = Reason(exception);
+            return base.ShouldRetryAsync(message, exception);
+        }
+
+        private static string Reason(Exception exception) => exception switch
+        {
+            null => "http",
+            OperationCanceledException or TimeoutException => "timeout",
+            _ => "connection",
+        };
+
+        protected override TimeSpan GetNextDelay(PipelineMessage message, int tryCount)
+        {
+            DateTimeOffset now = DateTimeOffset.UtcNow;
+            TimeSpan delay = base.GetNextDelay(message, tryCount);
+            if (_lastRetry != tryCount)
+            {
+                _lastRetry = tryCount;
+                if (onRetry is not null && !message.CancellationToken.IsCancellationRequested)
+                {
+                    try
+                    {
+                        PipelineResponse response = CurrentResponse(message);
+                        RetryDecision decision = RetryDecision.Get(message) ?? DescribeDelay(response, delay, now);
+                        onRetry(new RetryEvent(_callId, response?.Status, RequestId(response), tryCount, MaxRetries,
+                            _reason, decision));
+                    }
+                    catch (Exception)
+                    {
+                        // Observation must not change the request or expose callback errors.
+                    }
+                }
+            }
+            return delay;
+        }
+
+        // System.ClientModel selects the larger of Retry-After and its exponential
+        // backoff. Report the wait it selected without making a new retry decision.
+        private static RetryDecision DescribeDelay(PipelineResponse response, TimeSpan delay, DateTimeOffset now)
+        {
+            var decision = new RetryDecision { Delay = delay, DelaySource = "backoff" };
+            if (response is not null && response.Headers.TryGetValue("retry-after", out string value)
+                && RetryConditionHeaderValue.TryParse(value, out var hint))
+            {
+                TimeSpan? server = hint.Delta ?? hint.Date - now;
+                if (server >= TimeSpan.Zero)
+                {
+                    decision.ServerDelay = server;
+                    if (server >= delay)
+                    {
+                        decision.DelaySource = "retry-after";
+                        decision.ServerDelay = delay;
+                    }
+                }
+            }
+            return decision;
+        }
+
+        protected override void Wait(TimeSpan time, CancellationToken cancellationToken)
+        {
+            _wait.Start();
+            try
+            {
+                base.Wait(time, cancellationToken);
+            }
+            finally
+            {
+                _wait.Stop();
+            }
+        }
+
+        protected override async Task WaitAsync(TimeSpan time, CancellationToken cancellationToken)
+        {
+            _wait.Start();
+            try
+            {
+                await base.WaitAsync(time, cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                _wait.Stop();
+            }
+        }
+
+        private PipelineResponse CurrentResponse(PipelineMessage message)
+            => ReferenceEquals(_previous, message.Response) ? null : message.Response;
+
+        private static string RequestId(PipelineResponse response)
+            => response is not null && response.Headers.TryGetValue("x-request-id", out string id) ? id : null;
+
+        private void Finish(PipelineMessage message, bool completed)
+        {
+            if (onFinished is null)
+            {
+                return;
+            }
+
+            try
+            {
+                PipelineResponse response = CurrentResponse(message);
+                string outcome = completed && response is { IsError: false } ? "success"
+                    : !completed && message.CancellationToken.IsCancellationRequested ? "cancelled"
+                    : "error";
+                string stopReason = outcome != "error" ? outcome
+                    : RetryDecision.Get(message)?.StopReason
+                    ?? (_lastRetry >= MaxRetries ? "retries_exhausted" : completed ? "non_retryable" : "error");
+                onFinished(new CallFinishedEvent(_callId, response?.Status, RequestId(response),
+                    outcome, stopReason, _attemptsSent, _wait.Elapsed, _elapsed.Elapsed));
+            }
+            catch (Exception)
+            {
+                // Never replace a result or an exception with an observer failure.
+            }
+        }
+    }
+}

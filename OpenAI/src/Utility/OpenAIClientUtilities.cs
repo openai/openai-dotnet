@@ -39,7 +39,7 @@ internal static class OpenAIClientUtilities
         }
 
         return ClientPipeline.Create(
-            options: options,
+            options: RetryObserverPolicy.UseObservers(options),
             perCallPolicies: [CreateAddCustomHeadersPolicy(userAgentApplicationId, organizationId, projectId)],
             perTryPolicies: [authenticationPolicy],
             beforeTransportPolicies: []);

@@ -22,6 +22,7 @@ using OpenAI.Realtime;
 using OpenAI.Audio;
 using OpenAI.Chat;
 using OpenAI.Decisions;
+using OpenAI.Diagnostics;
 using OpenAI.Embeddings;
 using OpenAI.Images;
 using OpenAI.Responses;
@@ -127,6 +128,33 @@ public class ReadMeSnippets
 
         #region Snippet:ReadMe_ChatCompletion_Async
         ChatCompletion completion = await client.CompleteChatAsync("Say 'this is a test.'");
+        #endregion
+    }
+
+    [Test]
+    public async Task ObserveHttpRetries()
+    {
+        #region Snippet:ReadMe_ObserveHttpRetries
+#if SNIPPET
+        using OpenAI;
+        using OpenAI.Diagnostics;
+        using System;
+        using System.ClientModel;
+
+#endif
+        var options = new OpenAIClientOptions { RetryPolicy = new OpenAIRetryPolicy(maxRetries: 2) };
+#if !SNIPPET
+        options.Transport = new MockPipelineTransport(_ => new MockPipelineResponse(200)
+            .WithContent("""{"object":"list","data":[]}""")) { ExpectSyncPipeline = false };
+#endif
+        options.SetOnRetry(e =>
+            Console.WriteLine($"{e.CallId} waiting {e.PlannedDelay} before attempt {e.NextAttempt}"));
+        options.SetOnCallFinished(e =>
+            Console.WriteLine($"{e.CallId} {e.Outcome} after {e.AttemptsSent} sends, {e.TotalWait} waiting"));
+
+        var credential = new ApiKeyCredential(Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+        var client = new OpenAIClient(credential, options);
+        await client.GetOpenAIModelClient().GetModelsAsync();
         #endregion
     }
 

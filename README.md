@@ -926,6 +926,32 @@ By default, the client classes will automatically retry the following errors up 
 
 OpenAI .NET library supports experimental distributed tracing and metrics with OpenTelemetry. Check out [Observability with OpenTelemetry](./docs/Observability.md) for more details.
 
+To observe HTTP retries locally, set either or both callbacks before you create the client. This console app reads `OPENAI_API_KEY` from the environment and lists the available models.
+
+```C# Snippet:ReadMe_ObserveHttpRetries
+using OpenAI;
+using OpenAI.Diagnostics;
+using System;
+using System.ClientModel;
+
+var options = new OpenAIClientOptions { RetryPolicy = new OpenAIRetryPolicy(maxRetries: 2) };
+options.SetOnRetry(e =>
+    Console.WriteLine($"{e.CallId} waiting {e.PlannedDelay} before attempt {e.NextAttempt}"));
+options.SetOnCallFinished(e =>
+    Console.WriteLine($"{e.CallId} {e.Outcome} after {e.AttemptsSent} sends, {e.TotalWait} waiting"));
+
+var credential = new ApiKeyCredential(Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+var client = new OpenAIClient(credential, options);
+await client.GetOpenAIModelClient().GetModelsAsync();
+```
+
+- `SetOnRetry` runs just before each wait. It reports the reason, the next attempt, the attempt limit, and the server and planned delays. Cancellation can still prevent the next send.
+- `SetOnCallFinished` runs once when the HTTP retry policy finishes. It reports the outcome, why retries stopped, and how many attempts reached the transport. The total wait includes any interrupted wait. Response decoding and reading a returned stream happen later.
+
+Both callbacks receive a local call ID and, when available, the latest HTTP status and server request ID. The SDK never sends the call ID to the API. Callbacks receive no request bodies, response bodies, or exceptions. Keep callbacks short, synchronous, and safe to run concurrently. If a callback throws, the SDK ignores the exception.
+
+On methods that take `RequestOptions`, call the same methods on the request options to override each callback separately. For example, `request.SetOnRetry(null)` disables only retry notifications for that call. These callbacks work with the default policy and `OpenAIRetryPolicy`. Custom policies control their own notifications.
+
 ### Telemetry and privacy
 
 To help OpenAI understand which platforms the SDK runs on, requests include a small set of headers by default describing the library and the runtime that issued them:

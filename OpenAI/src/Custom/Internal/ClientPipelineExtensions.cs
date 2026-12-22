@@ -16,7 +16,7 @@ internal static partial class ClientPipelineExtensions
         PipelineMessage message,
         RequestOptions options)
     {
-        await pipeline.SendAsync(message).ConfigureAwait(false);
+        await StreamState.SendAsync(pipeline, message).ConfigureAwait(false);
 
         if (message.Response.IsError && (options?.ErrorOptions & ClientErrorBehaviors.NoThrow) != ClientErrorBehaviors.NoThrow)
         {
@@ -38,7 +38,7 @@ internal static partial class ClientPipelineExtensions
         PipelineMessage message,
         RequestOptions options)
     {
-        pipeline.Send(message);
+        StreamState.Send(pipeline, message);
 
         if (message.Response.IsError && (options?.ErrorOptions & ClientErrorBehaviors.NoThrow) != ClientErrorBehaviors.NoThrow)
         {
