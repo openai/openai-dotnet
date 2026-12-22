@@ -397,6 +397,59 @@ public class RequestObserverTests(bool isAsync)
         Assert.That(finals[0].AttemptsSent, Is.EqualTo(2));
     }
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task InitialStreamRedirectFinishesOnce(bool recover)
+    {
+        using var handler = new RetryTestHandler(n => n == 1 ? Redirect(n) : n == 2 ? Response(n) : EventStream(n));
+        using var http = new HttpClient(handler);
+        var options = Options(http, recover ? null : new OpenAIRetryPolicy(0));
+        var retries = new List<RetryEvent>();
+        var finals = new List<CallFinishedEvent>();
+        options.SetOnRetry(retries.Add);
+        options.SetOnCallFinished(finals.Add);
+        var client = new OpenAIClient(new ApiKeyCredential("test"), options).GetResponsesClient();
+        using var body = BinaryContent.Create(BinaryData.FromString("{}"));
+        var request = new RequestOptions { BufferResponse = false, ErrorOptions = ClientErrorBehaviors.NoThrow };
+        var result = isAsync ? await client.CreateResponseAsync(body, request) : client.CreateResponse(body, request);
+        using var response = result.GetRawResponse();
+
+        Assert.That(response.Status, Is.EqualTo(recover ? 200 : 429));
+        Assert.That(handler.Requests, Has.Count.EqualTo(recover ? 3 : 2));
+        var finished = finals.Single();
+        Assert.That(finished.Outcome, Is.EqualTo(recover ? "success" : "error"));
+        Assert.That(finished.RequestId, Is.EqualTo(recover ? "req_3" : "req_2"));
+        Assert.That(finished.AttemptsSent, Is.EqualTo(handler.Requests.Count));
+        Assert.That(finished.RetriesSent, Is.EqualTo(recover ? 1 : 0));
+        Assert.That(retries, Has.Count.EqualTo(finished.RetriesSent));
+        if (recover)
+        {
+            Assert.That(retries[0].CallId, Is.EqualTo(finished.CallId));
+            Assert.That(retries[0].RequestId, Is.EqualTo("req_2"));
+        }
+    }
+
+    [Test]
+    public async Task InvalidStreamRedirectFinishesWithAnError()
+    {
+        using var handler = new RetryTestHandler(n => Response(n, 307));
+        using var http = new HttpClient(handler);
+        var options = Options(http);
+        var finals = new List<CallFinishedEvent>();
+        options.SetOnCallFinished(finals.Add);
+        var client = new OpenAIClient(new ApiKeyCredential("test"), options).GetResponsesClient();
+        using var body = BinaryContent.Create(BinaryData.FromString("{}"));
+        var request = new RequestOptions { BufferResponse = false };
+        await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+        {
+            if (isAsync) await client.CreateResponseAsync(body, request);
+            else client.CreateResponse(body, request);
+        });
+        Assert.That(finals.Single().Outcome, Is.EqualTo("error"));
+        Assert.That(finals[0].RequestId, Is.EqualTo("req_1"));
+        Assert.That(finals[0].AttemptsSent, Is.EqualTo(1));
+    }
+
     [Test]
     public async Task ResumingAStreamDoesNotEmitAnotherCompletion()
     {

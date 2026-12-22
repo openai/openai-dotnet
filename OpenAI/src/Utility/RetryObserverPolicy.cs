@@ -8,6 +8,18 @@ using System.Threading.Tasks;
 
 namespace OpenAI;
 
+internal sealed partial class StreamState
+{
+    internal RetryObserverPolicy.Observer Redirect { get; set; }
+
+    partial void FinishRedirect(PipelineMessage message)
+    {
+        // No further send took ownership, for example if Location was invalid.
+        Redirect?.Finish(message, _handedOff);
+        Redirect = null;
+    }
+}
+
 // ClientRetryPolicy owns the retry loop. Its wait hooks don't receive a message,
 // so only subscribed calls get a separate policy to measure their own waits.
 internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggingOptions logging) : PipelinePolicy
@@ -53,10 +65,15 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
 
         message.SetProperty(typeof(RetryEvent), null);
         message.SetProperty(typeof(CallFinishedEvent), null);
+        if (StreamState.Get(message) is { Redirect: Observer observer } stream)
+        {
+            stream.Redirect = null;
+            return observer;
+        }
         return new Observer(policy, logging, retry as Action<RetryEvent>, finished as Action<CallFinishedEvent>);
     }
 
-    private sealed class Observer(OpenAIRetryPolicy policy, ClientLoggingOptions logging,
+    internal sealed class Observer(OpenAIRetryPolicy policy, ClientLoggingOptions logging,
         Action<RetryEvent> onRetry, Action<CallFinishedEvent> onFinished)
         : OpenAIRetryPolicy(policy?.MaxRetries ?? DefaultMaxRetries, logging, policy?.IsImplicitPolicy ?? true)
     {
@@ -64,9 +81,11 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
         private readonly Stopwatch _elapsed = Stopwatch.StartNew();
         private readonly Stopwatch _wait = new();
         private int _attemptsSent;
+        private int _retriesSent;
         private int _lastRetry;
         private bool _exhausted;
         private PipelineResponse _previous;
+        private PipelineResponse _redirect;
         private PipelineResponse _lastScheduledResponse;
         private string _reason;
 
@@ -76,9 +95,14 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
             {
                 ThrowIfCanceled(m.CancellationToken);
                 _previous = m.Response;
+                if (_attemptsSent > 0 && _redirect is null) _retriesSent++;
+                _redirect = null;
                 _attemptsSent++;
             }));
             _previous = message.Response;
+            _lastScheduledResponse = null;
+            _lastRetry = 0;
+            _exhausted = false;
 
             bool completed = false;
             try
@@ -96,7 +120,7 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
             }
             finally
             {
-                Finish(message, completed);
+                Finish(message, completed, mayRedirect: true);
             }
         }
 
@@ -229,16 +253,20 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
         private static string RequestId(PipelineResponse response)
             => response is not null && response.Headers.TryGetValue("x-request-id", out string id) ? id : null;
 
-        private void Finish(PipelineMessage message, bool completed)
+        internal void Finish(PipelineMessage message, bool completed, bool mayRedirect = false)
         {
-            if (onFinished is null)
-            {
-                return;
-            }
-
             try
             {
-                PipelineResponse response = CurrentResponse(message);
+                PipelineResponse response = _redirect ?? CurrentResponse(message);
+                if (completed && mayRedirect && response?.Status is >= 300 and < 400
+                    && StreamState.Get(message) is StreamState stream)
+                {
+                    // The SSE handler may send a new message before returning the final response.
+                    _redirect = response;
+                    stream.Redirect = this;
+                    return;
+                }
+                if (onFinished is null) return;
                 string outcome = completed && response is { IsError: false } ? "success"
                     : !completed && message.CancellationToken.IsCancellationRequested ? "cancelled"
                     : "error";
@@ -246,7 +274,7 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
                     : RetryDecision.Get(message)?.StopReason
                     ?? (_exhausted ? "retries_exhausted" : completed ? "non_retryable" : "error");
                 onFinished(new CallFinishedEvent(_callId, response?.Status, RequestId(response),
-                    outcome, stopReason, _attemptsSent, _wait.Elapsed, _elapsed.Elapsed));
+                    outcome, stopReason, _attemptsSent, _retriesSent, _wait.Elapsed, _elapsed.Elapsed));
             }
             catch (Exception error) when (IsObserverError(error))
             {

@@ -10,7 +10,7 @@ namespace OpenAI.Diagnostics;
 public sealed class CallFinishedEvent
 {
     internal CallFinishedEvent(Guid callId, int? statusCode, string? requestId, string outcome, string stopReason,
-        int attemptsSent, TimeSpan totalWait, TimeSpan elapsed)
+        int attemptsSent, int retriesSent, TimeSpan totalWait, TimeSpan elapsed)
     {
         CallId = callId;
         StatusCode = statusCode;
@@ -18,6 +18,7 @@ public sealed class CallFinishedEvent
         Outcome = outcome;
         StopReason = stopReason;
         AttemptsSent = attemptsSent;
+        RetriesSent = retriesSent;
         TotalWait = totalWait;
         Elapsed = elapsed;
     }
@@ -32,10 +33,10 @@ public sealed class CallFinishedEvent
     public string Outcome { get; }
     /// <summary> Why the SDK stopped, for example "non_retryable", "retries_exhausted", or "cancelled". </summary>
     public string StopReason { get; }
-    /// <summary> The number of SDK attempts sent to the pipeline transport. </summary>
+    /// <summary> The number of sends to the pipeline transport, including initial stream redirects. </summary>
     public int AttemptsSent { get; }
-    /// <summary> The number of sends after the first attempt. Interrupted waits do not count as sends. </summary>
-    public int RetriesSent => Math.Max(0, AttemptsSent - 1);
+    /// <summary> The number of retries sent. Redirects and interrupted waits do not count as retries. </summary>
+    public int RetriesSent { get; }
     /// <summary> The time spent waiting between attempts, including any interrupted wait. </summary>
     public TimeSpan TotalWait { get; }
     /// <summary> The elapsed time in the retry policy, including attempts, waits, and retry callbacks. </summary>
