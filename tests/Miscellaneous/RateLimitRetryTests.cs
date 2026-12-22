@@ -273,7 +273,7 @@ public class RateLimitRetryTests(bool isAsync)
         options.SetRetryBudget(TimeSpan.FromSeconds(10));
         using var result = (await Send(isAsync, options, new RequestOptions { BufferResponse = false })).GetRawResponse();
         Assert.That(body.IsDisposed, Is.True);
-        Assert.That(body.BytesRead, Is.LessThanOrEqualTo(4 * 1024 * 1024));
+        Assert.That(body.BytesRead, Is.LessThanOrEqualTo(4 * 1024 * 1024 + 1)); // One byte can establish overflow.
         Assert.That(result.Status, Is.EqualTo(200));
         Assert.That(handler.Requests, Has.Count.EqualTo(2));
     }
@@ -298,6 +298,27 @@ public class RateLimitRetryTests(bool isAsync)
         Assert.That(id, Is.EqualTo("req_1"));
         Assert.That(response.Content.ToMemory().Span.SequenceEqual(bytes), Is.True);
         Assert.That(error.Message, Does.Contain("insufficient_quota"));
+        Assert.That(policy.Waits, Has.Count.EqualTo(1));
+        Assert.That(handler.Requests, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public async Task LateRefusalDoesNotParseAnIncompleteError()
+    {
+        using var body = new AvailableBody(Encoding.UTF8.GetBytes(ErrorBody + "!"));
+        using var handler = new RetryTestHandler(n => ResponseWithStream(n, body));
+        using var http = new HttpClient(handler);
+        var policy = new RecordingPolicy { OnWait = () => Thread.Sleep(550) };
+        var options = Options(http, policy);
+        options.SetRetryBudget(TimeSpan.FromMilliseconds(500), Encoding.UTF8.GetByteCount(ErrorBody));
+
+        var error = await Assert.ThrowsAsync<ClientResultException>(() => Send(isAsync, options, new RequestOptions { BufferResponse = false }));
+        using var response = error.GetRawResponse();
+        Assert.That(response.Status, Is.EqualTo(429));
+        Assert.That(response.Headers.TryGetValue("x-request-id", out string id), Is.True);
+        Assert.That(id, Is.EqualTo("req_1"));
+        Assert.That(error.Message, Does.Not.Contain("insufficient_quota"));
+        Assert.That(response.Content.ToMemory().Length, Is.Zero);
         Assert.That(policy.Waits, Has.Count.EqualTo(1));
         Assert.That(handler.Requests, Has.Count.EqualTo(1));
     }
@@ -351,7 +372,7 @@ public class RateLimitRetryTests(bool isAsync)
             Assert.That(response.Status, Is.EqualTo(429));
             Assert.That(response.Headers.TryGetValue("x-request-id", out string id), Is.True);
             Assert.That(id, Is.EqualTo("req_1"));
-            Assert.That((await response.BufferContentAsync()).ToString(), Is.EqualTo(ErrorBody));
+            Assert.That((await response.BufferContentAsync()).ToMemory().Length, Is.Zero);
             Assert.That(handler.Requests, Has.Count.EqualTo(1));
         }
         finally

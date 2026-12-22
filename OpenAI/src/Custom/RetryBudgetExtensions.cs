@@ -196,7 +196,7 @@ internal sealed class RetryBudget(TimeSpan duration, int maxSavedErrorBytes, Sto
             return;
         }
 
-        // Keep bytes already available for a late refusal. Limit the time spent
+        // Keep a complete body for a late refusal. Limit the time spent
         // copying so a stalled 429 cannot occupy the connection during backoff.
         double slack = (Remaining - delay).TotalMilliseconds;
         if (slack <= 0)
@@ -218,12 +218,14 @@ internal sealed class RetryBudget(TimeSpan duration, int maxSavedErrorBytes, Sto
         using Stream source = _body;
         byte[] chunk = new byte[Math.Min(16 * 1024, MaxSavedErrorBytes)];
         var saved = new MemoryStream(chunk.Length);
-        _body = saved;
+        _body = Stream.Null;
         try
         {
-            while (saved.Length < MaxSavedErrorBytes && _elapsed.Elapsed < until && !capture.IsCancellationRequested)
+            while (_elapsed.Elapsed < until && !capture.IsCancellationRequested)
             {
-                int size = Math.Min(chunk.Length, MaxSavedErrorBytes - (int)saved.Length);
+                // At the limit, probe for EOF without storing another byte.
+                int remaining = MaxSavedErrorBytes - (int)saved.Length;
+                int size = remaining == 0 ? 1 : Math.Min(chunk.Length, remaining);
                 Task<int> read = source.ReadAsync(chunk, 0, size, capture.Token);
                 if (!read.IsCompleted && await Task.WhenAny(read, stopped.Task).ConfigureAwait(false) != read)
                 {
@@ -234,7 +236,13 @@ internal sealed class RetryBudget(TimeSpan duration, int maxSavedErrorBytes, Sto
                     break;
                 }
                 int count = await read.ConfigureAwait(false);
-                if (count == 0) break;
+                if (count == 0)
+                {
+                    saved.Position = 0;
+                    _body = saved;
+                    break;
+                }
+                if (count > remaining) break;
                 // MemoryStream normally doubles its capacity when it grows.
                 if (saved.Length + count > saved.Capacity && saved.Capacity > MaxSavedErrorBytes / 2)
                 {
@@ -249,7 +257,8 @@ internal sealed class RetryBudget(TimeSpan duration, int maxSavedErrorBytes, Sto
         }
         finally
         {
-            _body.Position = 0;
+            // Even a valid JSON prefix can misrepresent the server's error.
+            if (_body != saved) saved.Dispose();
         }
         OpenAIRetryPolicy.ThrowIfCanceled(cancellationToken);
     }

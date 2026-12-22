@@ -949,7 +949,9 @@ The SDK returns the 429 if the chosen delay exceeds the timer limit of 2,147,483
 
 Once it accepts a retry, the SDK releases the unbuffered 429 response stream before waiting. With a budget or deadline, it first saves up to 4 MiB from a non-seekable stream by default. To save up to 8 MiB, use `options.SetRetryBudget(TimeSpan.FromSeconds(10), maxSavedErrorBytes: 8 * 1024 * 1024)`. A request inherits the client limit unless you pass `maxSavedErrorBytes` to `request.SetRetryDeadline`. Zero skips the copy. Negative limits are invalid.
 
-The SDK sets the copy timer to 50 ms or half the time left after the planned wait, whichever is shorter. Scheduling delays can extend the elapsed time. If time runs out before the next send, the response keeps its status, request ID and any bytes saved. The body can be incomplete, so an error code may be unavailable. A custom stream must return control from `ReadAsync` and `Dispose` for cancellation and time limits to work.
+The SDK sets the copy timer to 50 ms or half the time left after the planned wait, whichever is shorter. It keeps the copy only if it reaches the end of the stream. At the byte limit, it can read one extra byte to check for overflow. It discards the copy if the body is too large, the read fails or the timer expires before the end of the stream. If the retry budget then expires, the response keeps its status and request ID. Without a complete copy, the body is empty and the error code is unavailable.
+
+Scheduling delays can extend the elapsed time. A custom stream must return control from `ReadAsync` and `Dispose` for cancellation and time limits to work.
 
 The byte limit applies only to this copy. If the server says to stop or the delay won't fit, the client leaves a readable error body intact. With a budget or deadline, if reading that error fails, `ClientResultException` keeps the 429 response and includes the read failure in `InnerException`. The body can be empty.
 
