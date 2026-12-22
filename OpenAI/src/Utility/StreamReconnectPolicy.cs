@@ -63,6 +63,7 @@ internal sealed class StreamReconnectPolicy : PipelinePolicy
         }
 
         OpenAIRetryPolicy.ThrowIfCanceled(message.CancellationToken);
+        failure ??= RetryBudget.GetTerminalReadFailure(message);
         string details = failure is null ? ClientPipelineExtensions.TryCreateErrorMessageFromResponse(message.Response) : null;
         throw new ClientResultException(details ?? "HTTP 429 while reconnecting the stream.", message.Response, failure);
     }

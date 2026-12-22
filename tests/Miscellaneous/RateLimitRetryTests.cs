@@ -74,6 +74,7 @@ public class RateLimitRetryTests(bool isAsync)
     [TestCase("stop")]
     [TestCase("truncated")]
     [TestCase("buffered-truncated")]
+    [TestCase("late-buffered")]
     [TestCase("derived-policy")]
     [TestCase("transient")]
     public async Task StreamReconnectKeepsTheCurrentDenial(string scenario)
@@ -81,8 +82,8 @@ public class RateLimitRetryTests(bool isAsync)
         using var handler = new RetryTestHandler(n =>
         {
             if (n != 2) return EventStream(n);
-            var denial = Response(n, directive: scenario == "transient" ? null : "false", milliseconds: "1");
-            if (scenario is "truncated" or "buffered-truncated")
+            var denial = Response(n, directive: scenario is "transient" or "late-buffered" ? null : "false", milliseconds: "1");
+            if (scenario is "truncated" or "buffered-truncated" or "late-buffered")
             {
                 denial.Content = new StreamContent(new InterruptedStream("{"u8.ToArray()));
             }
@@ -93,11 +94,19 @@ public class RateLimitRetryTests(bool isAsync)
         var client = new OpenAIClient(new ApiKeyCredential("test"), options).GetResponsesClient();
         using var body = BinaryContent.Create(BinaryData.FromString("{}"));
         var request = new RequestOptions { BufferResponse = false };
-        if (scenario == "buffered-truncated")
+        bool delayed = false;
+        if (scenario is "buffered-truncated" or "late-buffered")
         {
-            request.SetRetryDeadline(DateTimeOffset.UtcNow.AddMinutes(1));
+            request.SetRetryDeadline(DateTimeOffset.UtcNow.AddSeconds(scenario == "late-buffered" ? 1 : 60));
             request.AddPolicy(new TestPipelinePolicy(message =>
-                message.BufferResponse = message.Request.Headers.TryGetValue("Last-Event-ID", out _)), PipelinePosition.BeforeTransport);
+            {
+                message.BufferResponse = message.Request.Headers.TryGetValue("Last-Event-ID", out _);
+                if (scenario == "late-buffered" && !delayed && message.Response?.Status == 429)
+                {
+                    delayed = true;
+                    Thread.Sleep(1050);
+                }
+            }), PipelinePosition.BeforeTransport);
         }
         var result = isAsync ? await client.CreateResponseAsync(body, request) : client.CreateResponse(body, request);
         using var response = result.GetRawResponse();
@@ -118,7 +127,7 @@ public class RateLimitRetryTests(bool isAsync)
         {
             var error = await Assert.ThrowsAsync<ClientResultException>(Read);
             Assert.That(handler.Requests, Has.Count.EqualTo(2));
-            if (scenario is "truncated" or "buffered-truncated")
+            if (scenario is "truncated" or "buffered-truncated" or "late-buffered")
             {
                 Assert.That(error.Status, Is.EqualTo(429));
                 Assert.That(error.GetRawResponse().Headers.TryGetValue("x-request-id", out string id), Is.True);
@@ -130,6 +139,7 @@ public class RateLimitRetryTests(bool isAsync)
                 AssertDenial(error, 2);
             }
         }
+        Assert.That(delayed, Is.EqualTo(scenario == "late-buffered"));
         Assert.That(BinaryData.FromBytes(events.ToArray()).ToString(), Does.Contain("data: first"));
     }
 
@@ -635,6 +645,40 @@ public class RateLimitRetryTests(bool isAsync)
             Assert.That(id, Is.EqualTo("req_1"));
             if (buffered) Assert.That(denial.Content.ToMemory().Length, Is.Zero);
         }
+        Assert.That(handler.Requests, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public async Task ExpiryDuringPreparationKeepsAnInterruptedBufferedErrorReadable()
+    {
+        using var handler = new RetryTestHandler(n => ResponseWithStream(n, new InterruptedStream("{"u8.ToArray())));
+        using var http = new HttpClient(handler);
+        var options = Options(http);
+        BinaryData observed = null;
+        options.AddPolicy(new TestPipelinePolicy(message =>
+        {
+            if (message.BufferResponse && message.Response is not null)
+            {
+                observed = message.Response.Content;
+            }
+        }), PipelinePosition.PerCall);
+        options.SetRetryBudget(TimeSpan.FromMilliseconds(500));
+        int calls = 0;
+        options.AddPolicy(new TestPipelinePolicy(_ =>
+        {
+            // The first read failed, so the second invocation prepares the retry.
+            if (++calls == 2) Thread.Sleep(550);
+        }), PipelinePosition.BeforeTransport);
+
+        var error = await Assert.ThrowsAsync<ClientResultException>(() => Send(isAsync, options));
+        using var response = error.GetRawResponse();
+        Assert.That(observed, Is.Not.Null);
+        Assert.That(observed.ToMemory().Length, Is.Zero);
+        Assert.That(error.InnerException, Is.InstanceOf<IOException>());
+        Assert.That(response.Status, Is.EqualTo(429));
+        Assert.That(response.Headers.TryGetValue("x-request-id", out string id), Is.True);
+        Assert.That(id, Is.EqualTo("req_1"));
+        Assert.That(calls, Is.EqualTo(3));
         Assert.That(handler.Requests, Has.Count.EqualTo(1));
     }
 

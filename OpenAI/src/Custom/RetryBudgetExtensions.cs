@@ -111,6 +111,8 @@ internal sealed class RetryBudget(TimeSpan duration, int maxSavedErrorBytes) : I
     private static bool IsReadError(Exception error)
         => error is IOException or HttpRequestException or OperationCanceledException;
 
+    internal static Exception GetTerminalReadFailure(PipelineMessage message) => ForDenial(message)?.ReadFailure;
+
     internal bool IsTerminalReadFailure(PipelineMessage message, Exception error)
         => ReadFailure is not null && ForDenial(message) == this &&
             (error == ReadFailure || (error is AggregateException aggregate
@@ -307,6 +309,12 @@ internal sealed class RetryBudget(TimeSpan duration, int maxSavedErrorBytes) : I
             Dispose();
             message.SetProperty(typeof(RetryDecision), new RetryDecision { StopReason = "retry_delay_exceeded" });
             OpenAIRetryPolicy.ThrowIfCanceled(message.CancellationToken);
+            // This attempt returns normally. Restore readable content before
+            // outer policies see a buffered denial whose earlier read failed.
+            if (ReadFailure is not null && ReferenceEquals(message.Response, _denial))
+            {
+                KeepReadFailure(message, ReadFailure);
+            }
             return false;
         }
         OpenAIRetryPolicy.ThrowIfCanceled(message.CancellationToken);
