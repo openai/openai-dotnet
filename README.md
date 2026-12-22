@@ -924,7 +924,9 @@ By default, the client can make up to three more attempts after these HTTP error
 
 For HTTP 429, a single `x-should-retry: false` header stops retries even when the response includes a delay. The client preserves the original error and request ID. It does not decide whether to retry based on the error code or message.
 
-The client skips retries if it cannot determine the request body's length. This includes multipart uploads from non-seekable streams.
+For HTTP 429, the client also skips retries when the request body's length is unknown. This includes multipart uploads from non-seekable streams. After other errors, such as HTTP 503, a retry can fail while reading the stream again.
+
+If you can send the body only once, disable automatic retries before creating the client. Set `options.RetryPolicy = new OpenAIRetryPolicy(maxRetries: 0)` on your `OpenAIClientOptions`.
 
 #### Choose how long to wait
 
@@ -955,7 +957,7 @@ Scheduling delays can extend the elapsed time. A custom stream must return contr
 
 The byte limit applies only to this copy. If the server says to stop or the delay won't fit, the client leaves a readable error body intact. With a budget or deadline, if reading that error fails, `ClientResultException` keeps the 429 response and includes the read failure in `InnerException`. The body can be empty.
 
-Set `options.RetryPolicy = new OpenAIRetryPolicy(maxRetries: 0)` to disable automatic retries. Other retry policies define their own behavior. If a stream resumes and the reconnect ends with a 429, reading the stream raises a `ClientResultException` with the response from the failed reconnect.
+Other retry policies define their own behavior. If a stream resumes and the reconnect ends with a 429, reading the stream raises a `ClientResultException` with the response from the failed reconnect.
 
 ### Observability
 
