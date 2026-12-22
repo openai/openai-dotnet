@@ -382,7 +382,7 @@ public partial class VectorStoreClient
     public virtual async Task<ClientResult<VectorStoreFileBatch>> AddFileBatchToVectorStoreAsync(string vectorStoreId, IEnumerable<string> fileIds, CancellationToken cancellationToken = default)
     {
         Argument.AssertNotNullOrEmpty(vectorStoreId, nameof(vectorStoreId));
-        Argument.AssertNotNullOrEmpty(fileIds, nameof(fileIds));
+        fileIds = fileIds.RequireNonEmpty(nameof(fileIds));
 
         var createFileBatchRequest = new InternalCreateVectorStoreFileBatchRequest(fileIds);
         ClientResult result = await AddFileBatchToVectorStoreAsync(vectorStoreId, createFileBatchRequest, cancellationToken.CanBeCanceled ? new RequestOptions { CancellationToken = cancellationToken } : null).ConfigureAwait(false);
@@ -399,7 +399,7 @@ public partial class VectorStoreClient
     public virtual ClientResult<VectorStoreFileBatch> AddFileBatchToVectorStore(string vectorStoreId, IEnumerable<string> fileIds, CancellationToken cancellationToken = default)
     {
         Argument.AssertNotNullOrEmpty(vectorStoreId, nameof(vectorStoreId));
-        Argument.AssertNotNullOrEmpty(fileIds, nameof(fileIds));
+        fileIds = fileIds.RequireNonEmpty(nameof(fileIds));
 
         var createFileBatchRequest = new InternalCreateVectorStoreFileBatchRequest(fileIds);
         ClientResult result = AddFileBatchToVectorStore(vectorStoreId, createFileBatchRequest, cancellationToken.CanBeCanceled ? new RequestOptions { CancellationToken = cancellationToken } : null);
