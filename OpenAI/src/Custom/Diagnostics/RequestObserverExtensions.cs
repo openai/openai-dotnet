@@ -2,10 +2,12 @@
 
 using System;
 using System.ClientModel.Primitives;
+using System.Diagnostics.CodeAnalysis;
 
 namespace OpenAI.Diagnostics;
 
 /// <summary> Configures synchronous, local notifications from the OpenAI HTTP retry policy. </summary>
+[Experimental("OPENAI001")]
 public static class RequestObserverExtensions
 {
     /// <summary> Sets the callback invoked before each retry wait. Pass null to disable it. </summary>

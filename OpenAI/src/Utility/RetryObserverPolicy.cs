@@ -70,7 +70,6 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
             var observed = BeforeDispatch(pipeline, new GenericActionPipelinePolicy(m =>
             {
                 ThrowIfCanceled(m.CancellationToken);
-                _previous = m.Response;
                 _attemptsSent++;
             }));
             _previous = message.Response;
@@ -101,12 +100,6 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
             return base.ShouldRetry(message, exception);
         }
 
-        protected override ValueTask<bool> ShouldRetryAsync(PipelineMessage message, Exception exception)
-        {
-            ObserveFailure(message, exception);
-            return base.ShouldRetryAsync(message, exception);
-        }
-
         private void ObserveFailure(PipelineMessage message, Exception exception)
         {
             _reason = exception switch
@@ -128,26 +121,26 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
         {
             DateTimeOffset now = DateTimeOffset.UtcNow;
             TimeSpan delay = base.GetNextDelay(message, tryCount);
-            if (_lastRetry != tryCount)
+            RetryDecision decision = RetryDecision.Get(message);
+            _lastRetry = tryCount;
+            if (onRetry is not null && decision?.StopReason is null && !message.CancellationToken.IsCancellationRequested)
             {
-                _lastRetry = tryCount;
-                if (onRetry is not null && !message.CancellationToken.IsCancellationRequested)
+                try
                 {
-                    try
-                    {
-                        PipelineResponse response = CurrentResponse(message);
-                        RetryDecision decision = RetryDecision.Get(message) ?? DescribeDelay(response, delay, now);
-                        onRetry(new RetryEvent(_callId, response?.Status, RequestId(response), tryCount, MaxRetries,
-                            _reason, decision));
-                    }
-                    catch (Exception)
-                    {
-                        // Observation must not change the request or expose callback errors.
-                    }
+                    PipelineResponse response = CurrentResponse(message);
+                    onRetry(new RetryEvent(_callId, response?.Status, RequestId(response), tryCount, MaxRetries,
+                        _reason, decision ?? DescribeDelay(response, delay, now)));
+                }
+                catch (Exception error) when (IsObserverError(error))
+                {
+                    // Observation must not change the request or expose callback errors.
                 }
             }
-            return delay;
+            return decision?.BeforeWait() ?? delay;
         }
+
+        private static bool IsObserverError(Exception error)
+            => error is not (OutOfMemoryException or StackOverflowException or AccessViolationException);
 
         // System.ClientModel selects the larger of Retry-After and its exponential
         // backoff. Report the wait it selected without making a new retry decision.
@@ -197,8 +190,13 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
             }
         }
 
+        protected override void OnTryComplete(PipelineMessage message)
+            => _previous = message.Response;
+
         private PipelineResponse CurrentResponse(PipelineMessage message)
-            => ReferenceEquals(_previous, message.Response) ? null : message.Response;
+            => ReferenceEquals(_previous, message.Response) && RetryDecision.Get(message)?.StopReason != "retry_delay_exceeded"
+                ? null
+                : message.Response;
 
         private static string RequestId(PipelineResponse response)
             => response is not null && response.Headers.TryGetValue("x-request-id", out string id) ? id : null;
@@ -222,7 +220,7 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
                 onFinished(new CallFinishedEvent(_callId, response?.Status, RequestId(response),
                     outcome, stopReason, _attemptsSent, _wait.Elapsed, _elapsed.Elapsed));
             }
-            catch (Exception)
+            catch (Exception error) when (IsObserverError(error))
             {
                 // Never replace a result or an exception with an observer failure.
             }

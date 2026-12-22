@@ -6,6 +6,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 namespace OpenAI.Diagnostics {
+    [Experimental("OPENAI001")]
     public sealed class CallFinishedEvent {
         public int AttemptsSent { get; }
         public Guid CallId { get; }
@@ -17,12 +18,14 @@ namespace OpenAI.Diagnostics {
         public string StopReason { get; }
         public TimeSpan TotalWait { get; }
     }
+    [Experimental("OPENAI001")]
     public static class RequestObserverExtensions {
         public static void SetOnCallFinished(this ClientPipelineOptions options, Action<CallFinishedEvent>? callback);
         public static void SetOnCallFinished(this RequestOptions options, Action<CallFinishedEvent>? callback);
         public static void SetOnRetry(this ClientPipelineOptions options, Action<RetryEvent>? callback);
         public static void SetOnRetry(this RequestOptions options, Action<RetryEvent>? callback);
     }
+    [Experimental("OPENAI001")]
     public sealed class RetryEvent {
         public int Attempt { get; }
         public Guid CallId { get; }

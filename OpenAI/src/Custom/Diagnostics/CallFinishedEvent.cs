@@ -1,10 +1,12 @@
 #nullable enable
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 
 namespace OpenAI.Diagnostics;
 
 /// <summary> Summarizes one HTTP pipeline call, ending before response decoding or stream consumption. </summary>
+[Experimental("OPENAI001")]
 public sealed class CallFinishedEvent
 {
     internal CallFinishedEvent(Guid callId, int? statusCode, string? requestId, string outcome, string stopReason,

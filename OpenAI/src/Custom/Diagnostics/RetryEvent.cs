@@ -1,10 +1,12 @@
 #nullable enable
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 
 namespace OpenAI.Diagnostics;
 
 /// <summary> Describes an HTTP retry just before the SDK waits. Cancellation can still prevent the next attempt. </summary>
+[Experimental("OPENAI001")]
 public sealed class RetryEvent
 {
     internal RetryEvent(Guid callId, int? statusCode, string? requestId, int attempt, int maxRetries,

@@ -142,15 +142,18 @@ public class ReadMeSnippets
         using System.ClientModel;
 
 #endif
+        #pragma warning disable OPENAI001 // Retry callbacks and OpenAIRetryPolicy are experimental.
         var options = new OpenAIClientOptions { RetryPolicy = new OpenAIRetryPolicy(maxRetries: 2) };
 #if !SNIPPET
-        options.Transport = new MockPipelineTransport(_ => new MockPipelineResponse(200)
-            .WithContent("""{"object":"list","data":[]}""")) { ExpectSyncPipeline = false };
+        using var response = new MockPipelineResponse(200);
+        response.WithContent("""{"object":"list","data":[]}""");
+        options.Transport = new MockPipelineTransport(_ => response) { ExpectSyncPipeline = false };
 #endif
         options.SetOnRetry(e =>
             Console.WriteLine($"{e.CallId} waiting {e.PlannedDelay} before attempt {e.NextAttempt}"));
         options.SetOnCallFinished(e =>
             Console.WriteLine($"{e.CallId} {e.Outcome} after {e.AttemptsSent} sends, {e.TotalWait} waiting"));
+        #pragma warning restore OPENAI001
 
         var credential = new ApiKeyCredential(Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
         var client = new OpenAIClient(credential, options);
