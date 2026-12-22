@@ -10,7 +10,6 @@ namespace OpenAI;
 
 public partial class OpenAIRetryPolicy
 {
-    private const int MaxBackoffMilliseconds = 8000;
     private static readonly Random s_random = new();
 
     /// <inheritdoc/>
@@ -70,16 +69,10 @@ public partial class OpenAIRetryPolicy
             return false;
         }
 
-        message.TryGetProperty(typeof(RetryBudget), out object value);
-        decision.Budget = value as RetryBudget;
         if (decision.Budget is not null && decision.Delay >= decision.Budget.Remaining)
         {
             decision.StopReason = "retry_delay_exceeded";
             return false;
-        }
-        if (decision.Budget is null && decision.Delay.TotalMilliseconds > MaxBackoffMilliseconds)
-        {
-            PreserveUnconfiguredWait(message, decision, attempts + 1);
         }
         decision.Budget?.PrepareRetry(message);
         return true;
@@ -89,7 +82,7 @@ public partial class OpenAIRetryPolicy
     protected override async ValueTask<bool> ShouldRetryAsync(PipelineMessage message, Exception exception)
     {
         bool retry = await base.ShouldRetryAsync(message, exception).ConfigureAwait(false);
-        if (retry && !_isCustomPolicy && RetryDecision.Get(message) is RateLimitDecision { Budget: not null } decision)
+        if (retry && !IsCustomPolicy && RetryDecision.Get(message) is RateLimitDecision { Budget: not null } decision)
         {
             await decision.Budget.ReleaseConnectionAsync(decision.RemainingDelay, message.CancellationToken).ConfigureAwait(false);
         }
@@ -112,7 +105,7 @@ public partial class OpenAIRetryPolicy
             if (!message.TryGetProperty(typeof(RetryBudget), out object value)
                 || value is not RetryBudget { HasPendingRetry: true } budget)
             {
-                return delay;
+                return ImmediateBackoff ? TimeSpan.Zero : delay;
             }
 
             var decision = new RateLimitDecision { Delay = delay, DelaySource = "backoff", Budget = budget };
@@ -132,7 +125,9 @@ public partial class OpenAIRetryPolicy
                 admitted.Budget.ReleaseConnectionAsync(admitted.RemainingDelay, message.CancellationToken).GetAwaiter().GetResult();
             }
         }
-        return RetryDecision.Get(message)?.BeforeWait() ?? base.GetNextDelay(message, tryCount);
+        return RetryDecision.Get(message)?.BeforeWait() ?? (ImmediateBackoff
+            ? StandardRetryAfter(message.Response, DateTimeOffset.UtcNow, out _) ?? TimeSpan.Zero
+            : base.GetNextDelay(message, tryCount));
     }
 
     private sealed class RateLimitDecision : RetryDecision
@@ -163,33 +158,30 @@ public partial class OpenAIRetryPolicy
     // the next decision so even a jittered delay can be compared with the deadline.
     private sealed class AttemptCount { }
 
-    // ClientRetryPolicy already honors long whole-second and HTTP-date waits.
-    // Without a budget, don't introduce a longer blocking wait for a newly
-    // supported millisecond or fractional hint. Preserve the server hint for observers.
-    private void PreserveUnconfiguredWait(PipelineMessage message, RateLimitDecision decision, int tryCount)
+    // Do not extend an unconfigured wait on a hint the default pipeline
+    // didn't recognize. Preserve the preferred server hint for observers.
+    private void PreserveUnconfiguredWait(PipelineMessage message, RateLimitDecision decision, int tryCount, DateTimeOffset now)
     {
-        message.Response.Headers.TryGetValue("retry-after", out string value);
-        RetryConditionHeaderValue.TryParse(value, out var advice);
-        TimeSpan? standardDelay = advice?.Delta ?? advice?.Date - DateTimeOffset.UtcNow;
-        if (standardDelay >= TimeSpan.Zero && decision.DelaySource == "retry-after")
+        TimeSpan? standard = StandardRetryAfter(message.Response, now, out DateTimeOffset? date);
+        if (standard.HasValue && decision.DelaySource == "retry-after")
         {
             return;
         }
 
-        TimeSpan legacy = base.GetNextDelay(message, tryCount);
+        TimeSpan legacy = ImmediateBackoff ? standard ?? TimeSpan.Zero : base.GetNextDelay(message, tryCount);
         if (legacy < decision.Delay)
         {
-            decision.Delay = TimeSpan.FromMilliseconds(Math.Max(0, Math.Ceiling(legacy.TotalMilliseconds)));
-            // ClientRetryPolicy can prefer backoff to a shorter Retry-After.
-            bool fromHeader = legacy <= standardDelay;
+            decision.Delay = legacy;
+            bool fromHeader = legacy <= standard;
             decision.DelaySource = fromHeader ? "retry-after" : "backoff";
-            decision.RetryAt = fromHeader ? advice.Date : null;
+            decision.RetryAt = fromHeader ? date : null;
         }
     }
 
-    private static RateLimitDecision DecideRateLimitRetry(PipelineMessage message, int attempts)
+    private RateLimitDecision DecideRateLimitRetry(PipelineMessage message, int attempts)
     {
-        var decision = new RateLimitDecision();
+        message.TryGetProperty(typeof(RetryBudget), out object value);
+        var decision = new RateLimitDecision { Budget = value as RetryBudget };
         PipelineResponseHeaders headers = message.Response.Headers;
 
         if (message.Request.Content is { } content && !content.TryComputeLength(out _))
@@ -204,18 +196,24 @@ public partial class OpenAIRetryPolicy
         decision.DelaySource = source;
         if (decision.ServerDelay is TimeSpan delay)
         {
+            decision.Delay = delay;
+            if (IsImplicitPolicy && decision.Budget is null)
+            {
+                PreserveUnconfiguredWait(message, decision, attempts + 1, now);
+            }
+
             // Both synchronous and asynchronous timers use whole milliseconds.
             // Round up so a fractional delay is never shortened.
-            if (delay.TotalMilliseconds > int.MaxValue)
+            if (decision.Delay.TotalMilliseconds > int.MaxValue)
             {
                 decision.StopReason = "retry_delay_exceeded";
                 return decision;
             }
-            decision.Delay = TimeSpan.FromMilliseconds(Math.Ceiling(delay.TotalMilliseconds));
+            decision.Delay = TimeSpan.FromMilliseconds(Math.Ceiling(decision.Delay.TotalMilliseconds));
         }
-        else
+        else if (!ImmediateBackoff || decision.Budget is not null)
         {
-            double milliseconds = Math.Min(800 * (1 << Math.Min(attempts, 4)), MaxBackoffMilliseconds);
+            double milliseconds = Math.Min(800 * (1 << Math.Min(attempts, 4)), 8000);
             lock (s_random)
             {
                 milliseconds *= 1 - 0.25 * s_random.NextDouble();

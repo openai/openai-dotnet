@@ -2,6 +2,7 @@ using System;
 using System.ClientModel.Primitives;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Net.Http.Headers;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -13,17 +14,17 @@ public partial class OpenAIRetryPolicy : ClientRetryPolicy
 {
     internal const int DefaultMaxRetries = 3;
     internal int MaxRetries { get; }
-    private readonly bool _isCustomPolicy;
+    internal bool IsCustomPolicy { get; }
 
     /// <summary> Creates the OpenAI retry policy with the specified maximum number of retries. </summary>
     /// <param name="maxRetries"> The number of additional attempts allowed. Set to zero to disable retries. </param>
     public OpenAIRetryPolicy(int maxRetries = DefaultMaxRetries) : this(maxRetries, null)
     {
         // A caller's subclass can still veto a retry after invoking the base policy.
-        _isCustomPolicy = GetType() != typeof(OpenAIRetryPolicy);
+        IsCustomPolicy = GetType() != typeof(OpenAIRetryPolicy);
     }
 
-    internal OpenAIRetryPolicy(int maxRetries, ClientLoggingOptions logging)
+    internal OpenAIRetryPolicy(int maxRetries, ClientLoggingOptions logging, bool implicitPolicy = false)
         : base(maxRetries, logging?.EnableLogging ?? true, logging?.LoggerFactory)
     {
         if (maxRetries < 0)
@@ -31,6 +32,29 @@ public partial class OpenAIRetryPolicy : ClientRetryPolicy
             throw new ArgumentOutOfRangeException(nameof(maxRetries));
         }
         MaxRetries = maxRetries;
+        IsImplicitPolicy = implicitPolicy;
+        ImmediateBackoff = implicitPolicy && UsesCachedPolicy(logging);
+    }
+
+    internal bool IsImplicitPolicy { get; }
+    internal bool ImmediateBackoff { get; }
+
+    // With no policy or retry logging settings, System.ClientModel uses
+    // ClientRetryPolicy.Default, whose initial backoff is zero.
+    internal static bool UsesCachedPolicy(ClientLoggingOptions logging)
+        => logging?.EnableLogging is null && logging?.LoggerFactory is null;
+
+    internal static TimeSpan? StandardRetryAfter(PipelineResponse response, DateTimeOffset now, out DateTimeOffset? date)
+    {
+        date = null;
+        if (response is not null && response.Headers.TryGetValue("retry-after", out string value)
+            && RetryConditionHeaderValue.TryParse(value, out var hint))
+        {
+            date = hint.Date;
+            TimeSpan? delay = hint.Delta ?? date - now;
+            if (delay >= TimeSpan.Zero) return delay;
+        }
+        return null;
     }
 
     // ClientPipeline puts the transport last, after client and request policies.

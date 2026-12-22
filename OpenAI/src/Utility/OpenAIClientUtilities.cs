@@ -28,19 +28,21 @@ internal static class OpenAIClientUtilities
         string organizationId,
         string projectId)
     {
-        bool useOpenAIRetries = options.RetryPolicy is null or OpenAIRetryPolicy;
+        PipelinePolicy configured = options.RetryPolicy;
+        bool useOpenAIRetries = configured is null or OpenAIRetryPolicy;
         if (useOpenAIRetries)
         {
             // Freeze the caller's options as ClientPipeline.Create normally does. Install
             // the OpenAI default on a copy so callers can share their options across clients.
             options.Freeze();
             options = options.Clone();
-            if (options.RetryPolicy is null || options.RetryPolicy.GetType() == typeof(OpenAIRetryPolicy))
+            options.AddPolicy(new StreamReconnectPolicy(), PipelinePosition.PerCall);
+            options.RetryPolicy ??= new OpenAIRetryPolicy(OpenAIRetryPolicy.DefaultMaxRetries, options.ClientLoggingOptions, implicitPolicy: true);
+            int maxRetries = (options.RetryPolicy as OpenAIRetryPolicy)?.MaxRetries ?? OpenAIRetryPolicy.DefaultMaxRetries;
+            if (configured is OpenAIRetryPolicy { IsCustomPolicy: false })
             {
-                int maxRetries = (options.RetryPolicy as OpenAIRetryPolicy)?.MaxRetries ?? OpenAIRetryPolicy.DefaultMaxRetries;
                 options.RetryPolicy = new OpenAIRetryPolicy(maxRetries, options.ClientLoggingOptions);
             }
-            options.AddPolicy(new StreamReconnectPolicy(), PipelinePosition.PerCall);
         }
 
         return ClientPipeline.Create(

@@ -913,7 +913,7 @@ All namespaces have their corresponding model factory to support mocking with th
 
 ### Automatically retrying errors
 
-By default, the client classes will automatically retry the following errors up to three additional times using exponential backoff:
+By default, the client can make up to three more attempts after these HTTP errors.
 
 - 408 Request Timeout
 - 429 Too Many Requests
@@ -924,15 +924,28 @@ By default, the client classes will automatically retry the following errors up 
 
 For HTTP 429, a single `x-should-retry: false` header stops retries even when the response includes a delay. The client preserves the original error and request ID. It does not decide whether to retry based on the error code or message.
 
-Otherwise, the client prefers `retry-after-ms`, then `retry-after` in seconds or as an HTTP date. If neither is valid, it uses exponential backoff with jitter, capped at eight seconds. The client skips retries if it cannot determine the request body's length. This includes multipart uploads from non-seekable streams.
+The client skips retries if it cannot determine the request body's length. This includes multipart uploads from non-seekable streams.
 
-Without a retry budget, whole-second and HTTP-date waits can exceed five minutes. For a millisecond or fractional-second hint over eight seconds, the client uses the shorter of that hint and the wait from `ClientRetryPolicy`. That policy uses whole seconds or an HTTP date from `retry-after`, or its own backoff. For example, with `retry-after-ms: 300001` and `retry-after: 1`, the default wait is one second. With only `retry-after: 301`, it is 301 seconds.
+#### Choose how long to wait
+
+If you leave the retry policy and budget unset, the client preserves the wait from `System.ClientModel`. It uses `retry-after` in whole seconds or as an HTTP date. This wait can exceed five minutes. It also uses `retry-after-ms` or fractional seconds if they shorten the wait.
+
+By default, `System.ClientModel` retries immediately without a valid whole-second or HTTP-date delay. A millisecond hint alone does not extend that wait. Setting `ClientLoggingOptions.EnableLogging` or `LoggerFactory` selects a policy with backoff.
+
+To require the full preferred wait, set an explicit `OpenAIRetryPolicy`, a retry budget or a deadline. These settings prefer `retry-after-ms`, then `retry-after` in seconds or as an HTTP date. If neither is valid, they use exponential backoff with jitter, capped at eight seconds.
+
+| 429 response headers | Default wait | With a 10-second retry budget |
+| --- | --- | --- |
+| `retry-after-ms: 5`, `retry-after: 90` | 5 ms | 5 ms |
+| `retry-after-ms: 750` alone | No wait | 750 ms |
+| `retry-after-ms: 300001`, `retry-after: 1` | 1 second | Return the 429 |
+| `retry-after: 301` alone | 301 seconds | Return the 429 |
 
 The retry budget, deadline and `OpenAIRetryPolicy` APIs are experimental. To use them, add `#pragma warning disable OPENAI001` before the settings and `#pragma warning restore OPENAI001` after them.
 
-To require the full preferred delay, call `options.SetRetryBudget(TimeSpan.FromSeconds(10))` on your client options. Each HTTP call gets a new budget. On methods that take `RequestOptions`, call `request.SetRetryDeadline(deadline)` with a `DateTimeOffset` to override the client budget. If a wait would use up the remaining time, the client returns the 429 without waiting or retrying early. With a ten-second budget, both examples above return the original 429.
+Call `options.SetRetryBudget(TimeSpan.FromSeconds(10))` on your client options. Each HTTP call gets a new budget. On methods that take `RequestOptions`, call `request.SetRetryDeadline(deadline)` with a `DateTimeOffset` to override the client budget. If a wait would use up the remaining time, the client returns the 429 without waiting or retrying early.
 
-The SDK returns the 429 if the preferred delay exceeds the timer limit of 2,147,483,647 milliseconds (about 25 days). A synchronous wait blocks the calling thread. Use a cancellation token to interrupt an ongoing request or wait. The SDK cannot infer a deadline from the token. `NetworkTimeout` applies separately to each attempt.
+The SDK returns the 429 if the chosen delay exceeds the timer limit of 2,147,483,647 milliseconds (about 25 days). A synchronous wait blocks the calling thread. Use a cancellation token to interrupt an ongoing request or wait. The SDK cannot infer a deadline from the token. `NetworkTimeout` applies separately to each attempt.
 
 Once it accepts a retry, the SDK releases the unbuffered 429 response stream before waiting. With a budget or deadline, it first saves up to 4 MiB from a non-seekable stream by default. To save up to 8 MiB, use `options.SetRetryBudget(TimeSpan.FromSeconds(10), maxSavedErrorBytes: 8 * 1024 * 1024)`. A request inherits the client limit unless you pass `maxSavedErrorBytes` to `request.SetRetryDeadline`. Zero skips the copy. Negative limits are invalid.
 

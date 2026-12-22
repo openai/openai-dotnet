@@ -516,11 +516,35 @@ public class RateLimitRetryTests(bool isAsync)
         }
     }
 
+    [TestCase(429, null, null)]
+    [TestCase(429, "750", null)]
+    [TestCase(429, "2147483648", null)]
+    [TestCase(429, null, "300.001")]
+    [TestCase(429, "5", "90")]
+    [TestCase(503, null, null)]
+    public async Task DefaultKeepsRecoveryWithLittleTimeLeft(int status, string ms, string seconds)
+    {
+        using var cancel = new CancellationTokenSource();
+        using var handler = new RetryTestHandler(n =>
+        {
+            if (n != 1) return Response(n, 200);
+            cancel.CancelAfter(TimeSpan.FromMilliseconds(500));
+            return Response(n, status, milliseconds: ms, seconds: seconds);
+        });
+        using var http = new HttpClient(handler);
+        var request = new RequestOptions { CancellationToken = cancel.Token };
+        using var response = (await Send(isAsync, Options(http), request)).GetRawResponse();
+        Assert.That(handler.Requests, Has.Count.EqualTo(2));
+        Assert.That(response.Status, Is.EqualTo(200));
+        response.Headers.TryGetValue("x-request-id", out string id);
+        Assert.That(id, Is.EqualTo("req_2"));
+    }
+
     [TestCase("300001", "1")]
     [TestCase("300001", "0")]
     [TestCase("300001", null)]
     [TestCase(null, "300.001")]
-    public async Task LongNewHintsRequireABudgetToExtendTheWait(string ms, string seconds)
+    public async Task ExplicitPolicyHonorsLongPreferredDelayIfAffordable(string ms, string seconds)
     {
         foreach (int budget in new[] { 0, 10, 400 })
         {
@@ -541,10 +565,7 @@ public class RateLimitRetryTests(bool isAsync)
             Assert.That(response.Status, Is.EqualTo(200));
             Assert.That(handler.Requests, Has.Count.EqualTo(2));
             Assert.That(policy.Waits, Has.Count.EqualTo(1));
-            double wait = policy.Waits[0].TotalMilliseconds;
-            if (budget == 400) Assert.That(wait, Is.EqualTo(300001));
-            else if (seconds == "1") Assert.That(wait, Is.EqualTo(1000));
-            else Assert.That(wait, Is.InRange(0, 800));
+            Assert.That(policy.Waits[0].TotalMilliseconds, Is.EqualTo(300001));
         }
     }
 
