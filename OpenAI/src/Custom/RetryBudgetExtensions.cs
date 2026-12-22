@@ -134,7 +134,7 @@ internal sealed class RetryBudget(TimeSpan duration, int maxSavedErrorBytes) : I
         RetryBudget budget = ForDenial(message);
         if (budget?.ReadFailure is null)
         {
-            CancellationToken token = budget is null ? default : message.CancellationToken;
+            CancellationToken token = message.Response.Status == 429 ? message.CancellationToken : default;
             try
             {
                 // A cancellable HttpClient read must be asynchronous.

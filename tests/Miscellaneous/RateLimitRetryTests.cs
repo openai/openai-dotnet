@@ -359,7 +359,39 @@ public class RateLimitRetryTests(bool isAsync)
         }
     }
 
-    private sealed class PendingRead : MemoryStream
+    [Test]
+    public async Task CancellationInterruptsATerminalStreamingDenialWithoutABudget()
+    {
+        using var abort = new CancellationTokenSource();
+        using var body = new PendingRead(abort.Cancel);
+        using var handler = new RetryTestHandler(n =>
+        {
+            var denial = ResponseWithStream(n, body);
+            denial.Headers.Add("x-should-retry", "false");
+            return denial;
+        });
+        using var http = new HttpClient(handler);
+        var client = new ChatClient("test-model", new ApiKeyCredential("test"), Options(http));
+        ChatMessage[] messages = [new UserChatMessage("test")];
+
+        await Assert.CatchAsync<OperationCanceledException>(async () =>
+        {
+            if (isAsync)
+            {
+                await using var events = client.CompleteChatStreamingAsync(messages, cancellationToken: abort.Token).GetAsyncEnumerator();
+                await events.MoveNextAsync();
+            }
+            else
+            {
+                using var events = client.CompleteChatStreaming(messages, cancellationToken: abort.Token).GetEnumerator();
+                events.MoveNext();
+            }
+        });
+        Assert.That(abort.IsCancellationRequested, Is.True);
+        Assert.That(handler.Requests, Has.Count.EqualTo(1));
+    }
+
+    private sealed class PendingRead(Action onPending = null) : MemoryStream
     {
         private readonly TaskCompletionSource<int> _pending = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private Memory<byte> _buffer;
@@ -375,6 +407,12 @@ public class RateLimitRetryTests(bool isAsync)
             {
                 _started = true;
                 return new(Encoding.UTF8.GetBytes(ErrorBody, buffer.Span));
+            }
+            if (onPending is not null)
+            {
+                var read = _pending.Task.WaitAsync(TimeSpan.FromSeconds(5), token);
+                onPending();
+                return new(read);
             }
             _buffer = buffer;
             return new(_pending.Task);
