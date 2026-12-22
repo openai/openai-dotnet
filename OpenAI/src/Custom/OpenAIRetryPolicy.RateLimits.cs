@@ -91,7 +91,15 @@ public partial class OpenAIRetryPolicy
             // A preparation failure may leave the previous response on the message.
             // Ask the base policy for its transport backoff without those old headers.
             using var empty = HttpClientPipelineTransport.Shared.CreateMessage();
-            return base.GetNextDelay(empty, tryCount);
+            TimeSpan delay = base.GetNextDelay(empty, tryCount);
+            if (!message.TryGetProperty(typeof(RetryBudget), out object value)
+                || value is not RetryBudget { HasPendingRetry: true } budget)
+            {
+                return delay;
+            }
+
+            var decision = new RateLimitDecision { Delay = delay, DelaySource = "backoff", Budget = budget };
+            message.SetProperty(typeof(RetryDecision), decision);
         }
         return RetryDecision.Get(message)?.BeforeWait() ?? base.GetNextDelay(message, tryCount);
     }

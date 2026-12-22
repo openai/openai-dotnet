@@ -67,6 +67,7 @@ internal sealed class RetryBudget(TimeSpan duration) : IDisposable
 
     internal TimeSpan Remaining => duration - _elapsed.Elapsed;
     internal bool SkipRetry { get; set; }
+    internal bool HasPendingRetry => _denial is not null;
 
     // Defer the base policy's stream disposal until the retry actually reaches transport.
     internal void PrepareRetry(PipelineMessage message)

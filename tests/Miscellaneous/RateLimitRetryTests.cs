@@ -194,10 +194,12 @@ public class RateLimitRetryTests(bool isAsync)
         Assert.That(handler.Requests, Has.Count.EqualTo(2));
     }
 
-    [TestCase(false, false)]
-    [TestCase(true, false)]
-    [TestCase(true, true)]
-    public async Task PreparationFailureDoesNotReuse429HeadersOrLoseTheBudget(bool expire, bool buffered)
+    [TestCase(10, false)]
+    [TestCase(2, false)]
+    [TestCase(2, true)]
+    [TestCase(1, false)]
+    [TestCase(1, true)]
+    public async Task PreparationFailureDoesNotReuse429HeadersOrLoseTheBudget(int seconds, bool buffered)
     {
         using var handler = new RetryTestHandler(n => n == 1
             ? Response(n, milliseconds: "5", seconds: "90")
@@ -205,17 +207,21 @@ public class RateLimitRetryTests(bool isAsync)
         using var http = new HttpClient(handler);
         var policy = new RecordingPolicy();
         var options = Options(http, policy);
-        options.SetRetryBudget(TimeSpan.FromSeconds(expire ? 2 : 10));
+        options.SetRetryBudget(TimeSpan.FromSeconds(seconds));
         int calls = 0;
         options.AddPolicy(new TestPipelinePolicy(_ =>
         {
             if (++calls == 3) throw new IOException("Failure before dispatch");
-            if (expire && calls == 4) Thread.Sleep(2100);
+            if (seconds == 2 && calls == 4) Thread.Sleep(2100);
         }), PipelinePosition.BeforeTransport);
         var request = new RequestOptions { BufferResponse = buffered, ErrorOptions = ClientErrorBehaviors.NoThrow };
 
         using var response = (await Send(isAsync, options, request)).GetRawResponse();
-        Assert.That(policy.Waits, Is.EqualTo(new[] { TimeSpan.FromMilliseconds(5), TimeSpan.FromSeconds(1.6) }));
+        bool expire = seconds < 10;
+        TimeSpan[] expected = seconds == 1
+            ? [TimeSpan.FromMilliseconds(5)]
+            : [TimeSpan.FromMilliseconds(5), TimeSpan.FromSeconds(1.6)];
+        Assert.That(policy.Waits, Is.EqualTo(expected));
         Assert.That(handler.Requests, Has.Count.EqualTo(expire ? 1 : 2));
         Assert.That(response.Status, Is.EqualTo(expire ? 429 : 200));
         Assert.That(response.Headers.TryGetValue("x-request-id", out string id), Is.True);
