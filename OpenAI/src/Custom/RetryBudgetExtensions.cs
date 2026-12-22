@@ -2,13 +2,15 @@ using System;
 using System.ClientModel.Primitives;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading.Tasks;
 
 namespace OpenAI;
 
 /// <summary> Configures how much time <see cref="OpenAIRetryPolicy"/> allows for HTTP 429 retries. </summary>
-public static class OpenAIRetryBudgetExtensions
+[Experimental("OPENAI001")]
+public static class RetryBudgetExtensions
 {
     /// <summary>
     /// Starts a new budget for each HTTP call. If a 429 retry delay would exhaust the budget,
@@ -38,27 +40,33 @@ public static class OpenAIRetryBudgetExtensions
     private sealed class BudgetPolicy(Func<TimeSpan> duration) : PipelinePolicy
     {
         public override void Process(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
-            => ProcessNext(message, Start(message, pipeline), currentIndex);
-
-        public override ValueTask ProcessAsync(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
-            => ProcessNextAsync(message, Start(message, pipeline), currentIndex);
-
-        private IReadOnlyList<PipelinePolicy> Start(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline)
         {
-            var budget = new RetryBudget(duration());
+            using var budget = new RetryBudget(duration());
             message.SetProperty(typeof(RetryBudget), budget);
-            return OpenAIRetryPolicy.BeforeDispatch(pipeline, budget);
+            ProcessNext(message, OpenAIRetryPolicy.BeforeDispatch(pipeline, RetryBudget.BeforeTransport), currentIndex);
+        }
+
+        public override async ValueTask ProcessAsync(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
+        {
+            using var budget = new RetryBudget(duration());
+            message.SetProperty(typeof(RetryBudget), budget);
+            await ProcessNextAsync(message, OpenAIRetryPolicy.BeforeDispatch(pipeline, RetryBudget.BeforeTransport), currentIndex).ConfigureAwait(false);
         }
     }
 }
 
-internal sealed class RetryBudget(TimeSpan duration) : PipelinePolicy
+internal sealed class RetryBudget(TimeSpan duration) : IDisposable
 {
     private readonly Stopwatch _elapsed = Stopwatch.StartNew();
     private PipelineResponse _denial;
     private Stream _body;
 
+    // Reject a late wake before authentication. Check again after request preparation.
+    internal static PipelinePolicy BeforeAttempt { get; } = new Guard(dispatch: false);
+    internal static PipelinePolicy BeforeTransport { get; } = new Guard(dispatch: true);
+
     internal TimeSpan Remaining => duration - _elapsed.Elapsed;
+    internal bool SkipRetry { get; set; }
 
     // Defer the base policy's stream disposal until the retry actually reaches transport.
     internal void PrepareRetry(PipelineMessage message)
@@ -71,40 +79,52 @@ internal sealed class RetryBudget(TimeSpan duration) : PipelinePolicy
         }
     }
 
-    internal void RestoreBody()
+    // If no further send took ownership, restore the original body for the caller.
+    public void Dispose()
     {
         if (_body is not null)
         {
             _denial.ContentStream = _body;
+            _body = null;
         }
     }
 
-    public override void Process(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
+    private sealed class Guard(bool dispatch) : PipelinePolicy
     {
-        if (CanSend(message))
+        public override void Process(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
         {
-            ProcessNext(message, pipeline, currentIndex);
+            if (CanContinue(message))
+            {
+                ProcessNext(message, pipeline, currentIndex);
+            }
         }
+
+        public override ValueTask ProcessAsync(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
+            => CanContinue(message) ? ProcessNextAsync(message, pipeline, currentIndex) : default;
+
+        private bool CanContinue(PipelineMessage message)
+            => !message.TryGetProperty(typeof(RetryBudget), out object value) || ((RetryBudget)value).CanSend(message, dispatch);
     }
 
-    public override ValueTask ProcessAsync(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
-        => CanSend(message) ? ProcessNextAsync(message, pipeline, currentIndex) : default;
-
-    private bool CanSend(PipelineMessage message)
+    private bool CanSend(PipelineMessage message, bool dispatch)
     {
         if (_denial is null)
         {
             return true;
         }
         OpenAIRetryPolicy.ThrowIfCanceled(message.CancellationToken);
-        if (Remaining <= TimeSpan.Zero)
+        if (SkipRetry || Remaining <= TimeSpan.Zero)
         {
+            Dispose();
             message.SetProperty(typeof(RetryDecision), new RetryDecision { StopReason = "retry_delay_exceeded" });
             return false;
         }
-        _body?.Dispose();
-        _body = null;
-        _denial = null;
+        if (dispatch)
+        {
+            _body?.Dispose();
+            _body = null;
+            _denial = null;
+        }
         return true;
     }
 }

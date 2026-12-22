@@ -926,6 +926,8 @@ For HTTP 429, a single `x-should-retry: false` header stops retries even when th
 
 Otherwise, the client prefers `retry-after-ms`, then `retry-after` in seconds or as an HTTP date. If neither is valid, it uses exponential backoff with jitter, capped at eight seconds. By default, the client accepts server delays of up to five minutes. It returns the error if the delay is longer or if it cannot determine the request body's length. This includes multipart uploads from non-seekable streams.
 
+The retry budget, deadline and `OpenAIRetryPolicy` APIs are experimental. To use them, add `#pragma warning disable OPENAI001` before the settings and `#pragma warning restore OPENAI001` after them.
+
 To limit how long the client can keep retrying 429 errors, call `options.SetRetryBudget(TimeSpan.FromSeconds(10))` on your client options. Each HTTP call gets a new budget. On methods that take `RequestOptions`, call `request.SetRetryDeadline(deadline)` with a `DateTimeOffset` to override the client budget. An explicit budget can allow longer server delays. If a wait would use up the remaining time, the client returns the 429 without waiting or retrying early.
 
 Use a cancellation token to interrupt an ongoing request or wait. The SDK cannot infer a deadline from the token. `NetworkTimeout` applies separately to each attempt.

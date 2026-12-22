@@ -72,6 +72,7 @@ public class RateLimitRetryTests(bool isAsync)
 
     [TestCase("stop")]
     [TestCase("truncated")]
+    [TestCase("derived-policy")]
     [TestCase("transient")]
     public async Task StreamReconnectKeepsTheCurrentDenial(string scenario)
     {
@@ -86,7 +87,8 @@ public class RateLimitRetryTests(bool isAsync)
             return denial;
         });
         using var http = new HttpClient(handler);
-        var client = new OpenAIClient(new ApiKeyCredential("test"), Options(http)).GetResponsesClient();
+        var options = Options(http, scenario == "derived-policy" ? new RecordingPolicy() : null);
+        var client = new OpenAIClient(new ApiKeyCredential("test"), options).GetResponsesClient();
         using var body = BinaryContent.Create(BinaryData.FromString("{}"));
         var request = new RequestOptions { BufferResponse = false };
         var result = isAsync ? await client.CreateResponseAsync(body, request) : client.CreateResponse(body, request);
@@ -135,7 +137,9 @@ public class RateLimitRetryTests(bool isAsync)
     public async Task UsesServerDelayEvenWithAShorterNetworkTimeout(string ms, string seconds, int expectedMs)
     {
         using var handler = new RetryTestHandler(n => n == 1
-            ? Response(n, milliseconds: ms, seconds: seconds)
+            ? Response(n, milliseconds: ms, seconds: seconds, body: seconds == "300"
+                ? """{"error":{"type":"resource_unavailable","code":"flex_unavailable","message":"Try again later"}}"""
+                : ErrorBody)
             : Response(n, 200));
         using var http = new HttpClient(handler);
         var policy = new RecordingPolicy();
@@ -173,6 +177,81 @@ public class RateLimitRetryTests(bool isAsync)
         Assert.That(response.Headers.TryGetValue("x-request-id", out string id), Is.True);
         Assert.That(id, Is.EqualTo("req_1"));
         Assert.That((await response.BufferContentAsync()).ToString(), Is.EqualTo(ErrorBody));
+    }
+
+    [Test]
+    public async Task BudgetedRetryCallsAnOverriddenDelayOnlyOnce()
+    {
+        using var handler = new RetryTestHandler(n => n == 1 ? Response(n, milliseconds: "5") : Response(n, 200));
+        using var http = new HttpClient(handler);
+        var policy = new RecordingPolicy { ExtraDelay = TimeSpan.FromMilliseconds(10) };
+        var options = Options(http, policy);
+        options.SetRetryBudget(TimeSpan.FromSeconds(10));
+
+        var result = await Send(isAsync, options);
+        Assert.That(result.GetRawResponse().Status, Is.EqualTo(200));
+        Assert.That(policy.Waits, Is.EqualTo(new[] { TimeSpan.FromMilliseconds(15) }));
+        Assert.That(handler.Requests, Has.Count.EqualTo(2));
+    }
+
+    [TestCase(false, false)]
+    [TestCase(true, false)]
+    [TestCase(true, true)]
+    public async Task PreparationFailureDoesNotReuse429HeadersOrLoseTheBudget(bool expire, bool buffered)
+    {
+        using var handler = new RetryTestHandler(n => n == 1
+            ? Response(n, milliseconds: "5", seconds: "90")
+            : Response(n, 200));
+        using var http = new HttpClient(handler);
+        var policy = new RecordingPolicy();
+        var options = Options(http, policy);
+        options.SetRetryBudget(TimeSpan.FromSeconds(expire ? 2 : 10));
+        int calls = 0;
+        options.AddPolicy(new TestPipelinePolicy(_ =>
+        {
+            if (++calls == 3) throw new IOException("Failure before dispatch");
+            if (expire && calls == 4) Thread.Sleep(2100);
+        }), PipelinePosition.BeforeTransport);
+        var request = new RequestOptions { BufferResponse = buffered, ErrorOptions = ClientErrorBehaviors.NoThrow };
+
+        using var response = (await Send(isAsync, options, request)).GetRawResponse();
+        Assert.That(policy.Waits, Is.EqualTo(new[] { TimeSpan.FromMilliseconds(5), TimeSpan.FromSeconds(1.6) }));
+        Assert.That(handler.Requests, Has.Count.EqualTo(expire ? 1 : 2));
+        Assert.That(response.Status, Is.EqualTo(expire ? 429 : 200));
+        Assert.That(response.Headers.TryGetValue("x-request-id", out string id), Is.True);
+        Assert.That(id, Is.EqualTo(expire ? "req_1" : "req_2"));
+        if (expire) Assert.That(response.BufferContent().ToString(), Is.EqualTo(ErrorBody));
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task SchedulingTimeCountsTowardAnHttpDateOnly(bool useDate)
+    {
+        using var handler = new RetryTestHandler(n => n == 1
+            ? Response(n, seconds: useDate ? DateTimeOffset.UtcNow.AddSeconds(9).ToString("R") : "9")
+            : Response(n, 200));
+        using var http = new HttpClient(handler);
+        var policy = new RecordingPolicy { OnSchedule = () => Thread.Sleep(TimeSpan.FromSeconds(2)) };
+        var options = Options(http, policy);
+        options.SetRetryBudget(TimeSpan.FromSeconds(10));
+
+        int preparations = 0;
+        options.AddPolicy(new TestPipelinePolicy(_ => preparations++), PipelinePosition.PerTry);
+        if (useDate)
+        {
+            var result = await Send(isAsync, options);
+            Assert.That(result.GetRawResponse().Status, Is.EqualTo(200));
+            Assert.That(handler.Requests, Has.Count.EqualTo(2));
+            Assert.That(policy.Waits, Has.Count.EqualTo(1));
+            Assert.That(policy.Waits[0], Is.GreaterThan(TimeSpan.Zero).And.LessThanOrEqualTo(TimeSpan.FromSeconds(7)));
+        }
+        else
+        {
+            AssertDenial(await Assert.ThrowsAsync<ClientResultException>(() => Send(isAsync, options)), 1);
+            Assert.That(handler.Requests, Has.Count.EqualTo(1));
+            Assert.That(policy.Waits, Is.Empty);
+            Assert.That(preparations, Is.EqualTo(2)); // Before and after the first send only.
+        }
     }
 
     [Test]
@@ -381,6 +460,14 @@ public class RateLimitRetryTests(bool isAsync)
         public List<TimeSpan> Waits { get; } = [];
 
         public Action OnWait { get; init; }
+        public Action OnSchedule { get; init; }
+        public TimeSpan ExtraDelay { get; init; }
+
+        protected override TimeSpan GetNextDelay(PipelineMessage message, int tryCount)
+        {
+            OnSchedule?.Invoke();
+            return base.GetNextDelay(message, tryCount) + ExtraDelay;
+        }
 
         protected override void Wait(TimeSpan time, CancellationToken cancellationToken)
         {

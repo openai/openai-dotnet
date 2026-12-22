@@ -1,12 +1,14 @@
 using System;
 using System.ClientModel.Primitives;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Threading.Tasks;
 
 namespace OpenAI;
 
 /// <summary> The HTTP retry policy used by OpenAI clients. </summary>
+[Experimental("OPENAI001")]
 public partial class OpenAIRetryPolicy : ClientRetryPolicy
 {
     internal const int DefaultMaxRetries = 3;
@@ -52,12 +54,14 @@ public partial class OpenAIRetryPolicy : ClientRetryPolicy
 }
 
 // Shared by the retry decision and the subsequent delay selection for one attempt.
-internal sealed class RetryDecision
+internal class RetryDecision
 {
     internal TimeSpan Delay { get; set; }
     internal TimeSpan? ServerDelay { get; set; }
     internal string DelaySource { get; set; }
     internal string StopReason { get; set; }
+
+    internal virtual TimeSpan BeforeWait() => Delay;
 
     internal static RetryDecision Get(PipelineMessage message)
         => message.TryGetProperty(typeof(RetryDecision), out object value) ? value as RetryDecision : null;

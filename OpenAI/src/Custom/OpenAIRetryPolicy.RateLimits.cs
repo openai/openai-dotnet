@@ -14,10 +14,6 @@ public partial class OpenAIRetryPolicy
     /// <inheritdoc/>
     protected override void OnSendingRequest(PipelineMessage message)
     {
-        if (message.TryGetProperty(typeof(RetryBudget), out object budget))
-        {
-            ((RetryBudget)budget).RestoreBody();
-        }
         ThrowIfCanceled(message.CancellationToken);
 
         // A failed attempt may leave the previous response on the message.
@@ -40,97 +36,97 @@ public partial class OpenAIRetryPolicy
 
     /// <inheritdoc/>
     protected override bool ShouldRetry(PipelineMessage message, Exception exception)
-        => ShouldRetryCore(message, exception, isAsync: false).GetAwaiter().GetResult();
-
-    /// <inheritdoc/>
-    protected override ValueTask<bool> ShouldRetryAsync(PipelineMessage message, Exception exception)
-        => ShouldRetryCore(message, exception, isAsync: true);
-
-    private async ValueTask<bool> ShouldRetryCore(PipelineMessage message, Exception exception, bool isAsync)
     {
-        if (RetryDecision.Get(message)?.StopReason is not null || !base.ShouldRetry(message, exception))
+        if (RetryDecision.Get(message)?.StopReason is not null)
         {
             return false;
         }
 
-        if (message.Response is not { Status: 429 } response ||
-            (exception is not null && message.TryGetProperty(typeof(OpenAIRetryPolicy), out object previous)
-                && ReferenceEquals(previous, response)))
+        bool canRetry = base.ShouldRetry(message, exception);
+        if (message.Response is not { Status: 429 } response || IsPreviousResponse(message))
         {
-            return true;
+            return canRetry;
         }
 
         ThrowIfCanceled(message.CancellationToken);
+        // A permanent denial also explains why the last allowed attempt stopped.
+        if (HasStopDirective(response.Headers))
+        {
+            message.SetProperty(typeof(RetryDecision), new RetryDecision { StopReason = "non_retryable" });
+            return false;
+        }
+        if (!canRetry)
+        {
+            return false;
+        }
+
         int attempts = message.TryGetProperty(typeof(AttemptCount), out object count) ? (int)count : 0;
-        RetryDecision decision = DecideRateLimitRetry(message, attempts);
+        RateLimitDecision decision = DecideRateLimitRetry(message, attempts);
         message.SetProperty(typeof(RetryDecision), decision);
         if (decision.StopReason is not null)
         {
             return false;
         }
 
-        if (!message.TryGetProperty(typeof(RetryBudget), out object value) || value is not RetryBudget budget)
+        message.TryGetProperty(typeof(RetryBudget), out object value);
+        decision.Budget = value as RetryBudget;
+        if (decision.Budget is null ? decision.Delay > TimeSpan.FromMinutes(5) : decision.Delay >= decision.Budget.Remaining)
         {
-            if (decision.Delay <= TimeSpan.FromMinutes(5))
-            {
-                return true;
-            }
+            decision.StopReason = "retry_delay_exceeded";
+            return false;
         }
-        else if (decision.Delay < budget.Remaining)
-        {
-            // ClientRetryPolicy disposes the response stream after its wait. Wait here
-            // so a late wake can still return the original response, even without buffering.
-            TimeSpan delay = GetNextDelay(message, attempts + 1);
-            ThrowIfCanceled(message.CancellationToken);
-            if (delay < budget.Remaining)
-            {
-                if (delay > TimeSpan.Zero)
-                {
-                    if (isAsync)
-                    {
-                        await WaitAsync(delay, message.CancellationToken).ConfigureAwait(false);
-                    }
-                    else
-                    {
-                        Wait(delay, message.CancellationToken);
-                    }
-                }
-
-                ThrowIfCanceled(message.CancellationToken);
-                if (budget.Remaining > TimeSpan.Zero)
-                {
-                    budget.PrepareRetry(message);
-                    decision.Delay = TimeSpan.Zero;
-                    return true;
-                }
-            }
-        }
-
-        decision.StopReason = "retry_delay_exceeded";
-        return false;
+        decision.Budget?.PrepareRetry(message);
+        return true;
     }
+
+    private static bool IsPreviousResponse(PipelineMessage message)
+        => message.TryGetProperty(typeof(OpenAIRetryPolicy), out object previous) && ReferenceEquals(previous, message.Response);
 
     /// <inheritdoc/>
     protected override TimeSpan GetNextDelay(PipelineMessage message, int tryCount)
     {
         message.SetProperty(typeof(AttemptCount), tryCount);
-        return RetryDecision.Get(message)?.Delay ?? base.GetNextDelay(message, tryCount);
+        if (message.Response?.Status == 429 && IsPreviousResponse(message))
+        {
+            // A preparation failure may leave the previous response on the message.
+            // Ask the base policy for its transport backoff without those old headers.
+            using var empty = HttpClientPipelineTransport.Shared.CreateMessage();
+            return base.GetNextDelay(empty, tryCount);
+        }
+        return RetryDecision.Get(message)?.BeforeWait() ?? base.GetNextDelay(message, tryCount);
+    }
+
+    private sealed class RateLimitDecision : RetryDecision
+    {
+        internal DateTimeOffset? RetryAt { get; set; }
+        internal RetryBudget Budget { get; set; }
+
+        internal override TimeSpan BeforeWait()
+        {
+            // A date specifies an instant. Time spent in the retry callback counts
+            // toward that delay. A relative delay must still be honored in full.
+            TimeSpan delay = RetryAt is DateTimeOffset date
+                ? TimeSpan.FromMilliseconds(Math.Max(0, Math.Ceiling((date - DateTimeOffset.UtcNow).TotalMilliseconds)))
+                : Delay;
+            if (Budget is not null && delay >= Budget.Remaining)
+            {
+                StopReason = "retry_delay_exceeded";
+                Budget.SkipRetry = true;
+                return TimeSpan.Zero;
+            }
+            return delay;
+        }
     }
 
     // ClientRetryPolicy supplies the attempt count after ShouldRetry. Keep it for
     // the next decision so even a jittered delay can be compared with the deadline.
     private sealed class AttemptCount { }
 
-    private static RetryDecision DecideRateLimitRetry(PipelineMessage message, int attempts)
+    private static RateLimitDecision DecideRateLimitRetry(PipelineMessage message, int attempts)
     {
-        var decision = new RetryDecision();
+        var decision = new RateLimitDecision();
         PipelineResponseHeaders headers = message.Response.Headers;
 
-        if (HasStopDirective(headers))
-        {
-            decision.StopReason = "non_retryable";
-            return decision;
-        }
         if (message.Request.Content is { } content && !content.TryComputeLength(out _))
         {
             decision.StopReason = "streaming_body";
@@ -138,7 +134,8 @@ public partial class OpenAIRetryPolicy
         }
 
         DateTimeOffset now = DateTimeOffset.UtcNow;
-        decision.ServerDelay = GetServerDelay(headers, now, out string source);
+        decision.ServerDelay = GetServerDelay(headers, now, out string source, out DateTimeOffset? retryAt);
+        decision.RetryAt = retryAt;
         decision.DelaySource = source;
         if (decision.ServerDelay is TimeSpan delay)
         {
@@ -179,8 +176,9 @@ public partial class OpenAIRetryPolicy
             && headers.Count(header => string.Equals(header.Key, name, StringComparison.OrdinalIgnoreCase)) == 1;
     }
 
-    private static TimeSpan? GetServerDelay(PipelineResponseHeaders headers, DateTimeOffset now, out string source)
+    private static TimeSpan? GetServerDelay(PipelineResponseHeaders headers, DateTimeOffset now, out string source, out DateTimeOffset? retryAt)
     {
+        retryAt = null;
         source = "retry-after-ms";
         if (headers.TryGetValue(source, out string milliseconds)
             && ParseDuration(milliseconds, TimeSpan.TicksPerMillisecond) is TimeSpan ms)
@@ -198,6 +196,7 @@ public partial class OpenAIRetryPolicy
             if (RetryConditionHeaderValue.TryParse(value, out var retryAfter)
                 && retryAfter.Date is DateTimeOffset date && date >= now)
             {
+                retryAt = date;
                 return date - now;
             }
         }

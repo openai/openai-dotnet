@@ -87,16 +87,15 @@ namespace OpenAI {
         public static IClientBuilder AddVectorStoreClient(this Microsoft.Extensions.Hosting.IHostApplicationBuilder builder, string sectionName);
         public static IClientBuilder AddVideoClient(this Microsoft.Extensions.Hosting.IHostApplicationBuilder builder, string sectionName);
     }
-    public static class OpenAIRetryBudgetExtensions {
-        public static void SetRetryBudget(this ClientPipelineOptions options, TimeSpan budget);
-        public static void SetRetryDeadline(this RequestOptions options, DateTimeOffset deadline);
-    }
     public class OpenAIRetryPolicy : ClientRetryPolicy {
         public OpenAIRetryPolicy(int maxRetries = 3) : base(default);
         protected override TimeSpan GetNextDelay(PipelineMessage message, int tryCount);
         protected override void OnSendingRequest(PipelineMessage message);
         protected override ValueTask OnSendingRequestAsync(PipelineMessage message);
         protected override bool ShouldRetry(PipelineMessage message, Exception exception);
-        protected override ValueTask<bool> ShouldRetryAsync(PipelineMessage message, Exception exception);
+    }
+    public static class RetryBudgetExtensions {
+        public static void SetRetryBudget(this ClientPipelineOptions options, TimeSpan budget);
+        public static void SetRetryDeadline(this RequestOptions options, DateTimeOffset deadline);
     }
 }
