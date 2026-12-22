@@ -1,5 +1,6 @@
 using System;
 using System.ClientModel.Primitives;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -29,10 +30,20 @@ public partial class OpenAIRetryPolicy
     }
 
     /// <inheritdoc/>
-    protected override ValueTask OnSendingRequestAsync(PipelineMessage message)
+    protected override async ValueTask OnSendingRequestAsync(PipelineMessage message)
     {
+        // An async timer can wake early. Complete a required server wait before
+        // starting another attempt, using the same cancellation and wait hooks.
+        if (!IsCustomPolicy && RetryDecision.Get(message) is RateLimitDecision { ServerDelay: not null, StopReason: null } decision
+            && (!IsImplicitPolicy || decision.Budget is not null))
+        {
+            TimeSpan remaining;
+            while ((remaining = decision.WaitShortfall()) > TimeSpan.Zero)
+            {
+                await WaitAsync(remaining, message.CancellationToken).ConfigureAwait(false);
+            }
+        }
         OnSendingRequest(message);
-        return default;
     }
 
     /// <inheritdoc/>
@@ -141,9 +152,27 @@ public partial class OpenAIRetryPolicy
             ? TimeSpan.FromMilliseconds(Math.Max(0, Math.Ceiling((date - DateTimeOffset.UtcNow).TotalMilliseconds)))
             : Delay;
 
+        private long _waitStart;
+
         internal override TimeSpan BeforeWait()
         {
-            TimeSpan delay = RemainingDelay;
+            _waitStart = Stopwatch.GetTimestamp();
+            return CheckBudget(RemainingDelay);
+        }
+
+        internal TimeSpan WaitShortfall()
+        {
+            if (RetryAt is not null)
+            {
+                return CheckBudget(RemainingDelay);
+            }
+            double elapsed = (Stopwatch.GetTimestamp() - _waitStart) * 1000d / Stopwatch.Frequency;
+            double remaining = Math.Max(0, Math.Ceiling(Delay.TotalMilliseconds - elapsed));
+            return CheckBudget(TimeSpan.FromMilliseconds(remaining));
+        }
+
+        private TimeSpan CheckBudget(TimeSpan delay)
+        {
             if (Budget is not null && delay >= Budget.Remaining)
             {
                 StopReason = "retry_delay_exceeded";
