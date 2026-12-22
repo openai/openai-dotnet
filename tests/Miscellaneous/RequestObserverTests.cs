@@ -326,14 +326,16 @@ public class RequestObserverTests(bool isAsync)
         Assert.That(final.RequestId, Is.EqualTo("req_1"));
     }
 
-    [TestCase(true)]
-    [TestCase(false)]
-    public async Task ConnectionRetryDoesNotReuseAnEarlierResponse(bool beforeTransport)
+    [TestCase(true, 429)]
+    [TestCase(false, 429)]
+    [TestCase(true, 503)]
+    [TestCase(false, 503)]
+    public async Task ConnectionRetryDoesNotReuseAnEarlierResponse(bool beforeTransport, int status)
     {
         using var handler = new RetryTestHandler(n =>
         {
             if (!beforeTransport && n == 2) throw new IOException();
-            return Response(n, n == 1 ? 429 : 200);
+            return n == 1 ? Response(n, status, seconds: "1") : Response(n, 200);
         });
         using var http = new HttpClient(handler);
         var options = Options(http);
@@ -355,6 +357,11 @@ public class RequestObserverTests(bool isAsync)
         Assert.That(retries[1].Reason, Is.EqualTo("connection"));
         Assert.That(retries[1].StatusCode, Is.Null);
         Assert.That(retries[1].RequestId, Is.Null);
+        // A policy that handles 429 may discard the old hint. The event describes the wait it chose.
+        bool inheritedDelay = beforeTransport && (status == 503 || retries[1].PlannedDelay > TimeSpan.Zero);
+        Assert.That(retries[1].PlannedDelay, Is.EqualTo(inheritedDelay ? TimeSpan.FromSeconds(1) : TimeSpan.Zero));
+        Assert.That(retries[1].DelaySource, Is.EqualTo(inheritedDelay ? "retry-after" : "backoff"));
+        Assert.That(retries[1].ServerDelay, Is.EqualTo(inheritedDelay ? TimeSpan.FromSeconds(1) : (TimeSpan?)null));
         Assert.That(finals.Single().AttemptsSent, Is.EqualTo(beforeTransport ? 2 : 3));
         Assert.That(finals[0].RequestId, Is.EqualTo($"req_{handler.Requests.Count}"));
     }

@@ -154,7 +154,7 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
                         ? null : CurrentResponse(message);
                     _lastScheduledResponse = message.Response;
                     onRetry(new RetryEvent(_callId, response?.Status, RequestId(response), tryCount, MaxRetries,
-                        _reason, decision ?? DescribeDelay(response, delay, now)));
+                        _reason, decision ?? DescribeDelay(message, response, delay, now)));
                 }
                 catch (Exception error) when (IsObserverError(error))
                 {
@@ -169,10 +169,23 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
 
         // System.ClientModel selects the larger of Retry-After and its exponential
         // backoff. Report the wait it selected without making a new retry decision.
-        private static RetryDecision DescribeDelay(PipelineResponse response, TimeSpan delay, DateTimeOffset now)
+        private RetryDecision DescribeDelay(PipelineMessage message, PipelineResponse response, TimeSpan delay, DateTimeOffset now)
         {
             var decision = new RetryDecision { Delay = delay, DelaySource = "backoff" };
-            if (PipelineRetryAfter(response, now, out _) is TimeSpan server)
+            // System.ClientModel can reuse a delay when preparation fails before a send.
+            // Report the selected header without reusing the earlier attempt's identity.
+            bool inherited = response is null;
+            if (inherited)
+            {
+                response = CurrentResponse(message);
+                if (delay == TimeSpan.Zero || (response?.Status == 429
+                    && message.TryGetProperty(typeof(OpenAIRetryPolicy), out object previous)
+                    && ReferenceEquals(previous, response)))
+                {
+                    return decision;
+                }
+            }
+            if (PipelineRetryAfter(response, now, out _) is TimeSpan server && (!inherited || delay == server))
             {
                 decision.ServerDelay = server;
                 if (server >= delay)
