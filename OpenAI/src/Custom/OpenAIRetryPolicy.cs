@@ -2,7 +2,6 @@ using System;
 using System.ClientModel.Primitives;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Net.Http.Headers;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -44,15 +43,23 @@ public partial class OpenAIRetryPolicy : ClientRetryPolicy
     internal static bool UsesCachedPolicy(ClientLoggingOptions logging)
         => logging?.EnableLogging is null && logging?.LoggerFactory is null;
 
-    internal static TimeSpan? StandardRetryAfter(PipelineResponse response, DateTimeOffset now, out DateTimeOffset? date)
+    // Match System.ClientModel's Retry-After parser, including the current culture.
+    // Its cached policy can accept values such as +1 or an ISO timestamp.
+    internal static TimeSpan? PipelineRetryAfter(PipelineResponse response, DateTimeOffset now, out DateTimeOffset? date)
     {
         date = null;
-        if (response is not null && response.Headers.TryGetValue("retry-after", out string value)
-            && RetryConditionHeaderValue.TryParse(value, out var hint))
+        if (response is null || !response.Headers.TryGetValue("retry-after", out string value))
         {
-            date = hint.Date;
-            TimeSpan? delay = hint.Delta ?? date - now;
-            if (delay >= TimeSpan.Zero) return delay;
+            return null;
+        }
+        if (int.TryParse(value, out int seconds))
+        {
+            return seconds >= 0 ? TimeSpan.FromSeconds(seconds) : null;
+        }
+        if (DateTimeOffset.TryParse(value, out DateTimeOffset when) && when >= now)
+        {
+            date = when;
+            return when - now;
         }
         return null;
     }

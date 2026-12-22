@@ -21,6 +21,29 @@ public class RequestObserverTests(bool isAsync)
 {
     [TestCase(429)]
     [TestCase(503)]
+    public async Task ObservingKeepsDelaysAcceptedByThePipeline(int status)
+    {
+        using var cancel = new CancellationTokenSource();
+        using var handler = new RetryTestHandler(n => Response(n, status,
+            seconds: status == 429 ? DateTimeOffset.UtcNow.AddMinutes(1).ToString("O") : "+60"));
+        using var http = new HttpClient(handler);
+        var options = Options(http);
+        var retries = new List<RetryEvent>();
+        options.SetOnRetry(e =>
+        {
+            retries.Add(e);
+            cancel.Cancel();
+        });
+
+        await Assert.CatchAsync<OperationCanceledException>(() =>
+            Send(isAsync, options, new RequestOptions { CancellationToken = cancel.Token }));
+        Assert.That(handler.Requests, Has.Count.EqualTo(1));
+        Assert.That(retries.Single().PlannedDelay, Is.InRange(TimeSpan.FromSeconds(50), TimeSpan.FromMinutes(1)));
+        Assert.That(retries[0].DelaySource, Is.EqualTo("retry-after"));
+    }
+
+    [TestCase(429)]
+    [TestCase(503)]
     public async Task ObservingDoesNotDelayAnImmediateDefaultRetry(int status)
     {
         foreach (bool observe in new[] { false, true })

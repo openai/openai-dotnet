@@ -141,7 +141,7 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
         {
             DateTimeOffset now = DateTimeOffset.UtcNow;
             TimeSpan delay = policy is null && ImmediateBackoff
-                ? StandardRetryAfter(message.Response, now, out _) ?? TimeSpan.Zero
+                ? PipelineRetryAfter(message.Response, now, out _) ?? TimeSpan.Zero
                 : base.GetNextDelay(message, tryCount);
             RetryDecision decision = RetryDecision.Get(message);
             _lastRetry = tryCount;
@@ -172,7 +172,7 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
         private static RetryDecision DescribeDelay(PipelineResponse response, TimeSpan delay, DateTimeOffset now)
         {
             var decision = new RetryDecision { Delay = delay, DelaySource = "backoff" };
-            if (StandardRetryAfter(response, now, out _) is TimeSpan server)
+            if (PipelineRetryAfter(response, now, out _) is TimeSpan server)
             {
                 decision.ServerDelay = server;
                 if (server >= delay)
