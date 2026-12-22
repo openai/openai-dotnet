@@ -50,12 +50,6 @@ internal sealed class StreamReconnectPolicy : PipelinePolicy
             // Even a previous 429 is current here if the budget restored it.
             // Ignore stale responses only when the pipeline itself threw.
             readingDenial = true;
-            // A custom policy can decline a retry after the budget detached
-            // the body. Restore it before reading the final response.
-            if (message.TryGetProperty(typeof(RetryBudget), out object value) && value is RetryBudget budget)
-            {
-                budget.Dispose();
-            }
             // HttpClient requires an asynchronous read to interrupt a stalled body.
             if (isAsync || (message.CancellationToken.CanBeCanceled && pipeline[pipeline.Count - 1] is HttpClientPipelineTransport))
             {

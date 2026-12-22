@@ -46,6 +46,10 @@ internal static class OpenAIClientUtilities
             {
                 options.RetryPolicy = new OpenAIRetryPolicy(maxRetries, options.ClientLoggingOptions);
             }
+            else if (configured is OpenAIRetryPolicy custom)
+            {
+                options.RetryPolicy = new RetryBudget.CustomRetry(custom);
+            }
         }
 
         return ClientPipeline.Create(

@@ -244,6 +244,26 @@ internal sealed class RetryBudget(TimeSpan duration, int maxSavedErrorBytes) : I
         }
     }
 
+    private static RetryBudget Current(PipelineMessage message)
+        => message.TryGetProperty(typeof(RetryBudget), out object value) ? value as RetryBudget : null;
+
+    // A subclass can veto after base.ShouldRetry detaches an unbuffered 429.
+    // Restore it as soon as the retry loop ends, before outer response policies run.
+    internal sealed class CustomRetry(OpenAIRetryPolicy policy) : PipelinePolicy
+    {
+        public override void Process(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
+        {
+            using var budget = Current(message);
+            policy.Process(message, pipeline, currentIndex);
+        }
+
+        public override async ValueTask ProcessAsync(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
+        {
+            using var budget = Current(message);
+            await policy.ProcessAsync(message, pipeline, currentIndex).ConfigureAwait(false);
+        }
+    }
+
     private sealed class Guard(bool dispatch) : PipelinePolicy
     {
         public override void Process(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
@@ -254,8 +274,7 @@ internal sealed class RetryBudget(TimeSpan duration, int maxSavedErrorBytes) : I
 
         private async ValueTask Run(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex, bool isAsync)
         {
-            message.TryGetProperty(typeof(RetryBudget), out object value);
-            RetryBudget budget = value as RetryBudget;
+            RetryBudget budget = Current(message);
             if (budget is not null && !budget.CanSend(message, dispatch))
             {
                 return;

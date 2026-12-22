@@ -387,8 +387,9 @@ public class RateLimitRetryTests(bool isAsync)
         }
     }
 
-    [Test]
-    public async Task CallerVetoLeavesTheRawDenialUntouched()
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task CallerVetoLeavesTheRawDenialUntouched(bool readInPolicy)
     {
         using var body = new TrackingStream(Encoding.UTF8.GetBytes(ErrorBody));
         using var handler = new RetryTestHandler(n => ResponseWithStream(n, body));
@@ -397,8 +398,20 @@ public class RateLimitRetryTests(bool isAsync)
         options.SetRetryBudget(TimeSpan.FromSeconds(1));
         var request = new RequestOptions { BufferResponse = false, ErrorOptions = ClientErrorBehaviors.NoThrow };
 
+        string observed = null;
+        if (readInPolicy)
+        {
+            request.AddPolicy(new TestPipelinePolicy(message =>
+            {
+                if (message.Response is null) return;
+                Assert.That(body.BytesRead, Is.Zero);
+                observed = message.Response.BufferContent().ToString();
+            }), PipelinePosition.PerCall);
+        }
+
         using var response = (await Send(isAsync, options, request)).GetRawResponse();
-        Assert.That(body.BytesRead, Is.Zero);
+        if (readInPolicy) Assert.That(observed, Is.EqualTo(ErrorBody));
+        else Assert.That(body.BytesRead, Is.Zero);
         Assert.That(response.Status, Is.EqualTo(429));
         Assert.That((await response.BufferContentAsync()).ToString(), Is.EqualTo(ErrorBody));
         Assert.That(handler.Requests, Has.Count.EqualTo(1));
