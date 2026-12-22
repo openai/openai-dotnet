@@ -243,7 +243,16 @@ public class RateLimitRetryTests(bool isAsync)
         Assert.That(response.Status, Is.EqualTo(429));
         Assert.That(response.Headers.TryGetValue("x-request-id", out string id), Is.True);
         Assert.That(id, Is.EqualTo("req_1"));
-        Assert.That((await response.BufferContentAsync()).ToString(), Is.EqualTo(ErrorBody));
+        using var bytes = new MemoryStream();
+        if (isAsync)
+        {
+            await response.ContentStream.CopyToAsync(bytes);
+        }
+        else
+        {
+            response.ContentStream.CopyTo(bytes);
+        }
+        Assert.That(bytes.ToArray(), Is.EqualTo(Encoding.UTF8.GetBytes(ErrorBody)));
     }
 
     [TestCase(false)]

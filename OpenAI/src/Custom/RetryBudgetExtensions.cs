@@ -111,6 +111,7 @@ internal sealed class RetryBudget(TimeSpan duration, int maxSavedErrorBytes, Sto
     private readonly Stopwatch _elapsed = elapsed ?? Stopwatch.StartNew();
     private PipelineResponse _denial;
     private Stream _body;
+    private bool _copiedBody;
 
     // Reject a late wake before authentication. Check again after request preparation.
     internal static PipelinePolicy BeforeAttempt { get; } = new Guard(dispatch: false);
@@ -182,6 +183,7 @@ internal sealed class RetryBudget(TimeSpan duration, int maxSavedErrorBytes, Sto
     internal void PrepareRetry(PipelineMessage message)
     {
         _denial = message.Response;
+        _copiedBody = false;
         if (!message.BufferResponse)
         {
             _body = _denial.ContentStream;
@@ -240,6 +242,7 @@ internal sealed class RetryBudget(TimeSpan duration, int maxSavedErrorBytes, Sto
                 {
                     saved.Position = 0;
                     _body = saved;
+                    _copiedBody = true;
                     break;
                 }
                 if (count > remaining) break;
@@ -270,6 +273,12 @@ internal sealed class RetryBudget(TimeSpan duration, int maxSavedErrorBytes, Sto
         {
             _denial.ContentStream = _body;
             _body = null;
+            if (_copiedBody)
+            {
+                // Cache our complete copy before a raw reader advances it.
+                // System.ClientModel otherwise buffers a MemoryStream on disposal.
+                _denial.BufferContent();
+            }
         }
     }
 
