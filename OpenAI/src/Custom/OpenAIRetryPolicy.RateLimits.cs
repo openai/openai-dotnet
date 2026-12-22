@@ -91,7 +91,7 @@ public partial class OpenAIRetryPolicy
         return retry;
     }
 
-    private static bool IsPreviousResponse(PipelineMessage message)
+    internal static bool IsPreviousResponse(PipelineMessage message)
         => message.TryGetProperty(typeof(OpenAIRetryPolicy), out object previous) && ReferenceEquals(previous, message.Response);
 
     /// <inheritdoc/>

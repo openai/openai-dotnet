@@ -30,6 +30,7 @@ internal sealed class StreamReconnectPolicy : PipelinePolicy
     private async ValueTask Reconnect(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int index, bool isAsync)
     {
         Exception failure = null;
+        bool readingDenial = false;
         try
         {
             if (isAsync)
@@ -46,6 +47,9 @@ internal sealed class StreamReconnectPolicy : PipelinePolicy
                 return;
             }
 
+            // Even a previous 429 is current here if the budget restored it.
+            // Ignore stale responses only when the pipeline itself threw.
+            readingDenial = true;
             // HttpClient requires an asynchronous read to interrupt a stalled body.
             if (isAsync || (message.CancellationToken.CanBeCanceled && pipeline[pipeline.Count - 1] is HttpClientPipelineTransport))
             {
@@ -56,8 +60,8 @@ internal sealed class StreamReconnectPolicy : PipelinePolicy
                 message.Response.BufferContent(message.CancellationToken);
             }
         }
-        catch (Exception error) when (message.Response?.Status == 429 &&
-            !(message.TryGetProperty(typeof(OpenAIRetryPolicy), out object previous) && ReferenceEquals(previous, message.Response)))
+        catch (Exception error) when (readingDenial ||
+            (message.Response?.Status == 429 && !OpenAIRetryPolicy.IsPreviousResponse(message)))
         {
             failure = error;
         }

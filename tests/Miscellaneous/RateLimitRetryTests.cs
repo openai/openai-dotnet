@@ -75,15 +75,18 @@ public class RateLimitRetryTests(bool isAsync)
     [TestCase("truncated")]
     [TestCase("buffered-truncated")]
     [TestCase("late-buffered")]
+    [TestCase("late-raw")]
     [TestCase("derived-policy")]
     [TestCase("transient")]
     public async Task StreamReconnectKeepsTheCurrentDenial(string scenario)
     {
+        bool late = scenario is "late-buffered" or "late-raw";
+        bool interrupted = late || scenario is "truncated" or "buffered-truncated";
         using var handler = new RetryTestHandler(n =>
         {
             if (n != 2) return EventStream(n);
-            var denial = Response(n, directive: scenario is "transient" or "late-buffered" ? null : "false", milliseconds: "1");
-            if (scenario is "truncated" or "buffered-truncated" or "late-buffered")
+            var denial = Response(n, directive: late || scenario == "transient" ? null : "false", milliseconds: "1");
+            if (interrupted)
             {
                 denial.Content = new StreamContent(new InterruptedStream("{"u8.ToArray()));
             }
@@ -95,13 +98,17 @@ public class RateLimitRetryTests(bool isAsync)
         using var body = BinaryContent.Create(BinaryData.FromString("{}"));
         var request = new RequestOptions { BufferResponse = false };
         bool delayed = false;
-        if (scenario is "buffered-truncated" or "late-buffered")
+        if (late || scenario == "buffered-truncated")
         {
-            request.SetRetryDeadline(DateTimeOffset.UtcNow.AddSeconds(scenario == "late-buffered" ? 1 : 60));
+            request.SetRetryDeadline(DateTimeOffset.UtcNow.AddSeconds(late ? 1 : 60));
+            bool raw = scenario == "late-raw";
+            int seen = 0;
             request.AddPolicy(new TestPipelinePolicy(message =>
             {
-                message.BufferResponse = message.Request.Headers.TryGetValue("Last-Event-ID", out _);
-                if (scenario == "late-buffered" && !delayed && message.Response?.Status == 429)
+                message.BufferResponse = !raw && message.Request.Headers.TryGetValue("Last-Event-ID", out _);
+                // Only the raw response also returns from transport before
+                // the next attempt. The buffered read throws instead.
+                if (late && message.Response?.Status == 429 && ++seen == (raw ? 2 : 1))
                 {
                     delayed = true;
                     Thread.Sleep(1050);
@@ -127,7 +134,7 @@ public class RateLimitRetryTests(bool isAsync)
         {
             var error = await Assert.ThrowsAsync<ClientResultException>(Read);
             Assert.That(handler.Requests, Has.Count.EqualTo(2));
-            if (scenario is "truncated" or "buffered-truncated" or "late-buffered")
+            if (interrupted)
             {
                 Assert.That(error.Status, Is.EqualTo(429));
                 Assert.That(error.GetRawResponse().Headers.TryGetValue("x-request-id", out string id), Is.True);
@@ -139,7 +146,7 @@ public class RateLimitRetryTests(bool isAsync)
                 AssertDenial(error, 2);
             }
         }
-        Assert.That(delayed, Is.EqualTo(scenario == "late-buffered"));
+        Assert.That(delayed, Is.EqualTo(late));
         Assert.That(BinaryData.FromBytes(events.ToArray()).ToString(), Does.Contain("data: first"));
     }
 
