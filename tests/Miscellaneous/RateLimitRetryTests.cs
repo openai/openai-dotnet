@@ -231,9 +231,9 @@ public class RateLimitRetryTests(bool isAsync)
         }
     }
 
-    private static HttpResponseMessage ResponseWithStream(int attempt, Stream body)
+    private static HttpResponseMessage ResponseWithStream(int attempt, Stream body, string seconds = null)
     {
-        var response = Response(attempt, milliseconds: "1");
+        var response = seconds is null ? Response(attempt, milliseconds: "1") : Response(attempt, seconds: seconds);
         response.Content.Dispose();
         response.Content = new StreamContent(body);
         return response;
@@ -293,11 +293,16 @@ public class RateLimitRetryTests(bool isAsync)
     [TestCase(false)]
     public async Task SchedulingTimeCountsTowardAnHttpDateOnly(bool useDate)
     {
+        using var body = new TrackingStream(Encoding.UTF8.GetBytes(ErrorBody));
         using var handler = new RetryTestHandler(n => n == 1
-            ? Response(n, seconds: useDate ? DateTimeOffset.UtcNow.AddSeconds(9).ToString("R") : "9")
+            ? ResponseWithStream(n, body, useDate ? DateTimeOffset.UtcNow.AddSeconds(9).ToString("R") : "9")
             : Response(n, 200));
         using var http = new HttpClient(handler);
-        var policy = new RecordingPolicy { OnSchedule = () => Thread.Sleep(TimeSpan.FromSeconds(2)) };
+        var policy = new RecordingPolicy
+        {
+            OnSchedule = () => Thread.Sleep(TimeSpan.FromSeconds(2)),
+            OnWait = () => Assert.That(body.IsDisposed, Is.True)
+        };
         var options = Options(http, policy);
         options.SetRetryBudget(TimeSpan.FromSeconds(10));
 
@@ -305,8 +310,8 @@ public class RateLimitRetryTests(bool isAsync)
         options.AddPolicy(new TestPipelinePolicy(_ => preparations++), PipelinePosition.PerTry);
         if (useDate)
         {
-            var result = await Send(isAsync, options);
-            Assert.That(result.GetRawResponse().Status, Is.EqualTo(200));
+            using var response = (await Send(isAsync, options, new RequestOptions { BufferResponse = false })).GetRawResponse();
+            Assert.That(response.Status, Is.EqualTo(200));
             Assert.That(handler.Requests, Has.Count.EqualTo(2));
             Assert.That(policy.Waits, Has.Count.EqualTo(1));
             Assert.That(policy.Waits[0], Is.GreaterThan(TimeSpan.Zero).And.LessThanOrEqualTo(TimeSpan.FromSeconds(7)));

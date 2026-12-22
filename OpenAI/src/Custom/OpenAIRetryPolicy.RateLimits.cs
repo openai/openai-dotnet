@@ -86,7 +86,7 @@ public partial class OpenAIRetryPolicy
         bool retry = await base.ShouldRetryAsync(message, exception).ConfigureAwait(false);
         if (retry && !_isCustomPolicy && RetryDecision.Get(message) is RateLimitDecision { Budget: not null } decision)
         {
-            await decision.Budget.ReleaseConnectionAsync(decision.Delay, message.CancellationToken).ConfigureAwait(false);
+            await decision.Budget.ReleaseConnectionAsync(decision.RemainingDelay, message.CancellationToken).ConfigureAwait(false);
         }
         return retry;
     }
@@ -124,7 +124,7 @@ public partial class OpenAIRetryPolicy
             {
                 // Subclasses can still veto in ShouldRetryAsync. By GetNextDelay they
                 // have admitted the retry. The default async path has already released it.
-                admitted.Budget.ReleaseConnectionAsync(admitted.Delay, message.CancellationToken).GetAwaiter().GetResult();
+                admitted.Budget.ReleaseConnectionAsync(admitted.RemainingDelay, message.CancellationToken).GetAwaiter().GetResult();
             }
         }
         return RetryDecision.Get(message)?.BeforeWait() ?? base.GetNextDelay(message, tryCount);
@@ -135,13 +135,15 @@ public partial class OpenAIRetryPolicy
         internal DateTimeOffset? RetryAt { get; set; }
         internal RetryBudget Budget { get; set; }
 
+        // Time spent preparing the retry counts toward an HTTP date.
+        // Honor a relative delay in full.
+        internal TimeSpan RemainingDelay => RetryAt is DateTimeOffset date
+            ? TimeSpan.FromMilliseconds(Math.Max(0, Math.Ceiling((date - DateTimeOffset.UtcNow).TotalMilliseconds)))
+            : Delay;
+
         internal override TimeSpan BeforeWait()
         {
-            // A date specifies an instant. Time spent in the retry callback counts
-            // toward that delay. A relative delay must still be honored in full.
-            TimeSpan delay = RetryAt is DateTimeOffset date
-                ? TimeSpan.FromMilliseconds(Math.Max(0, Math.Ceiling((date - DateTimeOffset.UtcNow).TotalMilliseconds)))
-                : Delay;
+            TimeSpan delay = RemainingDelay;
             if (Budget is not null && delay >= Budget.Remaining)
             {
                 StopReason = "retry_delay_exceeded";
