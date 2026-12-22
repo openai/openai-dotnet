@@ -35,8 +35,11 @@ internal static class OpenAIClientUtilities
             // Freeze the caller's options as ClientPipeline.Create normally does. Install
             // the OpenAI default on a copy so callers can share their options across clients.
             options.Freeze();
+            ClientLoggingOptions logging = options.ClientLoggingOptions;
             options = options.Clone();
             int maxRetries = (options.RetryPolicy as OpenAIRetryPolicy)?.MaxRetries ?? OpenAIRetryPolicy.DefaultMaxRetries;
+            // Keep explicitly cleared allowlists. Cloning logging options can re-enable default fields.
+            options.ClientLoggingOptions = logging;
             if (configured is OpenAIRetryPolicy { IsCustomPolicy: false })
             {
                 options.RetryPolicy = new OpenAIRetryPolicy(maxRetries, options.ClientLoggingOptions);
