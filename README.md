@@ -913,7 +913,7 @@ All namespaces have their corresponding model factory to support mocking with th
 
 ### Automatically retrying errors
 
-By default, the client classes will automatically retry the following errors up to three additional times using exponential backoff:
+By default, the client can make up to three more attempts after these HTTP errors.
 
 - 408 Request Timeout
 - 429 Too Many Requests
@@ -925,6 +925,8 @@ By default, the client classes will automatically retry the following errors up 
 ### Observability
 
 OpenAI .NET library supports experimental distributed tracing and metrics with OpenTelemetry. Check out [Observability with OpenTelemetry](./docs/Observability.md) for more details.
+
+You can register callbacks without setting a retry policy. The callbacks do not add backoff. When the pipeline would retry immediately, the planned delay is zero.
 
 To observe HTTP retries locally, set either or both callbacks before you create the client. This console app reads `OPENAI_API_KEY` from the environment and lists the available models.
 

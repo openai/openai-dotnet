@@ -3,7 +3,6 @@ using System;
 using System.ClientModel.Primitives;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Net.Http.Headers;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -13,9 +12,13 @@ namespace OpenAI;
 // so only subscribed calls get a separate policy to measure their own waits.
 internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggingOptions logging) : PipelinePolicy
 {
+    private readonly ClientRetryPolicy _unobserved = policy ?? (OpenAIRetryPolicy.UsesCachedPolicy(logging)
+        ? ClientRetryPolicy.Default
+        : new OpenAIRetryPolicy(OpenAIRetryPolicy.DefaultMaxRetries, logging));
+
     internal static ClientPipelineOptions UseObservers(ClientPipelineOptions options)
     {
-        if (options.RetryPolicy.GetType() == typeof(OpenAIRetryPolicy))
+        if (options.RetryPolicy is null || options.RetryPolicy.GetType() == typeof(OpenAIRetryPolicy))
         {
             options.RetryPolicy = new RetryObserverPolicy((OpenAIRetryPolicy)options.RetryPolicy, options.ClientLoggingOptions);
         }
@@ -30,14 +33,14 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
         }
         else
         {
-            policy.Process(message, pipeline, currentIndex);
+            _unobserved.Process(message, pipeline, currentIndex);
         }
     }
 
     public override ValueTask ProcessAsync(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
         => CreateObserver(message) is Observer observer
             ? observer.Run(message, pipeline, currentIndex, isAsync: true)
-            : policy.ProcessAsync(message, pipeline, currentIndex);
+            : _unobserved.ProcessAsync(message, pipeline, currentIndex);
 
     private Observer CreateObserver(PipelineMessage message)
     {
@@ -50,11 +53,12 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
 
         message.SetProperty(typeof(RetryEvent), null);
         message.SetProperty(typeof(CallFinishedEvent), null);
-        return new Observer(policy.MaxRetries, logging, retry as Action<RetryEvent>, finished as Action<CallFinishedEvent>);
+        return new Observer(policy, logging, retry as Action<RetryEvent>, finished as Action<CallFinishedEvent>);
     }
 
-    private sealed class Observer(int maxRetries, ClientLoggingOptions logging,
-        Action<RetryEvent> onRetry, Action<CallFinishedEvent> onFinished) : OpenAIRetryPolicy(maxRetries, logging)
+    private sealed class Observer(OpenAIRetryPolicy policy, ClientLoggingOptions logging,
+        Action<RetryEvent> onRetry, Action<CallFinishedEvent> onFinished)
+        : OpenAIRetryPolicy(policy?.MaxRetries ?? DefaultMaxRetries, logging, policy?.IsImplicitPolicy ?? true)
     {
         private readonly Guid _callId = Guid.NewGuid();
         private readonly Stopwatch _elapsed = Stopwatch.StartNew();
@@ -134,7 +138,9 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
         protected override TimeSpan GetNextDelay(PipelineMessage message, int tryCount)
         {
             DateTimeOffset now = DateTimeOffset.UtcNow;
-            TimeSpan delay = base.GetNextDelay(message, tryCount);
+            TimeSpan delay = policy is null && ImmediateBackoff
+                ? StandardRetryAfter(message.Response, now, out _) ?? TimeSpan.Zero
+                : base.GetNextDelay(message, tryCount);
             RetryDecision decision = RetryDecision.Get(message);
             _lastRetry = tryCount;
             if (onRetry is not null && decision?.StopReason is null && !message.CancellationToken.IsCancellationRequested)
@@ -161,18 +167,13 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
         private static RetryDecision DescribeDelay(PipelineResponse response, TimeSpan delay, DateTimeOffset now)
         {
             var decision = new RetryDecision { Delay = delay, DelaySource = "backoff" };
-            if (response is not null && response.Headers.TryGetValue("retry-after", out string value)
-                && RetryConditionHeaderValue.TryParse(value, out var hint))
+            if (StandardRetryAfter(response, now, out _) is TimeSpan server)
             {
-                TimeSpan? server = hint.Delta ?? hint.Date - now;
-                if (server >= TimeSpan.Zero)
+                decision.ServerDelay = server;
+                if (server >= delay)
                 {
-                    decision.ServerDelay = server;
-                    if (server >= delay)
-                    {
-                        decision.DelaySource = "retry-after";
-                        decision.ServerDelay = delay;
-                    }
+                    decision.DelaySource = "retry-after";
+                    decision.ServerDelay = delay;
                 }
             }
             return decision;

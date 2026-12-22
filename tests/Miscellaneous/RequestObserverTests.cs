@@ -19,6 +19,54 @@ namespace OpenAI.Tests.Miscellaneous;
 [TestFixture(true)]
 public class RequestObserverTests(bool isAsync)
 {
+    [TestCase(429)]
+    [TestCase(503)]
+    public async Task ObservingDoesNotDelayAnImmediateDefaultRetry(int status)
+    {
+        foreach (bool observe in new[] { false, true })
+        {
+            using var cancel = new CancellationTokenSource();
+            using var handler = new RetryTestHandler(n =>
+            {
+                if (n != 1) return Response(n, 200);
+                cancel.CancelAfter(TimeSpan.FromMilliseconds(500));
+                return Response(n, status);
+            });
+            using var http = new HttpClient(handler);
+            var options = Options(http);
+            var retries = new List<RetryEvent>();
+            var finished = new List<CallFinishedEvent>();
+            if (observe)
+            {
+                options.SetOnRetry(retries.Add);
+                options.SetOnCallFinished(finished.Add);
+            }
+            var request = new RequestOptions { CancellationToken = cancel.Token };
+            using var response = (await Send(isAsync, options, request)).GetRawResponse();
+            Assert.That(handler.Requests, Has.Count.EqualTo(2));
+            Assert.That(response.Status, Is.EqualTo(200));
+            if (observe)
+            {
+                Assert.That(retries.Single().PlannedDelay, Is.EqualTo(TimeSpan.Zero));
+                Assert.That(finished.Single().RequestId, Is.EqualTo("req_2"));
+            }
+        }
+    }
+
+    [Test]
+    public async Task ExplicitRetryLoggingKeepsThePipelineBackoff()
+    {
+        using var handler = new RetryTestHandler(n => Response(n, n == 1 ? 503 : 200));
+        using var http = new HttpClient(handler);
+        var options = Options(http);
+        options.ClientLoggingOptions = new ClientLoggingOptions { EnableLogging = false };
+        var retries = new List<RetryEvent>();
+        options.SetOnRetry(retries.Add);
+        using var response = (await Send(isAsync, options)).GetRawResponse();
+        Assert.That(response.Status, Is.EqualTo(200));
+        Assert.That(retries.Single().PlannedDelay, Is.EqualTo(TimeSpan.FromMilliseconds(800)));
+    }
+
     [Test]
     public async Task RecoveryNotifiesInOrderAndObserverErrorsCannotChangeTheResult()
     {
