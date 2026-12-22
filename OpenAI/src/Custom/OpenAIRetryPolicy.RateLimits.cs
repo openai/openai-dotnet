@@ -120,9 +120,10 @@ public partial class OpenAIRetryPolicy
                 message.Response.ContentStream?.Dispose();
                 message.Response.ContentStream = Stream.Null;
             }
-            else if (!_isCustomPolicy)
+            else
             {
-                // Async requests have already released the connection in ShouldRetryAsync.
+                // Subclasses can still veto in ShouldRetryAsync. By GetNextDelay they
+                // have admitted the retry. The default async path has already released it.
                 admitted.Budget.ReleaseConnectionAsync(admitted.Delay, message.CancellationToken).GetAwaiter().GetResult();
             }
         }

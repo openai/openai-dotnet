@@ -185,17 +185,20 @@ public class RateLimitRetryTests(bool isAsync)
         Assert.That((await response.BufferContentAsync()).ToString(), Is.EqualTo(ErrorBody));
     }
 
-    [Test]
-    public async Task ReleaseRawDenialBeforeWaiting()
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task ReleaseRawDenialBeforeWaiting(bool budgeted)
     {
         using var body = new TrackingStream(Encoding.UTF8.GetBytes(ErrorBody));
         using var handler = new RetryTestHandler(n => n == 1 ? ResponseWithStream(n, body) : Response(n, 200));
         using var http = new HttpClient(handler);
         var policy = new RecordingPolicy { OnWait = () => Assert.That(body.IsDisposed, Is.True) };
+        var options = Options(http, policy);
+        if (budgeted) options.SetRetryBudget(TimeSpan.FromSeconds(1));
 
-        using var response = (await Send(isAsync, Options(http, policy), new RequestOptions { BufferResponse = false })).GetRawResponse();
+        using var response = (await Send(isAsync, options, new RequestOptions { BufferResponse = false })).GetRawResponse();
         Assert.That(response.Status, Is.EqualTo(200));
-        Assert.That(body.BytesRead, Is.Zero);
+        if (!budgeted) Assert.That(body.BytesRead, Is.Zero);
         Assert.That(handler.Requests, Has.Count.EqualTo(2));
     }
 
