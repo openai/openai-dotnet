@@ -203,6 +203,78 @@ public class RateLimitRetryTests(bool isAsync)
     }
 
     [Test]
+    public async Task LimitTheOptionalCopyWithoutDecliningTheRetry()
+    {
+        using var body = new TrackingStream(new byte[5 * 1024 * 1024]);
+        using var handler = new RetryTestHandler(n => n == 1 ? ResponseWithStream(n, body) : Response(n, 200));
+        using var http = new HttpClient(handler);
+        var options = Options(http);
+        options.SetRetryBudget(TimeSpan.FromSeconds(10));
+        using var result = (await Send(isAsync, options, new RequestOptions { BufferResponse = false })).GetRawResponse();
+        Assert.That(body.IsDisposed, Is.True);
+        Assert.That(body.BytesRead, Is.LessThanOrEqualTo(4 * 1024 * 1024));
+        Assert.That(result.Status, Is.EqualTo(200));
+        Assert.That(handler.Requests, Has.Count.EqualTo(2));
+    }
+
+    [Test]
+    public async Task PendingReadCannotBlockOrOverwriteTheRetainedError()
+    {
+        using var body = new PendingRead();
+        using var handler = new RetryTestHandler(n => ResponseWithStream(n, body));
+        using var http = new HttpClient(handler);
+        var options = Options(http, new RecordingPolicy { OnWait = () => Thread.Sleep(1050) });
+        options.SetRetryBudget(TimeSpan.FromSeconds(1));
+        var request = new RequestOptions { BufferResponse = false, ErrorOptions = ClientErrorBehaviors.NoThrow };
+
+        var call = Task.Run(() => Send(isAsync, options, request));
+        try
+        {
+            using var response = (await call.WaitAsync(TimeSpan.FromSeconds(5))).GetRawResponse();
+            Assert.That(body.CanRead, Is.False);
+            body.Finish();
+            Assert.That(response.Status, Is.EqualTo(429));
+            Assert.That(response.Headers.TryGetValue("x-request-id", out string id), Is.True);
+            Assert.That(id, Is.EqualTo("req_1"));
+            Assert.That((await response.BufferContentAsync()).ToString(), Is.EqualTo(ErrorBody));
+            Assert.That(handler.Requests, Has.Count.EqualTo(1));
+        }
+        finally
+        {
+            body.Finish();
+        }
+    }
+
+    private sealed class PendingRead : MemoryStream
+    {
+        private readonly TaskCompletionSource<int> _pending = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private Memory<byte> _buffer;
+        private bool _started;
+        public override bool CanSeek => false;
+
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken token)
+            => ReadAsync(buffer.AsMemory(offset, count), token).AsTask();
+
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken token = default)
+        {
+            if (!_started)
+            {
+                _started = true;
+                return new(Encoding.UTF8.GetBytes(ErrorBody, buffer.Span));
+            }
+            _buffer = buffer;
+            return new(_pending.Task);
+        }
+
+        internal void Finish()
+        {
+            _buffer.Span.Clear();
+            _buffer = default;
+            _pending.TrySetResult(0);
+        }
+    }
+
+    [Test]
     public async Task CallerVetoLeavesTheRawDenialUntouched()
     {
         using var body = new TrackingStream(Encoding.UTF8.GetBytes(ErrorBody));

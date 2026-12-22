@@ -167,13 +167,34 @@ internal sealed class RetryBudget(TimeSpan duration) : IDisposable
         {
             return;
         }
+        const int maxBytes = 4 * 1024 * 1024;
+        int milliseconds = (int)Math.Min(50, slack / 2);
+        TimeSpan until = _elapsed.Elapsed + TimeSpan.FromMilliseconds(milliseconds);
         using var capture = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        capture.CancelAfter((int)Math.Min(50, slack / 2));
+        var stopped = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var registration = capture.Token.Register(() => stopped.TrySetResult(true));
+        capture.CancelAfter(milliseconds);
         using Stream source = _body;
-        _body = new MemoryStream();
+        byte[] chunk = new byte[16 * 1024];
+        _body = new MemoryStream(chunk.Length);
         try
         {
-            await source.CopyToAsync(_body, 81920, capture.Token).ConfigureAwait(false);
+            while (_body.Length < maxBytes && _elapsed.Elapsed < until && !capture.IsCancellationRequested)
+            {
+                int size = Math.Min(chunk.Length, maxBytes - (int)_body.Length);
+                Task<int> read = source.ReadAsync(chunk, 0, size, capture.Token);
+                if (!read.IsCompleted && await Task.WhenAny(read, stopped.Task).ConfigureAwait(false) != read)
+                {
+                    // A stream can ignore cancellation. Dispose it and leave only
+                    // this read with its own scratch buffer, never the retained body.
+                    _ = read.ContinueWith(t => { _ = t.Exception; }, CancellationToken.None,
+                        TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+                    break;
+                }
+                int count = await read.ConfigureAwait(false);
+                if (count == 0) break;
+                _body.Write(chunk, 0, count);
+            }
         }
         catch (Exception error) when (IsReadError(error))
         {
