@@ -1,5 +1,8 @@
 using System;
 using System.ClientModel.Primitives;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace OpenAI;
 
@@ -23,6 +26,28 @@ public partial class OpenAIRetryPolicy : ClientRetryPolicy
             throw new ArgumentOutOfRangeException(nameof(maxRetries));
         }
         MaxRetries = maxRetries;
+    }
+
+    // ClientPipeline puts the transport last, after client and request policies.
+    internal static PipelinePolicy[] BeforeDispatch(IReadOnlyList<PipelinePolicy> pipeline, PipelinePolicy policy)
+    {
+        var result = new PipelinePolicy[pipeline.Count + 1];
+        for (int i = 0; i < pipeline.Count - 1; i++)
+        {
+            result[i] = pipeline[i];
+        }
+        result[pipeline.Count - 1] = policy;
+        result[pipeline.Count] = pipeline[pipeline.Count - 1];
+        return result;
+    }
+
+    internal static void ThrowIfCanceled(CancellationToken token)
+    {
+        if (token.IsCancellationRequested)
+        {
+            // Match the cancellation exception raised by the pipeline transport.
+            throw new TaskCanceledException(Task.FromCanceled(token));
+        }
     }
 }
 

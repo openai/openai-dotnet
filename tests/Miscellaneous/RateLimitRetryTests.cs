@@ -1,0 +1,397 @@
+using NUnit.Framework;
+using OpenAI.Audio;
+using OpenAI.Chat;
+using OpenAI.Responses;
+using OpenAI.Tests.Utility;
+using System;
+using System.ClientModel;
+using System.ClientModel.Primitives;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
+using static OpenAI.Tests.Utility.RetryTestHandler;
+
+namespace OpenAI.Tests.Miscellaneous;
+
+[TestFixture(false)]
+[TestFixture(true)]
+public class RateLimitRetryTests(bool isAsync)
+{
+    [TestCase(1)]
+    [TestCase(2)]
+    public async Task DefaultPolicyStopsOnTheMarkedAttempt(int stopAt)
+    {
+        using var handler = new RetryTestHandler(n =>
+            n < stopAt ? Response(n, milliseconds: "1") : Response(n, directive: "false", milliseconds: "100", seconds: "1"));
+        using var http = new HttpClient(handler);
+
+        AssertDenial(await Assert.ThrowsAsync<ClientResultException>(() => Send(isAsync, Options(http))), stopAt);
+        Assert.That(handler.Requests, Has.Count.EqualTo(stopAt));
+    }
+
+    [TestCase("multipart")]
+    [TestCase("stream")]
+    [TestCase("get")]
+    public async Task DefaultPolicyStopsBeforeRetryingOtherOperations(string operation)
+    {
+        using var handler = new RetryTestHandler(n => Response(n, directive: "false", milliseconds: "1"));
+        using var http = new HttpClient(handler);
+        var client = new OpenAIClient(new ApiKeyCredential("test"), Options(http));
+
+        var error = await Assert.ThrowsAsync<ClientResultException>(async () =>
+        {
+            if (operation == "multipart")
+            {
+                using var audio = new MemoryStream([1, 2, 3]);
+                var audioClient = client.GetAudioClient("test-model");
+                if (isAsync) await audioClient.TranscribeAudioAsync(audio, "test.wav");
+                else audioClient.TranscribeAudio(audio, "test.wav");
+            }
+            else if (operation == "stream")
+            {
+                using BinaryContent body = BinaryContent.Create(BinaryData.FromString("""{"model":"test-model","input":"test","stream":true}"""));
+                var request = new RequestOptions { BufferResponse = false };
+                var responses = client.GetResponsesClient();
+                if (isAsync) await responses.CreateResponseAsync(body, request);
+                else responses.CreateResponse(body, request);
+            }
+            else
+            {
+                var models = client.GetOpenAIModelClient();
+                if (isAsync) await models.GetModelAsync("test-model");
+                else models.GetModel("test-model");
+            }
+        });
+
+        AssertDenial(error, 1);
+        Assert.That(handler.Requests, Has.Count.EqualTo(1));
+    }
+
+    [TestCase("stop")]
+    [TestCase("truncated")]
+    [TestCase("transient")]
+    public async Task StreamReconnectKeepsTheCurrentDenial(string scenario)
+    {
+        using var handler = new RetryTestHandler(n =>
+        {
+            if (n != 2) return EventStream(n);
+            var denial = Response(n, directive: scenario == "transient" ? null : "false", milliseconds: "1");
+            if (scenario == "truncated")
+            {
+                denial.Content = new StreamContent(new InterruptedStream("{"u8.ToArray()));
+            }
+            return denial;
+        });
+        using var http = new HttpClient(handler);
+        var client = new OpenAIClient(new ApiKeyCredential("test"), Options(http)).GetResponsesClient();
+        using var body = BinaryContent.Create(BinaryData.FromString("{}"));
+        var request = new RequestOptions { BufferResponse = false };
+        var result = isAsync ? await client.CreateResponseAsync(body, request) : client.CreateResponse(body, request);
+        using var response = result.GetRawResponse();
+        using var events = new MemoryStream();
+        async Task Read()
+        {
+            if (isAsync) await response.ContentStream.CopyToAsync(events);
+            else response.ContentStream.CopyTo(events);
+        }
+
+        if (scenario == "transient")
+        {
+            await Read();
+            Assert.That(handler.Requests, Has.Count.EqualTo(3));
+            Assert.That(BinaryData.FromBytes(events.ToArray()).ToString(), Does.Contain("data: last"));
+        }
+        else
+        {
+            var error = await Assert.ThrowsAsync<ClientResultException>(Read);
+            Assert.That(handler.Requests, Has.Count.EqualTo(2));
+            if (scenario == "truncated")
+            {
+                Assert.That(error.Status, Is.EqualTo(429));
+                Assert.That(error.GetRawResponse().Headers.TryGetValue("x-request-id", out string id), Is.True);
+                Assert.That(id, Is.EqualTo("req_2"));
+                Assert.That(error.InnerException, Is.InstanceOf<IOException>());
+            }
+            else
+            {
+                AssertDenial(error, 2);
+            }
+        }
+        Assert.That(BinaryData.FromBytes(events.ToArray()).ToString(), Does.Contain("data: first"));
+    }
+
+    [TestCase("25", "1", 25)]
+    [TestCase("0", "1", 0)]
+    [TestCase("0.5", "1", 1)]
+    [TestCase("not-a-delay", "2", 2000)]
+    [TestCase("\u00a01\u00a0", "90", 90000)]
+    [TestCase("1\0", "90", 90000)]
+    [TestCase("-1", "1.5", 1500)]
+    [TestCase(null, "90", 90000)]
+    [TestCase(null, "300", 300000)]
+    public async Task UsesServerDelayEvenWithAShorterNetworkTimeout(string ms, string seconds, int expectedMs)
+    {
+        using var handler = new RetryTestHandler(n => n == 1
+            ? Response(n, milliseconds: ms, seconds: seconds)
+            : Response(n, 200));
+        using var http = new HttpClient(handler);
+        var policy = new RecordingPolicy();
+        var options = Options(http, policy);
+        options.NetworkTimeout = TimeSpan.FromSeconds(10);
+
+        var result = await Send(isAsync, options);
+        Assert.That(result.GetRawResponse().Status, Is.EqualTo(200));
+        Assert.That(handler.Requests, Has.Count.EqualTo(2));
+        Assert.That(handler.Requests[1], Is.EqualTo(handler.Requests[0]));
+        TimeSpan[] expected = expectedMs == 0 ? [] : [TimeSpan.FromMilliseconds(expectedMs)];
+        Assert.That(policy.Waits, Is.EqualTo(expected));
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task BudgetCanExpireDuringRetryPreparation(bool buffered)
+    {
+        using var handler = new RetryTestHandler(n => n == 1 ? Response(n, milliseconds: "1") : Response(n, 200));
+        using var http = new HttpClient(handler);
+        var options = Options(http);
+        options.SetRetryBudget(TimeSpan.FromSeconds(1));
+        var request = new RequestOptions { BufferResponse = buffered, ErrorOptions = ClientErrorBehaviors.NoThrow };
+        int calls = 0;
+        request.AddPolicy(new TestPipelinePolicy(_ =>
+        {
+            // Called before and after each transport invocation.
+            if (++calls == 3) Thread.Sleep(1050);
+        }), PipelinePosition.BeforeTransport);
+
+        using var response = (await Send(isAsync, options, request)).GetRawResponse();
+        Assert.That(calls, Is.EqualTo(4));
+        Assert.That(handler.Requests, Has.Count.EqualTo(1));
+        Assert.That(response.Status, Is.EqualTo(429));
+        Assert.That(response.Headers.TryGetValue("x-request-id", out string id), Is.True);
+        Assert.That(id, Is.EqualTo("req_1"));
+        Assert.That((await response.BufferContentAsync()).ToString(), Is.EqualTo(ErrorBody));
+    }
+
+    [Test]
+    public async Task RequestDeadlineOverridesClientBudgetAndAllowsHttpDate()
+    {
+        var date = DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 3600);
+        using var handler = new RetryTestHandler(n => n == 1
+            ? Response(n, milliseconds: "NaN", seconds: date.ToString("R", CultureInfo.InvariantCulture))
+            : Response(n, 200));
+        using var http = new HttpClient(handler);
+        var policy = new RecordingPolicy();
+        var options = Options(http, policy);
+        options.SetRetryBudget(TimeSpan.FromSeconds(10));
+        var request = new RequestOptions();
+        request.SetRetryDeadline(date.AddMinutes(1));
+
+        var before = DateTimeOffset.UtcNow;
+        var result = await Send(isAsync, options, request);
+        var after = DateTimeOffset.UtcNow;
+
+        Assert.That(result.GetRawResponse().Status, Is.EqualTo(200));
+        Assert.That(policy.Waits, Has.Count.EqualTo(1));
+        Assert.That(policy.Waits[0], Is.InRange(date - after, date - before + TimeSpan.FromMilliseconds(1)));
+    }
+
+    [TestCase("90", true)]
+    [TestCase("301", false)]
+    [TestCase("99999999999999999999999999999999999999", false)]
+    [TestCase("99999999999999999999999999999999999999.5", false)]
+    public async Task UnaffordableWaitReturnsTheOriginalError(string seconds, bool deadline)
+    {
+        using var handler = new RetryTestHandler(n => Response(n, seconds: seconds));
+        using var http = new HttpClient(handler);
+        var policy = new RecordingPolicy();
+        var request = new RequestOptions();
+        if (deadline) request.SetRetryDeadline(DateTimeOffset.UtcNow.AddSeconds(10));
+
+        AssertDenial(await Assert.ThrowsAsync<ClientResultException>(() => Send(isAsync, Options(http, policy), request)), 1);
+        Assert.That(handler.Requests, Has.Count.EqualTo(1));
+        Assert.That(policy.Waits, Is.Empty);
+    }
+
+    [Test]
+    public async Task LateWakeLeavesUnbufferedErrorReadable()
+    {
+        using var handler = new RetryTestHandler(n => Response(n, milliseconds: "1"));
+        using var http = new HttpClient(handler);
+        var policy = new RecordingPolicy { OnWait = () => Thread.Sleep(250) };
+        var options = Options(http, policy);
+        options.SetRetryBudget(TimeSpan.FromMilliseconds(200));
+        var request = new RequestOptions { BufferResponse = false, ErrorOptions = ClientErrorBehaviors.NoThrow };
+
+        using PipelineResponse response = (await Send(isAsync, options, request)).GetRawResponse();
+        Assert.That(response.Status, Is.EqualTo(429));
+        Assert.That(handler.Requests, Has.Count.EqualTo(1));
+        Assert.That(response.BufferContent().ToString(), Is.EqualTo(ErrorBody));
+    }
+
+    [TestCase(null, null, "insufficient_quota")]
+    [TestCase("bad", "bad", "unknown_error")]
+    [TestCase("-3", "Wed, 10 Jan 2024 10:00:00 GMT", "resource_unavailable")]
+    public async Task UnmarkedLimitsCanRecoverWithBoundedBackoff(string ms, string seconds, string code)
+    {
+        using var handler = new RetryTestHandler(n =>
+        {
+            if (n == 8) return Response(n, 200);
+            var response = Response(n, milliseconds: ms, seconds: seconds,
+                body: ErrorBody.Replace("insufficient_quota", code));
+            response.Headers.Add("x-ratelimit-reset-requests", "1ms");
+            response.Headers.Add("x-ratelimit-reset-tokens", "1h");
+            return response;
+        });
+        using var http = new HttpClient(handler);
+        var policy = new RecordingPolicy(7);
+
+        var result = await Send(isAsync, Options(http, policy));
+        Assert.That(result.GetRawResponse().Status, Is.EqualTo(200));
+        Assert.That(policy.Waits, Has.Count.EqualTo(7));
+        for (int i = 0; i < policy.Waits.Count; i++)
+        {
+            double maximum = Math.Min(800 * (1 << i), 8000);
+            Assert.That(policy.Waits[i].TotalMilliseconds, Is.InRange(maximum * 0.75, maximum));
+        }
+    }
+
+    [TestCase(0)]
+    [TestCase(2)]
+    public async Task RetryLimitWinsOverExplicitTrue(int retries)
+    {
+        using var handler = new RetryTestHandler(n => Response(n, directive: "true", milliseconds: "6"));
+        using var http = new HttpClient(handler);
+        var policy = new RecordingPolicy(retries);
+
+        AssertDenial(await Assert.ThrowsAsync<ClientResultException>(() => Send(isAsync, Options(http, policy))), retries + 1);
+        Assert.That(handler.Requests, Has.Count.EqualTo(retries + 1));
+        Assert.That(policy.Waits, Has.Count.EqualTo(retries));
+    }
+
+    [Test]
+    public async Task ReadFailureOnAMarkedResponsePreservesTheException()
+    {
+        var failure = new IOException("Incomplete response");
+        using var handler = new RetryTestHandler(n => Response(n, directive: "false", milliseconds: "1"));
+        using var http = new HttpClient(handler);
+        var options = Options(http);
+        options.AddPolicy(new TestPipelinePolicy(message =>
+        {
+            if (message.Response?.Status == 429) throw failure;
+        }), PipelinePosition.PerTry);
+
+        var thrown = await Assert.ThrowsAsync<IOException>(() => Send(isAsync, options));
+        Assert.That(thrown, Is.SameAs(failure));
+        Assert.That(handler.Requests, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public async Task TransportFailureDoesNotReuseThePreviousResponse()
+    {
+        using var handler = new RetryTestHandler(n => n switch
+        {
+            1 => Response(n, milliseconds: "5", seconds: "90"),
+            2 => throw new HttpRequestException("Connection closed"),
+            _ => Response(n, directive: "false"),
+        });
+        using var http = new HttpClient(handler);
+        var policy = new RecordingPolicy();
+        var options = Options(http, policy);
+        options.SetRetryBudget(TimeSpan.FromSeconds(10));
+
+        AssertDenial(await Assert.ThrowsAsync<ClientResultException>(() => Send(isAsync, options)), 3);
+        Assert.That(handler.Requests, Has.Count.EqualTo(3));
+        Assert.That(policy.Waits, Is.EqualTo(new[] { TimeSpan.FromMilliseconds(5), TimeSpan.FromSeconds(1.6) }));
+    }
+
+    [Test]
+    public async Task CallerPolicyRetainsItsOwnRetryDecision()
+    {
+        using var handler = new RetryTestHandler(n => n == 1 ? Response(n, directive: "false") : Response(n, 200));
+        using var http = new HttpClient(handler);
+        var options = Options(http, new ClientRetryPolicy(1));
+        options.SetRetryBudget(TimeSpan.Zero);
+
+        var result = await Send(isAsync, options);
+        Assert.That(result.GetRawResponse().Status, Is.EqualTo(200));
+        Assert.That(handler.Requests, Has.Count.EqualTo(2));
+    }
+
+    [Test]
+    public async Task NonSeekableMultipartIsNotReplayed()
+    {
+        using var handler = new RetryTestHandler(n => Response(n, directive: "true", milliseconds: "5"));
+        using var http = new HttpClient(handler);
+        using var audio = new TrackingStream([1, 2, 3]);
+        var client = new AudioClient("test-model", new ApiKeyCredential("test"), Options(http));
+
+        AssertDenial(await Assert.ThrowsAsync<ClientResultException>(async () =>
+        {
+            if (isAsync) await client.TranscribeAudioAsync(audio, "test.wav");
+            else client.TranscribeAudio(audio, "test.wav");
+        }), 1);
+        Assert.That(handler.Requests, Has.Count.EqualTo(1));
+    }
+
+    [TestCase(503, "false", 2)]
+    [TestCase(404, "true", 1)]
+    public async Task OtherStatusesKeepTheirClassification(int status, string directive, int sends)
+    {
+        using var handler = new RetryTestHandler(n => n == 1 ? Response(n, status, directive) : Response(n, 200));
+        using var http = new HttpClient(handler);
+        var result = await Send(isAsync, Options(http, new RecordingPolicy()),
+            new RequestOptions { ErrorOptions = ClientErrorBehaviors.NoThrow });
+
+        Assert.That(handler.Requests, Has.Count.EqualTo(sends));
+        Assert.That(result.GetRawResponse().Status, Is.EqualTo(sends == 1 ? status : 200));
+    }
+
+    [TestCase("false")]
+    [TestCase("true")]
+    public async Task ConflictingOrRepeatedDirectivesAreIgnored(string duplicate)
+    {
+        using var handler = new RetryTestHandler(n =>
+        {
+            if (n > 1) return Response(n, 200);
+            var response = Response(n, directive: "false", milliseconds: "0");
+            response.Content.Headers.Add("X-Should-Retry", duplicate);
+            return response;
+        });
+        using var http = new HttpClient(handler);
+
+        var result = await Send(isAsync, Options(http));
+        Assert.That(result.GetRawResponse().Status, Is.EqualTo(200));
+        Assert.That(handler.Requests, Has.Count.EqualTo(2));
+    }
+
+    private static void AssertDenial(ClientResultException error, int attempt)
+    {
+        Assert.That(error.Status, Is.EqualTo(429));
+        Assert.That(error.Message, Does.Contain("insufficient_quota").And.Contain("Limit reached"));
+        Assert.That(error.GetRawResponse().Content.ToString(), Is.EqualTo(ErrorBody));
+        Assert.That(error.GetRawResponse().Headers.TryGetValue("x-request-id", out string id), Is.True);
+        Assert.That(id, Is.EqualTo($"req_{attempt}"));
+    }
+
+    private sealed class RecordingPolicy(int maxRetries = 3) : OpenAIRetryPolicy(maxRetries)
+    {
+        public List<TimeSpan> Waits { get; } = [];
+
+        public Action OnWait { get; init; }
+
+        protected override void Wait(TimeSpan time, CancellationToken cancellationToken)
+        {
+            Waits.Add(time);
+            OnWait?.Invoke();
+        }
+
+        protected override Task WaitAsync(TimeSpan time, CancellationToken cancellationToken)
+        {
+            Wait(time, cancellationToken);
+            return Task.CompletedTask;
+        }
+    }
+}

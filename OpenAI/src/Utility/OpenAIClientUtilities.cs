@@ -36,6 +36,7 @@ internal static class OpenAIClientUtilities
             options = options.Clone();
             int maxRetries = (options.RetryPolicy as OpenAIRetryPolicy)?.MaxRetries ?? OpenAIRetryPolicy.DefaultMaxRetries;
             options.RetryPolicy = new OpenAIRetryPolicy(maxRetries, options.ClientLoggingOptions);
+            options.AddPolicy(new StreamReconnectPolicy(), PipelinePosition.PerCall);
         }
 
         return ClientPipeline.Create(

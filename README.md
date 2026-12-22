@@ -922,6 +922,16 @@ By default, the client classes will automatically retry the following errors up 
 - 503 Service Unavailable
 - 504 Gateway Timeout
 
+For HTTP 429, a single `x-should-retry: false` header stops retries even when the response includes a delay. The client preserves the original error and request ID. It does not decide whether to retry based on the error code or message.
+
+Otherwise, the client prefers `retry-after-ms`, then `retry-after` in seconds or as an HTTP date. If neither is valid, it uses exponential backoff with jitter, capped at eight seconds. By default, the client accepts server delays of up to five minutes. It returns the error if the delay is longer or if it cannot determine the request body's length. This includes multipart uploads from non-seekable streams.
+
+To limit how long the client can keep retrying 429 errors, call `options.SetRetryBudget(TimeSpan.FromSeconds(10))` on your client options. Each HTTP call gets a new budget. On methods that take `RequestOptions`, call `request.SetRetryDeadline(deadline)` with a `DateTimeOffset` to override the client budget. An explicit budget can allow longer server delays. If a wait would use up the remaining time, the client returns the 429 without waiting or retrying early.
+
+Use a cancellation token to interrupt an ongoing request or wait. The SDK cannot infer a deadline from the token. `NetworkTimeout` applies separately to each attempt.
+
+Set `options.RetryPolicy = new OpenAIRetryPolicy(maxRetries: 0)` to disable automatic retries. Other retry policies define their own behavior. If a stream resumes and the reconnect ends with a 429, reading the stream raises a `ClientResultException` with the response from the failed reconnect.
+
 ### Observability
 
 OpenAI .NET library supports experimental distributed tracing and metrics with OpenTelemetry. Check out [Observability with OpenTelemetry](./docs/Observability.md) for more details.
