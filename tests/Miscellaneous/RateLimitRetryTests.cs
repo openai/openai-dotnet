@@ -457,7 +457,8 @@ public class RateLimitRetryTests(bool isAsync)
     public async Task PreparationFailureAfterDeadlineKeepsTheLastDenial(string scenario)
     {
         using var abort = new CancellationTokenSource();
-        using var handler = new RetryTestHandler(n => Response(n, milliseconds: "1"));
+        // Expire during preparation, without a timer that could resume after the deadline.
+        using var handler = new RetryTestHandler(n => Response(n, milliseconds: "0"));
         using var http = new HttpClient(handler);
         var options = Options(http, new OpenAIRetryPolicy(scenario == "permanent" ? 3 : 1));
         options.SetRetryBudget(TimeSpan.FromSeconds(1));
@@ -485,6 +486,7 @@ public class RateLimitRetryTests(bool isAsync)
         {
             AssertDenial(await Assert.ThrowsAsync<ClientResultException>(() => Send(isAsync, options, request)), 1);
         }
+        Assert.That(calls, Is.EqualTo(3)); // Entered preparation for the second attempt.
         Assert.That(handler.Requests, Has.Count.EqualTo(1));
     }
 
