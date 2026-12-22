@@ -64,10 +64,10 @@ public static class RetryBudgetExtensions
                     ProcessNext(message, guarded, currentIndex);
                 }
             }
-            catch (Exception error) when (budget.IsTerminalReadFailure(message, error))
+            catch (Exception error) when (budget.IsTerminalReadFailure(message, error) && !StreamState.IsReconnect(message))
             {
                 // The base retry loop rethrows a failed read even when the response
-                // rules out retrying. Keep the denial and the transport exception.
+                // rules out retrying. StreamReconnectPolicy handles this for a resumed stream.
                 budget.KeepReadFailure(message, error);
             }
         }

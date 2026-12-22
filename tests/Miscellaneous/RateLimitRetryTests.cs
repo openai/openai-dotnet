@@ -73,6 +73,7 @@ public class RateLimitRetryTests(bool isAsync)
 
     [TestCase("stop")]
     [TestCase("truncated")]
+    [TestCase("buffered-truncated")]
     [TestCase("derived-policy")]
     [TestCase("transient")]
     public async Task StreamReconnectKeepsTheCurrentDenial(string scenario)
@@ -81,7 +82,7 @@ public class RateLimitRetryTests(bool isAsync)
         {
             if (n != 2) return EventStream(n);
             var denial = Response(n, directive: scenario == "transient" ? null : "false", milliseconds: "1");
-            if (scenario == "truncated")
+            if (scenario is "truncated" or "buffered-truncated")
             {
                 denial.Content = new StreamContent(new InterruptedStream("{"u8.ToArray()));
             }
@@ -92,6 +93,12 @@ public class RateLimitRetryTests(bool isAsync)
         var client = new OpenAIClient(new ApiKeyCredential("test"), options).GetResponsesClient();
         using var body = BinaryContent.Create(BinaryData.FromString("{}"));
         var request = new RequestOptions { BufferResponse = false };
+        if (scenario == "buffered-truncated")
+        {
+            request.SetRetryDeadline(DateTimeOffset.UtcNow.AddMinutes(1));
+            request.AddPolicy(new TestPipelinePolicy(message =>
+                message.BufferResponse = message.Request.Headers.TryGetValue("Last-Event-ID", out _)), PipelinePosition.BeforeTransport);
+        }
         var result = isAsync ? await client.CreateResponseAsync(body, request) : client.CreateResponse(body, request);
         using var response = result.GetRawResponse();
         using var events = new MemoryStream();
@@ -111,7 +118,7 @@ public class RateLimitRetryTests(bool isAsync)
         {
             var error = await Assert.ThrowsAsync<ClientResultException>(Read);
             Assert.That(handler.Requests, Has.Count.EqualTo(2));
-            if (scenario == "truncated")
+            if (scenario is "truncated" or "buffered-truncated")
             {
                 Assert.That(error.Status, Is.EqualTo(429));
                 Assert.That(error.GetRawResponse().Headers.TryGetValue("x-request-id", out string id), Is.True);
