@@ -458,13 +458,84 @@ public class RateLimitRetryTests(bool isAsync)
         Assert.That(policy.Waits, Has.Count.EqualTo(retries));
     }
 
+    [TestCase("chat", true, false, false)]
+    [TestCase("chat", true, true, true)]
+    [TestCase("chat", false, false, true)]
+    [TestCase("responses", false, true, false)]
+    [TestCase("responses", true, false, true)]
+    [TestCase("responses", false, false, false)]
+    public async Task BudgetedRefusalKeepsTheResponseWhenTheErrorBodyIsInterrupted(string api, bool buffered, bool noThrow, bool marked)
+    {
+        using var handler = new RetryTestHandler(n =>
+        {
+            var response = ResponseWithStream(n, new InterruptedStream("{"u8.ToArray()), "90");
+            if (marked) response.Headers.Add("x-should-retry", "false");
+            return response;
+        });
+        using var http = new HttpClient(handler);
+        var options = Options(http);
+        options.SetRetryBudget(TimeSpan.FromSeconds(10));
+        var request = new RequestOptions { BufferResponse = buffered };
+        async Task<ClientResult> SendRequest()
+        {
+            if (api == "chat") return await Send(isAsync, options, request);
+            var client = new OpenAIClient(new ApiKeyCredential("test"), options).GetResponsesClient();
+            using var content = BinaryContent.Create(BinaryData.FromString("{}"));
+            return isAsync ? await client.CreateResponseAsync(content, request) : client.CreateResponse(content, request);
+        }
+        PipelineResponse denial;
+        if (noThrow)
+        {
+            request.ErrorOptions = ClientErrorBehaviors.NoThrow;
+            denial = (await SendRequest()).GetRawResponse();
+        }
+        else
+        {
+            var error = await Assert.ThrowsAsync<ClientResultException>(() => SendRequest());
+            Assert.That(error.InnerException, Is.InstanceOf<IOException>());
+            denial = error.GetRawResponse();
+        }
+        using (denial)
+        {
+            Assert.That(denial.Status, Is.EqualTo(429));
+            Assert.That(denial.Headers.TryGetValue("x-request-id", out string id), Is.True);
+            Assert.That(id, Is.EqualTo("req_1"));
+            if (buffered) Assert.That(denial.Content.ToMemory().Length, Is.Zero);
+        }
+        Assert.That(handler.Requests, Has.Count.EqualTo(1));
+    }
+
     [Test]
-    public async Task ReadFailureOnAMarkedResponsePreservesTheException()
+    public async Task InterruptedDenialKeepsEarlierTransportFailures()
+    {
+        var failed = new IOException("First send failed");
+        using var handler = new RetryTestHandler(n => n == 1
+            ? throw failed
+            : ResponseWithStream(n, new InterruptedStream("{"u8.ToArray()), "90"));
+        using var http = new HttpClient(handler);
+        var options = Options(http, new RecordingPolicy());
+        options.SetRetryBudget(TimeSpan.FromSeconds(10));
+
+        var error = await Assert.ThrowsAsync<ClientResultException>(() => Send(isAsync, options));
+        Assert.That(error.Status, Is.EqualTo(429));
+        Assert.That(error.GetRawResponse().Headers.TryGetValue("x-request-id", out string id), Is.True);
+        Assert.That(id, Is.EqualTo("req_2"));
+        var history = (AggregateException)error.InnerException;
+        Assert.That(history.InnerExceptions, Has.Count.EqualTo(2));
+        Assert.That(history.InnerExceptions[0], Is.SameAs(failed));
+        Assert.That(history.InnerExceptions[1], Is.InstanceOf<IOException>());
+        Assert.That(handler.Requests, Has.Count.EqualTo(2));
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task ReadFailureOnAMarkedResponsePreservesTheException(bool budgeted)
     {
         var failure = new IOException("Incomplete response");
         using var handler = new RetryTestHandler(n => Response(n, directive: "false", milliseconds: "1"));
         using var http = new HttpClient(handler);
         var options = Options(http);
+        if (budgeted) options.SetRetryBudget(TimeSpan.FromSeconds(10));
         options.AddPolicy(new TestPipelinePolicy(message =>
         {
             if (message.Response?.Status == 429) throw failure;

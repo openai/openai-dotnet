@@ -57,13 +57,13 @@ internal static partial class ClientPipelineExtensions
 
     private static string TryBufferResponseAndCreateError(PipelineMessage message)
     {
-        message.Response.BufferContent();
+        RetryBudget.BufferErrorAsync(message, isAsync: false).GetAwaiter().GetResult();
         return TryCreateErrorMessageFromResponse(message.Response);
     }
 
     private static async Task<string> TryBufferResponseAndCreateErrorAsync(PipelineMessage message)
     {
-        await message.Response.BufferContentAsync().ConfigureAwait(false);
+        await RetryBudget.BufferErrorAsync(message, isAsync: true).ConfigureAwait(false);
         return TryCreateErrorMessageFromResponse(message.Response);
     }
 

@@ -1,4 +1,5 @@
 using System;
+using System.ClientModel;
 using System.ClientModel.Primitives;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -42,17 +43,33 @@ public static class RetryBudgetExtensions
     private sealed class BudgetPolicy(Func<TimeSpan> duration) : PipelinePolicy
     {
         public override void Process(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
-        {
-            using var budget = new RetryBudget(duration());
-            message.SetProperty(typeof(RetryBudget), budget);
-            ProcessNext(message, OpenAIRetryPolicy.BeforeDispatch(pipeline, RetryBudget.BeforeTransport), currentIndex);
-        }
+            => Run(message, pipeline, currentIndex, isAsync: false).GetAwaiter().GetResult();
 
-        public override async ValueTask ProcessAsync(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
+        public override ValueTask ProcessAsync(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
+            => Run(message, pipeline, currentIndex, isAsync: true);
+
+        private async ValueTask Run(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex, bool isAsync)
         {
             using var budget = new RetryBudget(duration());
             message.SetProperty(typeof(RetryBudget), budget);
-            await ProcessNextAsync(message, OpenAIRetryPolicy.BeforeDispatch(pipeline, RetryBudget.BeforeTransport), currentIndex).ConfigureAwait(false);
+            var guarded = OpenAIRetryPolicy.BeforeDispatch(pipeline, RetryBudget.BeforeTransport);
+            try
+            {
+                if (isAsync)
+                {
+                    await ProcessNextAsync(message, guarded, currentIndex).ConfigureAwait(false);
+                }
+                else
+                {
+                    ProcessNext(message, guarded, currentIndex);
+                }
+            }
+            catch (Exception error) when (budget.IsTerminalReadFailure(message, error))
+            {
+                // The base retry loop rethrows a failed read even when the response
+                // rules out retrying. Keep the denial and the transport exception.
+                budget.KeepReadFailure(message, error);
+            }
         }
     }
 }
@@ -70,6 +87,60 @@ internal sealed class RetryBudget(TimeSpan duration) : IDisposable
     internal TimeSpan Remaining => duration - _elapsed.Elapsed;
     internal bool SkipRetry { get; set; }
     internal bool HasPendingRetry => _denial is not null;
+    private Exception ReadFailure { get; set; }
+
+    private static RetryBudget ForDenial(PipelineMessage message)
+        => message.Response?.Status == 429
+            && RetryDecision.Get(message)?.StopReason is "non_retryable" or "retry_delay_exceeded"
+            && message.TryGetProperty(typeof(RetryBudget), out object budget) ? budget as RetryBudget : null;
+
+    private static bool IsReadError(Exception error)
+        => error is IOException or HttpRequestException or OperationCanceledException;
+
+    internal bool IsTerminalReadFailure(PipelineMessage message, Exception error)
+        => ReadFailure is not null && ForDenial(message) == this &&
+            (error == ReadFailure || (error is AggregateException aggregate
+                && aggregate.InnerExceptions.Count > 0 && aggregate.InnerExceptions[aggregate.InnerExceptions.Count - 1] == ReadFailure));
+
+    internal void KeepReadFailure(PipelineMessage message, Exception error)
+    {
+        OpenAIRetryPolicy.ThrowIfCanceled(message.CancellationToken);
+        ReadFailure = error;
+        // A failed BufferContent does not expose the bytes it already consumed.
+        // Keep a readable response without attempting to read the broken stream again.
+        message.Response.ContentStream?.Dispose();
+        message.Response.ContentStream = Stream.Null;
+        message.Response.BufferContent();
+    }
+
+    internal static async ValueTask BufferErrorAsync(PipelineMessage message, bool isAsync)
+    {
+        RetryBudget budget = ForDenial(message);
+        if (budget?.ReadFailure is null)
+        {
+            CancellationToken token = budget is null ? default : message.CancellationToken;
+            try
+            {
+                // A cancellable HttpClient read must be asynchronous.
+                if (isAsync || token.CanBeCanceled)
+                {
+                    await message.Response.BufferContentAsync(token).ConfigureAwait(false);
+                }
+                else
+                {
+                    message.Response.BufferContent(token);
+                }
+            }
+            catch (Exception error) when (budget is not null && IsReadError(error))
+            {
+                budget.KeepReadFailure(message, error);
+            }
+        }
+        if (budget?.ReadFailure is Exception failure)
+        {
+            throw new ClientResultException("HTTP 429. Could not read the complete error response.", message.Response, failure);
+        }
+    }
 
     // Keep the original response available until the retry reaches transport.
     internal void PrepareRetry(PipelineMessage message)
@@ -104,7 +175,7 @@ internal sealed class RetryBudget(TimeSpan duration) : IDisposable
         {
             await source.CopyToAsync(_body, 81920, capture.Token).ConfigureAwait(false);
         }
-        catch (Exception error) when (error is OperationCanceledException or IOException or HttpRequestException)
+        catch (Exception error) when (IsReadError(error))
         {
             // A truncated response must not replace the 429 or prevent a retry.
         }
@@ -141,6 +212,11 @@ internal sealed class RetryBudget(TimeSpan duration) : IDisposable
             {
                 return;
             }
+            PipelineResponse previous = message.Response;
+            if (dispatch && budget is not null)
+            {
+                budget.ReadFailure = null;
+            }
             try
             {
                 if (isAsync)
@@ -162,6 +238,15 @@ internal sealed class RetryBudget(TimeSpan duration) : IDisposable
                     throw;
                 }
             }
+            catch (Exception error) when (dispatch && budget is not null && message.BufferResponse
+                && message.Response is { Status: 429, IsError: true } && !ReferenceEquals(previous, message.Response)
+                && pipeline[pipeline.Count - 1] is HttpClientPipelineTransport && IsReadError(error))
+            {
+                // Track only failures from this transport, not caller policies that
+                // throw after the response arrives. Let the retry loop classify them.
+                budget.ReadFailure = error;
+                throw;
+            }
         }
     }
 
@@ -171,13 +256,14 @@ internal sealed class RetryBudget(TimeSpan duration) : IDisposable
         {
             return true;
         }
-        OpenAIRetryPolicy.ThrowIfCanceled(message.CancellationToken);
         if (SkipRetry || Remaining <= TimeSpan.Zero)
         {
             Dispose();
             message.SetProperty(typeof(RetryDecision), new RetryDecision { StopReason = "retry_delay_exceeded" });
+            OpenAIRetryPolicy.ThrowIfCanceled(message.CancellationToken);
             return false;
         }
+        OpenAIRetryPolicy.ThrowIfCanceled(message.CancellationToken);
         if (dispatch)
         {
             _body?.Dispose();
