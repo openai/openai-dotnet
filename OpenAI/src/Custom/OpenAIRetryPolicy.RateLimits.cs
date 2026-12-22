@@ -35,7 +35,7 @@ public partial class OpenAIRetryPolicy
         // An async timer can wake early. Complete a required server wait before
         // starting another attempt, using the same cancellation and wait hooks.
         if (!IsCustomPolicy && RetryDecision.Get(message) is RateLimitDecision { ServerDelay: not null, StopReason: null } decision
-            && (!IsImplicitPolicy || decision.Budget is not null))
+            && (!IsImplicitPolicy || decision.Budget is not null || decision.FullNumericWait))
         {
             TimeSpan remaining;
             while ((remaining = decision.WaitShortfall()) > TimeSpan.Zero)
@@ -151,6 +151,10 @@ public partial class OpenAIRetryPolicy
         internal TimeSpan RemainingDelay => RetryAt is DateTimeOffset date
             ? TimeSpan.FromMilliseconds(Math.Max(0, Math.Ceiling((date - DateTimeOffset.UtcNow).TotalMilliseconds)))
             : Delay;
+
+        // A default wait can be shorter than the preferred header or use pipeline backoff.
+        internal bool FullNumericWait => RetryAt is null && DelaySource != "backoff"
+            && ServerDelay > TimeSpan.Zero && Delay >= ServerDelay;
 
         private long _waitStart;
 

@@ -21,25 +21,26 @@ namespace OpenAI.Tests.Miscellaneous;
 [TestFixture(true)]
 public class RateLimitRetryTests(bool isAsync)
 {
-    [TestCase(true)]
-    [TestCase(false)]
+    [TestCase("default")]
+    [TestCase("policy")]
+    [TestCase("budget")]
     [Repeat(32)]
-    public async Task FullServerDelaySurvivesAnEarlyTimerWake(bool budgeted)
+    public async Task FullServerDelaySurvivesAnEarlyTimerWake(string setting)
     {
         var clock = new System.Diagnostics.Stopwatch();
         using var handler = new RetryTestHandler(n =>
         {
             if (n == 1)
             {
-                var denial = Response(n, milliseconds: "1");
+                var denial = Response(n, milliseconds: "1", seconds: setting == "default" ? "1" : null);
                 clock.Start();
                 return denial;
             }
             return clock.ElapsedMilliseconds >= 1 ? Response(n, 200) : Response(n, directive: "false");
         });
         using var http = new HttpClient(handler);
-        var options = Options(http, budgeted ? null : new OpenAIRetryPolicy(1));
-        if (budgeted) options.SetRetryBudget(TimeSpan.FromSeconds(10));
+        var options = Options(http, setting == "policy" ? new OpenAIRetryPolicy(1) : null);
+        if (setting == "budget") options.SetRetryBudget(TimeSpan.FromSeconds(10));
 
         using var response = (await Send(isAsync, options)).GetRawResponse();
         Assert.That(response.Status, Is.EqualTo(200));
