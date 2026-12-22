@@ -928,9 +928,9 @@ The client skips retries if it cannot determine the request body's length. This 
 
 #### Choose how long to wait
 
-If you leave the retry policy and budget unset, the client preserves the wait from `System.ClientModel`. It uses `retry-after` in whole seconds or as an HTTP date. This wait can exceed five minutes. It also uses `retry-after-ms` or fractional seconds if they shorten the wait.
+If you leave the retry policy and budget unset, the client preserves the wait from `System.ClientModel`. It accepts the same `retry-after` values as the pipeline, including whole seconds, HTTP dates and some other formats such as `+1` or an ISO timestamp. This wait can exceed five minutes. It also uses `retry-after-ms` or fractional seconds if they shorten the wait.
 
-By default, `System.ClientModel` retries immediately without a valid whole-second or HTTP-date delay. A millisecond hint alone does not extend that wait. Setting `ClientLoggingOptions.EnableLogging` or `LoggerFactory` selects a policy with backoff.
+By default, `System.ClientModel` retries immediately when it cannot parse the delay. A millisecond hint alone does not extend that wait. Setting `ClientLoggingOptions.EnableLogging` or `LoggerFactory` selects a policy with exponential backoff. Even an explicit `EnableLogging = false` selects that policy.
 
 To require the full preferred wait, set an explicit `OpenAIRetryPolicy`, a retry budget or a deadline. These settings prefer `retry-after-ms`, then `retry-after` in seconds or as an HTTP date. If neither is valid, they use exponential backoff with jitter, capped at eight seconds.
 
@@ -949,7 +949,7 @@ The SDK returns the 429 if the chosen delay exceeds the timer limit of 2,147,483
 
 Once it accepts a retry, the SDK releases the unbuffered 429 response stream before waiting. With a budget or deadline, it first saves up to 4 MiB from a non-seekable stream by default. To save up to 8 MiB, use `options.SetRetryBudget(TimeSpan.FromSeconds(10), maxSavedErrorBytes: 8 * 1024 * 1024)`. A request inherits the client limit unless you pass `maxSavedErrorBytes` to `request.SetRetryDeadline`. Zero skips the copy. Negative limits are invalid.
 
-The copy stops after 50 ms or half the time left after the planned wait, whichever is shorter. If time runs out before the next send, the response keeps its status, request ID and any bytes saved. The body can be incomplete, so an error code may be unavailable. A custom stream must return control from `ReadAsync` and `Dispose` for cancellation and time limits to work.
+The SDK sets the copy timer to 50 ms or half the time left after the planned wait, whichever is shorter. Scheduling delays can extend the elapsed time. If time runs out before the next send, the response keeps its status, request ID and any bytes saved. The body can be incomplete, so an error code may be unavailable. A custom stream must return control from `ReadAsync` and `Dispose` for cancellation and time limits to work.
 
 The byte limit applies only to this copy. If the server says to stop or the delay won't fit, the client leaves a readable error body intact. With a budget or deadline, if reading that error fails, `ClientResultException` keeps the 429 response and includes the read failure in `InnerException`. The body can be empty.
 

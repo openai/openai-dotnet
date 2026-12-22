@@ -126,7 +126,7 @@ public partial class OpenAIRetryPolicy
             }
         }
         return RetryDecision.Get(message)?.BeforeWait() ?? (ImmediateBackoff
-            ? StandardRetryAfter(message.Response, DateTimeOffset.UtcNow, out _) ?? TimeSpan.Zero
+            ? PipelineRetryAfter(message.Response, DateTimeOffset.UtcNow, out _) ?? TimeSpan.Zero
             : base.GetNextDelay(message, tryCount));
     }
 
@@ -162,13 +162,14 @@ public partial class OpenAIRetryPolicy
     // didn't recognize. Preserve the preferred server hint for observers.
     private void PreserveUnconfiguredWait(PipelineMessage message, RateLimitDecision decision, int tryCount, DateTimeOffset now)
     {
-        TimeSpan? standard = StandardRetryAfter(message.Response, now, out DateTimeOffset? date);
+        TimeSpan? standard = PipelineRetryAfter(message.Response, now, out DateTimeOffset? date);
         TimeSpan legacy = ImmediateBackoff ? standard ?? TimeSpan.Zero : base.GetNextDelay(message, tryCount);
         // Standard hints retain the pipeline's backoff floor. Millisecond
         // and fractional hints can shorten the wait.
-        bool conventional = standard.HasValue && decision.DelaySource == "retry-after";
-        if (conventional ? legacy > decision.Delay : legacy < decision.Delay)
+        bool conventional = standard == decision.ServerDelay && decision.DelaySource == "retry-after";
+        if (decision.ServerDelay is null || (conventional ? legacy > decision.Delay : legacy < decision.Delay))
         {
+            decision.ServerDelay ??= standard;
             decision.Delay = legacy;
             bool fromHeader = legacy <= standard;
             decision.DelaySource = fromHeader ? "retry-after" : "backoff";
@@ -192,14 +193,15 @@ public partial class OpenAIRetryPolicy
         decision.ServerDelay = GetServerDelay(headers, now, out string source, out DateTimeOffset? retryAt);
         decision.RetryAt = retryAt;
         decision.DelaySource = source;
-        if (decision.ServerDelay is TimeSpan delay)
+        decision.Delay = decision.ServerDelay.GetValueOrDefault();
+        bool unconfigured = IsImplicitPolicy && decision.Budget is null;
+        if (unconfigured)
         {
-            decision.Delay = delay;
-            if (IsImplicitPolicy && decision.Budget is null)
-            {
-                PreserveUnconfiguredWait(message, decision, attempts + 1, now);
-            }
+            PreserveUnconfiguredWait(message, decision, attempts + 1, now);
+        }
 
+        if (decision.ServerDelay.HasValue)
+        {
             // Both synchronous and asynchronous timers use whole milliseconds.
             // Round up so a fractional delay is never shortened.
             if (decision.Delay.TotalMilliseconds > int.MaxValue)
@@ -209,7 +211,7 @@ public partial class OpenAIRetryPolicy
             }
             decision.Delay = TimeSpan.FromMilliseconds(Math.Ceiling(decision.Delay.TotalMilliseconds));
         }
-        else if (!ImmediateBackoff || decision.Budget is not null)
+        else if (!unconfigured)
         {
             double milliseconds = Math.Min(800 * (1 << Math.Min(attempts, 4)), 8000);
             lock (s_random)

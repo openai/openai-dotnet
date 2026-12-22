@@ -526,15 +526,34 @@ public class RateLimitRetryTests(bool isAsync)
         }
     }
 
-    [Test]
-    public async Task DefaultWithLoggingOptionsKeepsTheBackoffFloorForWholeSeconds()
+    [TestCase(429)]
+    [TestCase(503)]
+    public async Task DefaultKeepsDelaysAcceptedByThePipeline(int status)
     {
         var elapsed = new System.Diagnostics.Stopwatch();
         using var handler = new RetryTestHandler(n =>
         {
             if (n == 1) elapsed.Start();
-            return n >= 4 && elapsed.Elapsed >= TimeSpan.FromSeconds(4)
-                ? Response(n, 200) : Response(n, seconds: "1");
+            string hint = status == 429 ? "+1" : DateTimeOffset.UtcNow.AddSeconds(1).ToString("O");
+            return elapsed.ElapsedMilliseconds >= 700 ? Response(n, 200) : Response(n, status, seconds: hint);
+        });
+        using var http = new HttpClient(handler);
+
+        using var response = (await Send(isAsync, Options(http))).GetRawResponse();
+        Assert.That(response.Status, Is.EqualTo(200));
+        Assert.That(handler.Requests, Has.Count.EqualTo(2));
+    }
+
+    [TestCase("1", 4000)]
+    [TestCase(null, 5500)]
+    public async Task DefaultWithLoggingOptionsKeepsThePipelineBackoff(string seconds, int availableAfterMs)
+    {
+        var elapsed = new System.Diagnostics.Stopwatch();
+        using var handler = new RetryTestHandler(n =>
+        {
+            if (n == 1) elapsed.Start();
+            return n >= 4 && elapsed.ElapsedMilliseconds >= availableAfterMs
+                ? Response(n, 200) : Response(n, seconds: seconds);
         });
         using var http = new HttpClient(handler);
         var options = Options(http);
