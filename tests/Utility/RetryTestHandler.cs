@@ -34,6 +34,13 @@ internal sealed class RetryTestHandler(Func<int, HttpResponseMessage> respond) :
         return response;
     }
 
+    internal static HttpResponseMessage Redirect(int attempt)
+    {
+        var response = Response(attempt, 307);
+        response.Headers.Location = new Uri("/v1/next", UriKind.Relative);
+        return response;
+    }
+
     internal static HttpResponseMessage EventStream(int attempt)
     {
         var response = Response(attempt, 200, body: "data: last\n\n");

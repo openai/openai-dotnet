@@ -852,10 +852,13 @@ public class RateLimitRetryTests(bool isAsync)
     [TestCase("responses", false, true, false)]
     [TestCase("responses", true, false, true)]
     [TestCase("responses", false, false, false)]
+    [TestCase("redirect", false, false, true)]
     public async Task BudgetedRefusalKeepsTheResponseWhenTheErrorBodyIsInterrupted(string api, bool buffered, bool noThrow, bool marked)
     {
+        int attempt = api == "redirect" ? 2 : 1;
         using var handler = new RetryTestHandler(n =>
         {
+            if (n < attempt) return Redirect(n);
             var response = ResponseWithStream(n, new InterruptedStream("{"u8.ToArray()), "90");
             if (marked) response.Headers.Add("x-should-retry", "false");
             return response;
@@ -887,10 +890,36 @@ public class RateLimitRetryTests(bool isAsync)
         {
             Assert.That(denial.Status, Is.EqualTo(429));
             Assert.That(denial.Headers.TryGetValue("x-request-id", out string id), Is.True);
-            Assert.That(id, Is.EqualTo("req_1"));
+            Assert.That(id, Is.EqualTo($"req_{attempt}"));
             if (buffered) Assert.That(denial.Content.ToMemory().Length, Is.Zero);
         }
-        Assert.That(handler.Requests, Has.Count.EqualTo(1));
+        Assert.That(handler.Requests, Has.Count.EqualTo(attempt));
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task InitialStreamRedirectKeepsTheOriginalTimeLimit(bool requestOverride)
+    {
+        using var handler = new RetryTestHandler(n =>
+        {
+            if (n != 1) return n == 2 ? Response(n, milliseconds: "950") : EventStream(n);
+            Thread.Sleep(100);
+            return Redirect(n);
+        });
+        using var http = new HttpClient(handler);
+        var policy = new RecordingPolicy();
+        var options = Options(http, policy);
+        options.SetRetryBudget(TimeSpan.FromSeconds(1));
+        var request = new RequestOptions { BufferResponse = false, ErrorOptions = ClientErrorBehaviors.NoThrow };
+        if (requestOverride) request.SetRetryDeadline(DateTimeOffset.UtcNow.AddSeconds(10));
+        var client = new OpenAIClient(new ApiKeyCredential("test"), options).GetResponsesClient();
+        using var body = BinaryContent.Create(BinaryData.FromString("{}"));
+        var result = isAsync ? await client.CreateResponseAsync(body, request) : client.CreateResponse(body, request);
+
+        using var response = result.GetRawResponse();
+        Assert.That(response.Status, Is.EqualTo(requestOverride ? 200 : 429));
+        Assert.That(handler.Requests, Has.Count.EqualTo(requestOverride ? 3 : 2));
+        Assert.That(policy.Waits, Has.Count.EqualTo(requestOverride ? 1 : 0));
     }
 
     [Test]

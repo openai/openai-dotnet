@@ -32,7 +32,7 @@ public static class RetryBudgetExtensions
             throw new ArgumentOutOfRangeException(nameof(budget));
         }
 
-        options.AddPolicy(new BudgetPolicy(() => budget, maxSavedErrorBytes), PipelinePosition.PerCall);
+        options.AddPolicy(new BudgetPolicy(budget, maxSavedErrorBytes), PipelinePosition.PerCall);
     }
 
     /// <summary>
@@ -45,10 +45,10 @@ public static class RetryBudgetExtensions
     public static void SetRetryDeadline(this RequestOptions options, DateTimeOffset deadline, int? maxSavedErrorBytes = null)
     {
         Argument.AssertNotNull(options, nameof(options));
-        options.AddPolicy(new BudgetPolicy(() => deadline - DateTimeOffset.UtcNow, maxSavedErrorBytes), PipelinePosition.PerCall);
+        options.AddPolicy(new BudgetPolicy(default, maxSavedErrorBytes, deadline), PipelinePosition.PerCall);
     }
 
-    private sealed class BudgetPolicy(Func<TimeSpan> duration, int? maxSavedErrorBytes) : PipelinePolicy
+    private sealed class BudgetPolicy(TimeSpan duration, int? maxSavedErrorBytes, DateTimeOffset? deadline = null) : PipelinePolicy
     {
         private readonly int? _maxSavedErrorBytes = maxSavedErrorBytes < 0
             ? throw new ArgumentOutOfRangeException(nameof(maxSavedErrorBytes)) : maxSavedErrorBytes;
@@ -63,7 +63,10 @@ public static class RetryBudgetExtensions
         {
             message.TryGetProperty(typeof(RetryBudget), out object previous);
             int limit = _maxSavedErrorBytes ?? (previous as RetryBudget)?.MaxSavedErrorBytes ?? DefaultMaxSavedErrorBytes;
-            using var budget = new RetryBudget(duration(), limit);
+            StreamState stream = StreamState.Get(message);
+            using var budget = deadline is DateTimeOffset end
+                ? new RetryBudget(end - DateTimeOffset.UtcNow, limit)
+                : new RetryBudget(duration, limit, stream?.InitialClock);
             message.SetProperty(typeof(RetryBudget), budget);
             var guarded = OpenAIRetryPolicy.BeforeDispatch(pipeline, RetryBudget.BeforeTransport);
             try
@@ -83,13 +86,29 @@ public static class RetryBudgetExtensions
                 // rules out retrying. StreamReconnectPolicy handles this for a resumed stream.
                 budget.KeepReadFailure(message, error);
             }
+            // System.ClientModel returns only the response from an initial SSE redirect.
+            if (stream is not null && !StreamState.IsReconnect(message) && RetryBudget.ForDenial(message) == budget)
+            {
+                stream.Denial = (message.Response, budget);
+            }
         }
     }
 }
 
-internal sealed class RetryBudget(TimeSpan duration, int maxSavedErrorBytes) : IDisposable
+internal sealed partial class StreamState
 {
-    private readonly Stopwatch _elapsed = Stopwatch.StartNew();
+    private Stopwatch _clock;
+    internal Stopwatch InitialClock => _handedOff ? null : _clock ??= Stopwatch.StartNew();
+    internal (PipelineResponse Response, RetryBudget Budget) Denial { get; set; }
+    internal PipelineResponse CancellableResponse { get; set; }
+
+    internal RetryBudget DenialFor(PipelineResponse response)
+        => ReferenceEquals(Denial.Response, response) ? Denial.Budget : null;
+}
+
+internal sealed class RetryBudget(TimeSpan duration, int maxSavedErrorBytes, Stopwatch elapsed = null) : IDisposable
+{
+    private readonly Stopwatch _elapsed = elapsed ?? Stopwatch.StartNew();
     private PipelineResponse _denial;
     private Stream _body;
 
@@ -103,7 +122,7 @@ internal sealed class RetryBudget(TimeSpan duration, int maxSavedErrorBytes) : I
     internal bool HasPendingRetry => _denial is not null;
     private Exception ReadFailure { get; set; }
 
-    private static RetryBudget ForDenial(PipelineMessage message)
+    internal static RetryBudget ForDenial(PipelineMessage message)
         => message.Response?.Status == 429
             && RetryDecision.Get(message)?.StopReason is "non_retryable" or "retry_delay_exceeded"
             && message.TryGetProperty(typeof(RetryBudget), out object budget) ? budget as RetryBudget : null;
@@ -131,15 +150,15 @@ internal sealed class RetryBudget(TimeSpan duration, int maxSavedErrorBytes) : I
 
     internal static async ValueTask BufferErrorAsync(PipelineMessage message, bool isAsync)
     {
-        RetryBudget budget = ForDenial(message);
+        StreamState stream = StreamState.Get(message);
+        RetryBudget budget = stream is null ? ForDenial(message) : stream.DenialFor(message.Response);
         if (budget?.ReadFailure is null)
         {
             CancellationToken token = message.Response.Status == 429 ? message.CancellationToken : default;
             try
             {
                 // A cancellable HttpClient read must be asynchronous.
-                if (isAsync || (token.CanBeCanceled && message.TryGetProperty(typeof(StreamReconnectPolicy), out object httpResponse)
-                    && ReferenceEquals(httpResponse, message.Response)))
+                if (isAsync || (token.CanBeCanceled && ReferenceEquals(stream?.CancellableResponse, message.Response)))
                 {
                     await message.Response.BufferContentAsync(token).ConfigureAwait(false);
                 }

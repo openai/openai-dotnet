@@ -22,9 +22,9 @@ internal sealed class StreamReconnectPolicy : PipelinePolicy
             // Remember the HttpClient response for the terminal error reader.
             // A custom transport may require synchronous reads.
             if (!message.BufferResponse && message.CancellationToken.CanBeCanceled && message.Response?.Status == 429
-                && pipeline[pipeline.Count - 1] is HttpClientPipelineTransport)
+                && pipeline[pipeline.Count - 1] is HttpClientPipelineTransport && StreamState.Get(message) is StreamState stream)
             {
-                message.SetProperty(typeof(StreamReconnectPolicy), message.Response);
+                stream.CancellableResponse = message.Response;
             }
         }
     }
