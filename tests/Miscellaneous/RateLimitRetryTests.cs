@@ -1,3 +1,4 @@
+using Microsoft.ClientModel.TestFramework.Mocks;
 using NUnit.Framework;
 using OpenAI.Audio;
 using OpenAI.Chat;
@@ -565,6 +566,42 @@ public class RateLimitRetryTests(bool isAsync)
         }
         Assert.That(calls, Is.EqualTo(3)); // Entered preparation for the second attempt.
         Assert.That(handler.Requests, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public async Task ReadingHeadersCountsTowardAnHttpDate()
+    {
+        var date = DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 9);
+        int sends = 0;
+        var transport = new MockPipelineTransport(_ => ++sends == 1
+            ? new SlowRetryAfterResponse().WithHeader("Retry-After", date.ToString("R"))
+            : new MockPipelineResponse(200)) { ExpectSyncPipeline = !isAsync };
+        var policy = new RecordingPolicy();
+        var request = new RequestOptions();
+        request.SetRetryDeadline(date.AddMilliseconds(50));
+
+        using var response = (await Send(isAsync, new OpenAIClientOptions { Transport = transport, RetryPolicy = policy }, request)).GetRawResponse();
+        Assert.That(response.Status, Is.EqualTo(200));
+        Assert.That(sends, Is.EqualTo(2));
+        Assert.That(policy.Waits, Has.Count.EqualTo(1));
+        Assert.That(policy.Waits[0], Is.GreaterThan(TimeSpan.Zero));
+    }
+
+    private sealed class SlowRetryAfterResponse() : MockPipelineResponse(429)
+    {
+        protected override PipelineResponseHeaders HeadersCore => new SlowHeaders(base.HeadersCore);
+
+        private sealed class SlowHeaders(PipelineResponseHeaders headers) : PipelineResponseHeaders
+        {
+            public override bool TryGetValue(string name, out string value)
+            {
+                if (name.Equals("Retry-After", StringComparison.OrdinalIgnoreCase)) Thread.Sleep(60);
+                return headers.TryGetValue(name, out value);
+            }
+
+            public override bool TryGetValues(string name, out IEnumerable<string> values) => headers.TryGetValues(name, out values);
+            public override IEnumerator<KeyValuePair<string, string>> GetEnumerator() => headers.GetEnumerator();
+        }
     }
 
     [TestCase(true)]

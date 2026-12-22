@@ -80,7 +80,7 @@ public partial class OpenAIRetryPolicy
             return false;
         }
 
-        if (decision.Budget is not null && decision.Delay >= decision.Budget.Remaining)
+        if (decision.Budget is not null && decision.Budget.Remaining <= decision.RemainingDelay)
         {
             decision.StopReason = "retry_delay_exceeded";
             return false;
@@ -161,23 +161,26 @@ public partial class OpenAIRetryPolicy
         internal override TimeSpan BeforeWait()
         {
             _waitStart = Stopwatch.GetTimestamp();
-            return CheckBudget(RemainingDelay);
+            return CheckBudget();
         }
 
         internal TimeSpan WaitShortfall()
         {
             if (RetryAt is not null)
             {
-                return CheckBudget(RemainingDelay);
+                return CheckBudget();
             }
             double elapsed = (Stopwatch.GetTimestamp() - _waitStart) * 1000d / Stopwatch.Frequency;
             double remaining = Math.Max(0, Math.Ceiling(Delay.TotalMilliseconds - elapsed));
             return CheckBudget(TimeSpan.FromMilliseconds(remaining));
         }
 
-        private TimeSpan CheckBudget(TimeSpan delay)
+        private TimeSpan CheckBudget(TimeSpan? shortfall = null)
         {
-            if (Budget is not null && delay >= Budget.Remaining)
+            // Refresh the wait for an HTTP date after sampling the time left.
+            TimeSpan? remaining = Budget?.Remaining;
+            TimeSpan delay = shortfall ?? RemainingDelay;
+            if (delay >= remaining)
             {
                 StopReason = "retry_delay_exceeded";
                 Budget.SkipRetry = true;
