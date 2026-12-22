@@ -67,6 +67,7 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
         private int _lastRetry;
         private bool _exhausted;
         private PipelineResponse _previous;
+        private PipelineResponse _lastScheduledResponse;
         private string _reason;
 
         internal async ValueTask Run(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int index, bool isAsync)
@@ -74,6 +75,7 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
             var observed = BeforeDispatch(pipeline, new GenericActionPipelinePolicy(m =>
             {
                 ThrowIfCanceled(m.CancellationToken);
+                _previous = m.Response;
                 _attemptsSent++;
             }));
             _previous = message.Response;
@@ -147,7 +149,10 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
             {
                 try
                 {
-                    PipelineResponse response = CurrentResponse(message);
+                    // A failed preparation can schedule another retry without a new response.
+                    PipelineResponse response = ReferenceEquals(_lastScheduledResponse, message.Response)
+                        ? null : CurrentResponse(message);
+                    _lastScheduledResponse = message.Response;
                     onRetry(new RetryEvent(_callId, response?.Status, RequestId(response), tryCount, MaxRetries,
                         _reason, decision ?? DescribeDelay(response, delay, now)));
                 }
@@ -205,13 +210,8 @@ internal sealed class RetryObserverPolicy(OpenAIRetryPolicy policy, ClientLoggin
             }
         }
 
-        protected override void OnTryComplete(PipelineMessage message)
-            => _previous = message.Response;
-
         private PipelineResponse CurrentResponse(PipelineMessage message)
-            => ReferenceEquals(_previous, message.Response) && RetryDecision.Get(message)?.StopReason != "retry_delay_exceeded"
-                ? null
-                : message.Response;
+            => ReferenceEquals(_previous, message.Response) ? null : message.Response;
 
         private static string RequestId(PipelineResponse response)
             => response is not null && response.Headers.TryGetValue("x-request-id", out string id) ? id : null;

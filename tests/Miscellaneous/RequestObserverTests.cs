@@ -270,6 +270,72 @@ public class RequestObserverTests(bool isAsync)
         }
     }
 
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task CancellationBeforeResendingKeepsTheLastResponse(bool cancelFromRetry)
+    {
+        using var cancel = new CancellationTokenSource();
+        using var handler = new RetryTestHandler(n => Response(n));
+        using var http = new HttpClient(handler);
+        var options = Options(http);
+        var retries = new List<RetryEvent>();
+        var finals = new List<CallFinishedEvent>();
+        options.SetOnCallFinished(finals.Add);
+        options.SetOnRetry(e =>
+        {
+            retries.Add(e);
+            if (cancelFromRetry) cancel.Cancel();
+        });
+        var request = new RequestOptions { CancellationToken = cancel.Token };
+        request.AddPolicy(new TestPipelinePolicy(_ =>
+        {
+            if (!cancelFromRetry && retries.Count == 1) cancel.Cancel();
+        }), PipelinePosition.BeforeTransport);
+
+        await Assert.CatchAsync<OperationCanceledException>(() => Send(isAsync, options, request));
+        Assert.That(handler.Requests, Has.Count.EqualTo(1));
+        Assert.That(retries.Single().PlannedDelay, Is.EqualTo(TimeSpan.Zero));
+        var final = finals.Single();
+        Assert.That(final.Outcome, Is.EqualTo("cancelled"));
+        Assert.That(final.AttemptsSent, Is.EqualTo(1));
+        Assert.That(final.RetriesSent, Is.Zero);
+        Assert.That(final.StatusCode, Is.EqualTo(429));
+        Assert.That(final.RequestId, Is.EqualTo("req_1"));
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task ConnectionRetryDoesNotReuseAnEarlierResponse(bool beforeTransport)
+    {
+        using var handler = new RetryTestHandler(n =>
+        {
+            if (!beforeTransport && n == 2) throw new IOException();
+            return Response(n, n == 1 ? 429 : 200);
+        });
+        using var http = new HttpClient(handler);
+        var options = Options(http);
+        var retries = new List<RetryEvent>();
+        var finals = new List<CallFinishedEvent>();
+        options.SetOnRetry(retries.Add);
+        options.SetOnCallFinished(finals.Add);
+        if (beforeTransport)
+        {
+            options.AddPolicy(new TestPipelinePolicy(_ =>
+            {
+                if (retries.Count == 1) throw new IOException();
+            }), PipelinePosition.BeforeTransport);
+        }
+
+        await Send(isAsync, options);
+        Assert.That(retries, Has.Count.EqualTo(2));
+        Assert.That(retries[0].RequestId, Is.EqualTo("req_1"));
+        Assert.That(retries[1].Reason, Is.EqualTo("connection"));
+        Assert.That(retries[1].StatusCode, Is.Null);
+        Assert.That(retries[1].RequestId, Is.Null);
+        Assert.That(finals.Single().AttemptsSent, Is.EqualTo(beforeTransport ? 2 : 3));
+        Assert.That(finals[0].RequestId, Is.EqualTo($"req_{handler.Requests.Count}"));
+    }
+
     [Test]
     public async Task NetworkTimeoutIsNotCallerCancellation()
     {
