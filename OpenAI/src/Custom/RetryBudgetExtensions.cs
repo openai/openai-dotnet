@@ -128,18 +128,41 @@ internal sealed class RetryBudget(TimeSpan duration) : IDisposable
     private sealed class Guard(bool dispatch) : PipelinePolicy
     {
         public override void Process(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
-        {
-            if (CanContinue(message))
-            {
-                ProcessNext(message, pipeline, currentIndex);
-            }
-        }
+            => Run(message, pipeline, currentIndex, isAsync: false).GetAwaiter().GetResult();
 
         public override ValueTask ProcessAsync(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
-            => CanContinue(message) ? ProcessNextAsync(message, pipeline, currentIndex) : default;
+            => Run(message, pipeline, currentIndex, isAsync: true);
 
-        private bool CanContinue(PipelineMessage message)
-            => !message.TryGetProperty(typeof(RetryBudget), out object value) || ((RetryBudget)value).CanSend(message, dispatch);
+        private async ValueTask Run(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex, bool isAsync)
+        {
+            message.TryGetProperty(typeof(RetryBudget), out object value);
+            RetryBudget budget = value as RetryBudget;
+            if (budget is not null && !budget.CanSend(message, dispatch))
+            {
+                return;
+            }
+            try
+            {
+                if (isAsync)
+                {
+                    await ProcessNextAsync(message, pipeline, currentIndex).ConfigureAwait(false);
+                }
+                else
+                {
+                    ProcessNext(message, pipeline, currentIndex);
+                }
+            }
+            catch (Exception error) when (!dispatch && budget is { HasPendingRetry: true }
+                && (error is IOException or HttpRequestException or InvalidOperationException or TimeoutException or OperationCanceledException))
+            {
+                // Preparation can fail after the deadline, before the transport guard runs.
+                // Preserve the failure if another attempt is still allowed.
+                if (budget.CanSend(message, dispatch: false))
+                {
+                    throw;
+                }
+            }
+        }
     }
 
     private bool CanSend(PipelineMessage message, bool dispatch)

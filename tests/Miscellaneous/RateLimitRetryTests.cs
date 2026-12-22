@@ -289,6 +289,43 @@ public class RateLimitRetryTests(bool isAsync)
         if (expire) Assert.That(response.BufferContent().ToString(), Is.EqualTo(ErrorBody));
     }
 
+    [TestCase("exhausted")]
+    [TestCase("permanent")]
+    [TestCase("cancelled")]
+    [TestCase("within-budget")]
+    public async Task PreparationFailureAfterDeadlineKeepsTheLastDenial(string scenario)
+    {
+        using var abort = new CancellationTokenSource();
+        using var handler = new RetryTestHandler(n => Response(n, milliseconds: "1"));
+        using var http = new HttpClient(handler);
+        var options = Options(http, new OpenAIRetryPolicy(scenario == "permanent" ? 3 : 1));
+        options.SetRetryBudget(TimeSpan.FromSeconds(1));
+        var error = new IOException("Failed before transport");
+        int calls = 0;
+        options.AddPolicy(new TestPipelinePolicy(_ =>
+        {
+            if (++calls != 3) return;
+            if (scenario != "within-budget") Thread.Sleep(1050);
+            if (scenario == "cancelled") abort.Cancel();
+            if (scenario == "permanent") throw new InvalidOperationException();
+            throw error;
+        }), PipelinePosition.BeforeTransport);
+        var request = new RequestOptions { BufferResponse = false, CancellationToken = abort.Token };
+        if (scenario == "cancelled")
+        {
+            await Assert.CatchAsync<OperationCanceledException>(() => Send(isAsync, options, request));
+        }
+        else if (scenario == "within-budget")
+        {
+            Assert.That(await Assert.ThrowsAsync<IOException>(() => Send(isAsync, options, request)), Is.SameAs(error));
+        }
+        else
+        {
+            AssertDenial(await Assert.ThrowsAsync<ClientResultException>(() => Send(isAsync, options, request)), 1);
+        }
+        Assert.That(handler.Requests, Has.Count.EqualTo(1));
+    }
+
     [TestCase(true)]
     [TestCase(false)]
     public async Task SchedulingTimeCountsTowardAnHttpDateOnly(bool useDate)
