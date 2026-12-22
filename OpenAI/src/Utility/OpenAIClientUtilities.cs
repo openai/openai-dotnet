@@ -39,16 +39,16 @@ internal static class OpenAIClientUtilities
             options = options.Clone();
             options.AddPolicy(new StreamReconnectPolicy(), PipelinePosition.PerCall);
             options.RetryPolicy ??= new OpenAIRetryPolicy(OpenAIRetryPolicy.DefaultMaxRetries, logging, implicitPolicy: true);
+            if (configured is OpenAIRetryPolicy { IsCustomPolicy: true } custom)
+            {
+                options.RetryPolicy = new RetryBudget.CustomRetry(custom);
+            }
             int maxRetries = (options.RetryPolicy as OpenAIRetryPolicy)?.MaxRetries ?? OpenAIRetryPolicy.DefaultMaxRetries;
             // Keep explicitly cleared allowlists. Cloning logging options can re-enable default fields.
             options.ClientLoggingOptions = logging;
             if (configured is OpenAIRetryPolicy { IsCustomPolicy: false })
             {
                 options.RetryPolicy = new OpenAIRetryPolicy(maxRetries, options.ClientLoggingOptions);
-            }
-            else if (configured is OpenAIRetryPolicy custom)
-            {
-                options.RetryPolicy = new RetryBudget.CustomRetry(custom);
             }
         }
 
