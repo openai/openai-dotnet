@@ -87,4 +87,7 @@ namespace OpenAI {
         public static IClientBuilder AddVectorStoreClient(this Microsoft.Extensions.Hosting.IHostApplicationBuilder builder, string sectionName);
         public static IClientBuilder AddVideoClient(this Microsoft.Extensions.Hosting.IHostApplicationBuilder builder, string sectionName);
     }
+    public class OpenAIRetryPolicy : ClientRetryPolicy {
+        public OpenAIRetryPolicy(int maxRetries = 3) : base(default);
+    }
 }

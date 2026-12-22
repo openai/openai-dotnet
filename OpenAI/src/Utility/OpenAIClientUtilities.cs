@@ -28,6 +28,15 @@ internal static class OpenAIClientUtilities
         string organizationId,
         string projectId)
     {
+        if (options.RetryPolicy is null)
+        {
+            // Freeze the caller's options as ClientPipeline.Create normally does. Install
+            // the OpenAI default on a copy so callers can share their options across clients.
+            options.Freeze();
+            options = options.Clone();
+            options.RetryPolicy = new OpenAIRetryPolicy(OpenAIRetryPolicy.DefaultMaxRetries, options.ClientLoggingOptions);
+        }
+
         return ClientPipeline.Create(
             options: options,
             perCallPolicies: [CreateAddCustomHeadersPolicy(userAgentApplicationId, organizationId, projectId)],
