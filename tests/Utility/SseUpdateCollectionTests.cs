@@ -1,7 +1,9 @@
 using Microsoft.ClientModel.TestFramework.Mocks;
+using Moq;
 using NUnit.Framework;
 using System;
 using System.ClientModel;
+using System.ClientModel.Primitives;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -203,6 +205,34 @@ public class SseUpdateCollectionTests
         Assert.That(attempt.Wait(TimeSpan.FromSeconds(10)), Is.True,
             "MoveNext blocked on a read instead of observing the canceled token.");
         Assert.That(attempt.Result, Is.InstanceOf<OperationCanceledException>());
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void MissingContentStreamDisposesResponse(bool useAsync)
+    {
+        Mock<PipelineResponse> response = new();
+        response.SetupGet(value => value.Status).Returns(200);
+        response.SetupGet(value => value.ContentStream).Returns((Stream)null);
+        ClientResult Send() => ClientResult.FromResponse(response.Object);
+
+        if (useAsync)
+        {
+            var collection = new AsyncSseUpdateCollection<string>(() => Task.FromResult(Send()), DeserializeEvent, default);
+            Assert.That(async () =>
+            {
+                await foreach (var update in collection)
+                {
+                }
+            }, Throws.InvalidOperationException);
+        }
+        else
+        {
+            var collection = new SseUpdateCollection<string>(Send, DeserializeEvent, default);
+            Assert.That(() => collection.ToList(), Throws.InvalidOperationException);
+        }
+
+        response.Verify(value => value.Dispose(), Times.Once);
     }
 
     [TestCase(false, "send")]
