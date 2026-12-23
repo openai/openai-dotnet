@@ -11,6 +11,8 @@
 
 ### Bugs Fixed
 
+- OpenAI.Chat:
+  - Fixed `OpenAIChatModelFactory.ChatCompletionMessageListDatum` throwing an `ArgumentNullException` when the optional `toolCalls` or `annotations` parameters are omitted.
 - File content parts in Chat and Responses now accept bare Base64 file data and round-trip data URIs for empty files.
 
 ### Other Changes
