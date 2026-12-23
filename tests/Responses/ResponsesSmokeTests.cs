@@ -5,6 +5,7 @@ using System;
 using System.ClientModel;
 using System.ClientModel.Primitives;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
@@ -167,6 +168,59 @@ public partial class ResponsesSmokeTests
         AssertSerializationRoundTrip<FileSearchCallResponseItem>(
             @"{""type"":""file_search_call"",""id"":""fs_123"",""status"":""future_status"",""queries"":[]}",
             item => Assert.That(item.Status, Is.EqualTo(new FileSearchCallStatus("future_status"))));
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void ToolSearchToolSerializesThroughResponsesClient(bool setExecution)
+    {
+        string requestBody = null;
+        ResponsesClientOptions clientOptions = new()
+        {
+            Transport = new MockPipelineTransport(_ => new MockPipelineResponse(200).WithContent("{}")),
+        };
+        clientOptions.AddPolicy(new TestPipelinePolicy(message =>
+        {
+            using MemoryStream content = new();
+            message.Request.Content.WriteTo(content, default);
+            requestBody = Encoding.UTF8.GetString(content.ToArray());
+        }), PipelinePosition.PerCall);
+
+        ResponsesClient client = new(new ApiKeyCredential("mock-credential"), clientOptions);
+        CreateResponseOptions options = new("gpt-5.4", [ResponseItem.CreateUserMessageItem("Find the relevant tool.")]);
+        ResponseTool tool = ResponseTool.CreateToolSearchTool();
+        if (setExecution)
+        {
+#pragma warning disable SCME0001
+            tool.Patch.Set("$.execution"u8, "server");
+#pragma warning restore SCME0001
+        }
+        options.Tools.Add(tool);
+
+        ClientResult<ResponseResult> result = client.CreateResponse(options);
+
+        Assert.That(result.GetRawResponse().Status, Is.EqualTo(200));
+        using JsonDocument requestJson = JsonDocument.Parse(requestBody);
+        JsonElement tools = requestJson.RootElement.GetProperty("tools");
+        Assert.That(tools.GetArrayLength(), Is.EqualTo(1));
+        JsonElement toolJson = tools[0];
+        Assert.That(toolJson.EnumerateObject().Count(), Is.EqualTo(setExecution ? 2 : 1));
+        Assert.That(toolJson.GetProperty("type").GetString(), Is.EqualTo("tool_search"));
+        if (setExecution)
+        {
+            Assert.That(toolJson.GetProperty("execution").GetString(), Is.EqualTo("server"));
+        }
+    }
+
+    [Test]
+    public void ToolSearchToolRoundTripsThroughResponseTool()
+    {
+        const string expected = """{"type":"tool_search"}""";
+        ResponseTool tool = ResponseTool.CreateToolSearchTool();
+
+        Assert.That(ModelReaderWriter.Write(tool).ToString(), Is.EqualTo(expected));
+        AssertSerializationRoundTrip<ResponseTool>(expected, roundTrippedTool =>
+            Assert.That(roundTrippedTool.Kind, Is.EqualTo(tool.Kind)));
     }
 
     [Test]
