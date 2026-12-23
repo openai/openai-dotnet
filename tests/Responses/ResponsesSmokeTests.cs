@@ -6,7 +6,6 @@ using System.ClientModel;
 using System.ClientModel.Primitives;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -126,7 +125,7 @@ public partial class ResponsesSmokeTests
             ResponseItem.CreateComputerCallOutputItem("call_abcd", ComputerCallOutput.CreateComputerScreenshotOutput("file_abcd")),
             ResponseItem.CreateFileSearchCallItem(["query1"]),
             ResponseItem.CreateFunctionCallItem("call_abcd", "function_name", BinaryData.Empty),
-            ResponseItem.CreateFunctionCallOutputItem("call_abcd", "functionOutput"),
+            ResponseItem.CreateFunctionCallOutputItem("call_abcd", [ResponseContentPart.CreateInputTextPart("functionOutput")]),
             ResponseItem.CreateReasoningItem("summary goes here"),
             ResponseItem.CreateReferenceItem("msg_1234"),
             ResponseItem.CreateAssistantMessageItem("Goodbye!", []),
@@ -148,7 +147,7 @@ public partial class ResponsesSmokeTests
             @"{""type"":""message"",""role"":""potato"",""potato_details"":{""cultivar"":""russet""}}",
             potatoMessage =>
             {
-                Assert.That(potatoMessage.Role, Is.EqualTo(MessageRole.Unknown));
+                Assert.That(potatoMessage.Role, Is.EqualTo(new MessageRole("potato")));
                 Assert.That(potatoMessage.Content, Has.Count.EqualTo(0));
             });
     }
@@ -163,36 +162,278 @@ public partial class ResponsesSmokeTests
     }
 
     [Test]
+    public void ResponseItemPreservesUnknownStatus()
+    {
+        AssertSerializationRoundTrip<FileSearchCallResponseItem>(
+            @"{""type"":""file_search_call"",""id"":""fs_123"",""status"":""future_status"",""queries"":[]}",
+            item => Assert.That(item.Status, Is.EqualTo(new FileSearchCallStatus("future_status"))));
+    }
+
+    [Test]
     public void ToolChoiceSerialization()
     {
         static void AssertChoiceEqual(ResponseToolChoice choice, string expected)
         {
             string serialized = ModelReaderWriter.Write(choice).ToString();
             Assert.That(serialized, Is.EqualTo(expected));
+
+            AssertSerializationRoundTrip<ResponseToolChoice>(expected, deserializedChoice =>
+            {
+                Assert.That(deserializedChoice.DefaultToolChoice, Is.EqualTo(choice.DefaultToolChoice));
+                Assert.That(deserializedChoice.CustomToolChoice?.GetType(), Is.EqualTo(choice.CustomToolChoice?.GetType()));
+            });
         }
 
         AssertChoiceEqual(
-            ResponseToolChoice.CreateAutoChoice(), @"""auto""");
+            ResponseToolChoiceEnum.Auto, @"""auto""");
         AssertChoiceEqual(
-            ResponseToolChoice.CreateNoneChoice(), @"""none""");
+            ResponseToolChoiceEnum.None, @"""none""");
         AssertChoiceEqual(
-            ResponseToolChoice.CreateRequiredChoice(), @"""required""");
+            ResponseToolChoiceEnum.Required, @"""required""");
         AssertChoiceEqual(
-            ResponseToolChoice.CreateFunctionChoice("foo"),
+            new ResponseToolChoiceEnum("future_mode"), @"""future_mode""");
+        AssertChoiceEqual(
+            new ResponseFunctionToolChoice("foo"),
             @"{""type"":""function"",""name"":""foo""}");
         AssertChoiceEqual(
-            ResponseToolChoice.CreateFileSearchChoice(),
+            new ResponseFileSearchToolChoice(),
             @"{""type"":""file_search""}");
         AssertChoiceEqual(
-            ResponseToolChoice.CreateComputerChoice(),
+            new ResponseComputerToolChoice(),
+            @"{""type"":""computer""}");
+        AssertChoiceEqual(
+            new ResponseComputerUsePreviewToolChoice(),
             @"{""type"":""computer_use_preview""}");
         AssertChoiceEqual(
-            ResponseToolChoice.CreateWebSearchChoice(),
+            new ResponseWebSearchToolChoice(),
+            @"{""type"":""web_search""}");
+        AssertChoiceEqual(
+            new ResponseWebSearchPreviewToolChoice(),
             @"{""type"":""web_search_preview""}");
+        AssertChoiceEqual(
+            new ResponseImageGenerationToolChoice(),
+            @"{""type"":""image_generation""}");
+        AssertChoiceEqual(
+            new ResponseCodeInterpreterToolChoice(),
+            @"{""type"":""code_interpreter""}");
+        ResponseMcpToolChoice mcpToolChoice = new("foo_server")
+        {
+            ToolName = "bar_tool"
+        };
+        AssertChoiceEqual(
+            mcpToolChoice,
+            @"{""type"":""mcp"",""name"":""bar_tool"",""server_label"":""foo_server""}");
+
+        AssertChoiceEqual(
+            new ResponseProgrammaticToolCallingToolChoice(),
+            @"{""type"":""programmatic_tool_calling""}");
+
+        AssertChoiceEqual(
+            new ResponseApplyPatchToolChoice(),
+            @"{""type"":""apply_patch""}");
+
+        AssertChoiceEqual(
+            new ResponseShellToolChoice(),
+            @"{""type"":""shell""}");
+
+        AssertChoiceEqual(
+            new ResponseAllowedToolsChoice(
+                ResponseAllowedToolsChoiceMode.Required,
+                [new ResponseFunctionToolChoice("search"), new ResponseCustomToolChoice("foo")]),
+            """{"type":"allowed_tools","mode":"required","tools":[{"type":"function","name":"search"},{"type":"custom","name":"foo"}]}""");
+
+        AssertChoiceEqual(
+            new ResponseCustomToolChoice("foo"),
+            @"{""type"":""custom"",""name"":""foo""}");
 
         AssertSerializationRoundTrip<ResponseToolChoice>(
             @"{""type"":""something_else""}",
-            toolChoice => Assert.That(toolChoice.Kind, Is.EqualTo(ResponseToolChoiceKind.Unknown)));
+            toolChoice => Assert.That(toolChoice.CustomToolChoice, Is.Not.Null));
+    }
+
+    [Test]
+    public void ToolChoiceRejectsUninitializedSelectionMode()
+    {
+        var exception = Assert.Throws<ArgumentException>(() => new ResponseToolChoice(default(ResponseToolChoiceEnum)));
+        Assert.That(exception.ParamName, Is.EqualTo("defaultToolChoice"));
+    }
+
+    [Test]
+    public void ToolChoiceDeserializesStructuredFields()
+    {
+        AssertSerializationRoundTrip<ResponseToolChoice>(
+            """{"type":"function","name":"search"}""",
+            choice =>
+            {
+                Assert.That(choice.CustomToolChoice, Is.TypeOf<ResponseFunctionToolChoice>());
+                Assert.That(((ResponseFunctionToolChoice)choice.CustomToolChoice).FunctionName, Is.EqualTo("search"));
+            });
+        AssertSerializationRoundTrip<ResponseToolChoice>(
+            """{"type":"mcp","name":"search","server_label":"server"}""",
+            choice =>
+            {
+                Assert.That(choice.CustomToolChoice, Is.TypeOf<ResponseMcpToolChoice>());
+                ResponseMcpToolChoice mcpChoice = (ResponseMcpToolChoice)choice.CustomToolChoice;
+                Assert.That(mcpChoice.ToolName, Is.EqualTo("search"));
+                Assert.That(mcpChoice.ServerLabel, Is.EqualTo("server"));
+            });
+        AssertSerializationRoundTrip<ResponseToolChoice>(
+            """{"type":"allowed_tools","mode":"required","tools":[{"type":"function","name":"search"}]}""",
+            choice =>
+            {
+                Assert.That(choice.CustomToolChoice, Is.TypeOf<ResponseAllowedToolsChoice>());
+                ResponseAllowedToolsChoice allowedChoice = (ResponseAllowedToolsChoice)choice.CustomToolChoice;
+                Assert.That(allowedChoice.Mode, Is.EqualTo(ResponseAllowedToolsChoiceMode.Required));
+                Assert.That(allowedChoice.Tools, Has.Count.EqualTo(1));
+                Assert.That(allowedChoice.Tools[0], Is.TypeOf<ResponseFunctionToolChoice>());
+                Assert.That(((ResponseFunctionToolChoice)allowedChoice.Tools[0]).FunctionName, Is.EqualTo("search"));
+            });
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void ToolChoicePropagatesJsonPatchToObjectComponent(bool fromRawJson)
+    {
+        CreateResponseOptions options = fromRawJson
+            ? ModelReaderWriter.Read<CreateResponseOptions>(
+                BinaryData.FromString("""{"tool_choice":{"type":"function","name":"search","extra":true}}"""))
+            : new() { ToolChoice = new ResponseFunctionToolChoice("search") };
+
+#pragma warning disable SCME0001
+        options.Patch.Set("$.tool_choice.name"u8, "\"patched\""u8);
+        options.Patch.Set("$.tool_choice.additional_property"u8, "\"added\""u8);
+        Assert.That(options.ToolChoice.CustomToolChoice.Patch.TryGetEncodedValue("$.additional_property"u8, out _), Is.True);
+#pragma warning restore SCME0001
+
+        using JsonDocument json = JsonDocument.Parse(ModelReaderWriter.Write(options));
+        JsonElement choice = json.RootElement.GetProperty("tool_choice");
+        Assert.That(choice.GetProperty("name").GetString(), Is.EqualTo("patched"));
+        Assert.That(choice.GetProperty("additional_property").GetString(), Is.EqualTo("added"));
+        if (fromRawJson)
+        {
+            Assert.That(choice.GetProperty("extra").GetBoolean(), Is.True);
+        }
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void ToolChoicePropagatesJsonPatchLookupFromObjectComponent(bool fromRawJson)
+    {
+        CreateResponseOptions options = fromRawJson
+            ? ModelReaderWriter.Read<CreateResponseOptions>(
+                BinaryData.FromString("""{"tool_choice":{"type":"function","name":"search"}}"""))
+            : new() { ToolChoice = new ResponseFunctionToolChoice("search") };
+
+#pragma warning disable SCME0001
+        options.ToolChoice.CustomToolChoice.Patch.Set("$.additional_property"u8, "\"patched\""u8);
+        Assert.That(options.Patch.TryGetEncodedValue("$.tool_choice.additional_property"u8, out _), Is.True);
+#pragma warning restore SCME0001
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void ToolChoicePreservesTypedChanges(bool fromRawJson)
+    {
+        CreateResponseOptions options = fromRawJson
+            ? ModelReaderWriter.Read<CreateResponseOptions>(
+                BinaryData.FromString("""{"tool_choice":{"type":"function","name":"search","extra":true}}"""))
+            : new() { ToolChoice = new ResponseFunctionToolChoice("search") };
+        ((ResponseFunctionToolChoice)options.ToolChoice.CustomToolChoice).FunctionName = "updated";
+
+        using JsonDocument json = JsonDocument.Parse(ModelReaderWriter.Write(options));
+        JsonElement choice = json.RootElement.GetProperty("tool_choice");
+        Assert.That(choice.GetProperty("name").GetString(), Is.EqualTo("updated"));
+        if (fromRawJson)
+        {
+            Assert.That(choice.GetProperty("extra").GetBoolean(), Is.True);
+        }
+    }
+
+    [Test]
+    public void ToolChoiceSupportsRootJsonPatchFromContainingModel(
+        [Values] bool fromRawJson, [Values] bool replaceWithString)
+    {
+        string original = replaceWithString ? """{"type":"function","name":"search"}""" : "\"auto\"";
+        CreateResponseOptions options = fromRawJson
+            ? ModelReaderWriter.Read<CreateResponseOptions>(BinaryData.FromString($$"""{"tool_choice":{{original}}}"""))
+            : new()
+            {
+                ToolChoice = replaceWithString
+                    ? new ResponseToolChoice(new ResponseFunctionToolChoice("search"))
+                    : new ResponseToolChoice(ResponseToolChoiceEnum.Auto)
+            };
+        string replacement = replaceWithString ? "\"required\"" : """{"type":"function","name":"patched"}""";
+
+#pragma warning disable SCME0001
+        options.Patch.Set("$.tool_choice"u8, Encoding.UTF8.GetBytes(replacement));
+#pragma warning restore SCME0001
+
+        using JsonDocument json = JsonDocument.Parse(ModelReaderWriter.Write(options));
+        Assert.That(json.RootElement.GetProperty("tool_choice").GetRawText(), Is.EqualTo(replacement));
+    }
+
+    [TestCase("\"auto\"")]
+    [TestCase("""{"type":"function","name":"search"}""")]
+    public void ToolChoiceCanBeRemovedWithJsonPatch(string toolChoice)
+    {
+        BinaryData input = BinaryData.FromString($$"""{"tool_choice":{{toolChoice}}}""");
+        CreateResponseOptions options = ModelReaderWriter.Read<CreateResponseOptions>(input);
+        ResponseResult response = ModelReaderWriter.Read<ResponseResult>(input);
+
+#pragma warning disable SCME0001
+        options.Patch.Remove("$.tool_choice"u8);
+        response.Patch.Remove("$.tool_choice"u8);
+#pragma warning restore SCME0001
+
+        using JsonDocument optionsJson = JsonDocument.Parse(ModelReaderWriter.Write(options));
+        using JsonDocument responseJson = JsonDocument.Parse(ModelReaderWriter.Write(response));
+        Assert.That(optionsJson.RootElement.TryGetProperty("tool_choice", out _), Is.False);
+        Assert.That(responseJson.RootElement.TryGetProperty("tool_choice", out _), Is.False);
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void ToolChoicePropagatesJsonPatchThroughAllowedTools(bool fromRawJson)
+    {
+        CreateResponseOptions options = fromRawJson
+            ? ModelReaderWriter.Read<CreateResponseOptions>(BinaryData.FromString(
+                """{"tool_choice":{"type":"allowed_tools","mode":"required","tools":[{"type":"custom","name":"search"}]}}"""))
+            : new()
+            {
+                ToolChoice = new ResponseAllowedToolsChoice(
+                    ResponseAllowedToolsChoiceMode.Required, [new ResponseCustomToolChoice("search")])
+            };
+
+#pragma warning disable SCME0001
+        options.Patch.Set("$.tool_choice.tools[0].name"u8, "\"patched\""u8);
+        ResponseToolChoiceObject tool = ((ResponseAllowedToolsChoice)options.ToolChoice.CustomToolChoice).Tools[0];
+        tool.Patch.Set("$.additional_property"u8, "\"added\""u8);
+        Assert.That(options.Patch.TryGetEncodedValue("$.tool_choice.tools[0].additional_property"u8, out _), Is.True);
+#pragma warning restore SCME0001
+
+        using JsonDocument json = JsonDocument.Parse(ModelReaderWriter.Write(options));
+        JsonElement toolJson = json.RootElement.GetProperty("tool_choice").GetProperty("tools")[0];
+        Assert.That(toolJson.GetProperty("name").GetString(), Is.EqualTo("patched"));
+        Assert.That(toolJson.GetProperty("additional_property").GetString(), Is.EqualTo("added"));
+    }
+
+    [Test]
+    public void ToolChoicePropagatesJsonPatchThroughResponseResult()
+    {
+        ResponseResult response = ModelReaderWriter.Read<ResponseResult>(BinaryData.FromString(
+            """{"id":"resp_123","tool_choice":{"type":"function","name":"search","extra":true}}"""));
+
+#pragma warning disable SCME0001
+        response.Patch.Set("$.tool_choice.name"u8, "\"patched\""u8);
+        response.ToolChoice.CustomToolChoice.Patch.Set("$.additional_property"u8, "\"added\""u8);
+        Assert.That(response.Patch.TryGetEncodedValue("$.tool_choice.additional_property"u8, out _), Is.True);
+#pragma warning restore SCME0001
+
+        using JsonDocument json = JsonDocument.Parse(ModelReaderWriter.Write(response));
+        JsonElement choice = json.RootElement.GetProperty("tool_choice");
+        Assert.That(choice.GetProperty("name").GetString(), Is.EqualTo("patched"));
+        Assert.That(choice.GetProperty("additional_property").GetString(), Is.EqualTo("added"));
+        Assert.That(choice.GetProperty("extra").GetBoolean(), Is.True);
     }
 
     [Test]
@@ -223,30 +464,9 @@ public partial class ResponsesSmokeTests
             @"{""type"":""potato"",""potato_details"":{""cultivar"":""russet""}}",
             potatoPart =>
             {
-                Assert.That(potatoPart.Kind, Is.EqualTo(ResponseContentPartKind.Unknown));
+                Assert.That(potatoPart.Kind, Is.EqualTo(new ResponseContentPartKind("potato")));
                 Assert.That(potatoPart.Text, Is.Null);
             });
-    }
-
-    [Test]
-    public void ContentPartKindSetterUpdatesBackingType()
-    {
-        ResponseContentPart contentPart = ResponseContentPart.CreateInputTextPart("hello");
-
-        PropertyInfo kindProperty = typeof(ResponseContentPart).GetProperty(
-            nameof(ResponseContentPart.Kind),
-            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-        PropertyInfo internalTypeProperty = typeof(ResponseContentPart).GetProperty(
-            "InternalType",
-            BindingFlags.Instance | BindingFlags.NonPublic);
-
-        Assert.That(kindProperty, Is.Not.Null);
-        Assert.That(internalTypeProperty, Is.Not.Null);
-
-        kindProperty.SetValue(contentPart, ResponseContentPartKind.OutputText);
-
-        Assert.That(contentPart.Kind, Is.EqualTo(ResponseContentPartKind.OutputText));
-        Assert.That(internalTypeProperty.GetValue(contentPart)?.ToString(), Is.EqualTo("output_text"));
     }
 
     [Test]
@@ -870,6 +1090,112 @@ public partial class ResponsesSmokeTests
         Assert.That(item.Output[0].Text, Is.EqualTo("hello world"));
         using JsonDocument json = JsonDocument.Parse(ModelReaderWriter.Write(item));
         Assert.That(json.RootElement.GetProperty("output").ValueKind, Is.EqualTo(JsonValueKind.Array));
+    }
+
+    [Test]
+    public void DeserializeFunctionCallOutputPreservesMultimodalContent()
+    {
+        BinaryData data = BinaryData.FromString("""
+            {
+                "type": "function_call_output",
+                "call_id": "call_123",
+                "output": [
+                    {"type": "input_text", "text": "Here is the result"},
+                    {"type": "input_image", "file_id": "file_image", "detail": "high"},
+                    {"type": "input_file", "file_id": "file_document", "filename": "result.pdf"}
+                ]
+            }
+            """);
+
+        FunctionCallOutputResponseItem item = ModelReaderWriter.Read<FunctionCallOutputResponseItem>(data);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(item.FunctionOutput, Has.Count.EqualTo(3));
+            Assert.That(item.FunctionOutput.Select(part => part.Kind), Is.EqualTo(new[]
+            {
+                ResponseContentPartKind.InputText,
+                ResponseContentPartKind.InputImage,
+                ResponseContentPartKind.InputFile,
+            }));
+            Assert.That(item.FunctionOutput[0].Text, Is.EqualTo("Here is the result"));
+            Assert.That(item.FunctionOutput[1].InputImageFileId, Is.EqualTo("file_image"));
+            Assert.That(item.FunctionOutput[1].InputImageDetailLevel, Is.EqualTo(ResponseImageDetailLevel.High));
+            Assert.That(item.FunctionOutput[2].InputFileId, Is.EqualTo("file_document"));
+            Assert.That(item.FunctionOutput[2].InputFilename, Is.EqualTo("result.pdf"));
+        }
+
+        using JsonDocument json = JsonDocument.Parse(ModelReaderWriter.Write(item));
+        JsonElement output = json.RootElement.GetProperty("output");
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(output.ValueKind, Is.EqualTo(JsonValueKind.Array));
+            Assert.That(output.GetArrayLength(), Is.EqualTo(3));
+            Assert.That(output[0].GetProperty("text").GetString(), Is.EqualTo("Here is the result"));
+            Assert.That(output[1].GetProperty("file_id").GetString(), Is.EqualTo("file_image"));
+            Assert.That(output[1].GetProperty("detail").GetString(), Is.EqualTo("high"));
+            Assert.That(output[2].GetProperty("file_id").GetString(), Is.EqualTo("file_document"));
+            Assert.That(output[2].GetProperty("filename").GetString(), Is.EqualTo("result.pdf"));
+        }
+    }
+
+    [Test]
+    public void FunctionCallOutputRoundTripsBareBase64FileData()
+    {
+        BinaryData data = BinaryData.FromString("""
+            {
+                "type": "function_call_output",
+                "call_id": "call_123",
+                "output": [
+                    {"type": "input_file", "filename": "result.txt", "file_data": "SGVsbG8="}
+                ]
+            }
+            """);
+
+        FunctionCallOutputResponseItem item = ModelReaderWriter.Read<FunctionCallOutputResponseItem>(data);
+        BinaryData serialized = ModelReaderWriter.Write(item);
+        using JsonDocument json = JsonDocument.Parse(serialized);
+        ResponseContentPart file = ModelReaderWriter.Read<FunctionCallOutputResponseItem>(serialized).FunctionOutput.Single();
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(json.RootElement.GetProperty("output")[0].GetProperty("file_data").GetString(), Is.EqualTo("SGVsbG8="));
+            Assert.That(file.Kind, Is.EqualTo(ResponseContentPartKind.InputFile));
+            Assert.That(file.InputFilename, Is.EqualTo("result.txt"));
+            Assert.That(file.InputFileBytes?.ToArray(), Is.EqualTo(Encoding.UTF8.GetBytes("Hello")));
+            Assert.That(file.InputFileBytesMediaType, Is.Null);
+        }
+    }
+
+    [Test]
+    public void FunctionCallOutputRoundTripsEmptyFileDataUri()
+    {
+        FunctionCallOutputResponseItem item = new("call_123",
+            [ResponseContentPart.CreateInputFilePart(BinaryData.FromBytes(Array.Empty<byte>()), "text/plain", "empty.txt")]);
+
+        BinaryData serialized = ModelReaderWriter.Write(item);
+        using JsonDocument json = JsonDocument.Parse(serialized);
+        ResponseContentPart file = ModelReaderWriter.Read<FunctionCallOutputResponseItem>(serialized).FunctionOutput.Single();
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(json.RootElement.GetProperty("output")[0].GetProperty("file_data").GetString(), Is.EqualTo("data:text/plain;base64,"));
+            Assert.That(file.Kind, Is.EqualTo(ResponseContentPartKind.InputFile));
+            Assert.That(file.InputFilename, Is.EqualTo("empty.txt"));
+            Assert.That(file.InputFileBytes?.ToArray(), Is.Empty);
+            Assert.That(file.InputFileBytesMediaType, Is.EqualTo("text/plain"));
+        }
+    }
+
+    [Test]
+    public void DeserializeFunctionCallOutputAcceptsStringShorthand()
+    {
+        FunctionCallOutputResponseItem item = ModelReaderWriter.Read<FunctionCallOutputResponseItem>(BinaryData.FromString(
+            """{"type":"function_call_output","call_id":"call_123","output":"plain text output"}"""));
+
+        Assert.That(item.FunctionOutput, Has.Count.EqualTo(1));
+        Assert.That(item.FunctionOutput[0].Kind, Is.EqualTo(ResponseContentPartKind.InputText));
+        Assert.That(item.FunctionOutput[0].Text, Is.EqualTo("plain text output"));
     }
 
     [Test]

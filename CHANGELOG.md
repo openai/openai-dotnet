@@ -6,12 +6,55 @@
 
 ### Features Added
 
+- OpenAI.Realtime:
+  - Removed a redundant copy of serialized WebSocket commands when their existing memory can be sent directly, reducing allocations for audio uploads.
+
 ### Bugs Fixed
 
 - OpenAI.Chat:
   - Fixed `OpenAIChatModelFactory.ChatCompletionMessageListDatum` throwing an `ArgumentNullException` when the optional `toolCalls` or `annotations` parameters are omitted.
+- File content parts in Chat and Responses now accept bare Base64 file data and round-trip data URIs for empty files.
 
 ### Other Changes
+
+- OpenAI.Images:
+  - Marked all `ImageClient` image variation overloads obsolete because the endpoint is retired. To create a variation, use `GenerateImageEdit` or `GenerateImageEditAsync` with a GPT Image model and a prompt.
+
+### Breaking Changes in Experimental APIs
+
+- OpenAI.Moderations:
+  - Converted the `ModerationInputPartKind` enum to an extensible enum.
+- OpenAI.Realtime:
+  - The `RealtimeCustomMcpToolChoice` constructor now takes the MCP tool name as a required second parameter, `mcpToolName`, because the service rejects an MCP tool choice without a `name`. Previously the constructor only took `serverLabel`, so it was easy to send a tool choice the service rejected with `missing_required_parameter`.
+- OpenAI.Responses:
+  - Converted the following enums to extensible enums so that values the service adds later don't cause deserialization to fail:
+    - `CodeInterpreterCallStatus`
+    - `ComputerCallActionKind`
+    - `ComputerCallActionMouseButton`
+    - `ComputerCallOutputStatus`
+    - `ComputerCallStatus`
+    - `FileSearchCallStatus`
+    - `FunctionCallOutputStatus`
+    - `FunctionCallStatus`
+    - `ImageGenerationCallStatus`
+    - `MessageRole`
+    - `MessageStatus`
+    - `ReasoningStatus`
+    - `ResponseContentPartKind`
+    - `ResponseMessageAnnotationKind`
+    - `ResponseStatus`
+    - `ResponseTextFormatKind`
+    - `WebSearchCallStatus`
+  - Removed the `Unknown` value from `MessageRole`, `ResponseContentPartKind`, and `ResponseTextFormatKind`. Unrecognized values are now kept as-is.
+  - Added the `InputAudio` and `OutputAudio` values to `ResponseContentPartKind`.
+  - Changed `FunctionCallOutputResponseItem` to support multimodal function outputs.
+    - `FunctionOutput` changed from a settable `string` to a get-only `IList<ResponseContentPart>`. To update the output on an existing item, modify the list instead of assigning the property.
+    - The `FunctionCallOutputResponseItem` constructor that takes a function output and the `ResponseItem.CreateFunctionCallOutputItem` factory now take `IEnumerable<ResponseContentPart>` instead of `string`. For text-only output, pass `[ResponseContentPart.CreateInputTextPart(output)]`.
+    - The JSON `output` field now serializes as an array of content parts. On deserialization, a plain string is still accepted and becomes a single input text part.
+  - Changed `FunctionCallOutputStatus` from a fixed enum to a string-backed extensible enum. The `InProgress`, `Completed`, and `Incomplete` values are still available.
+- OpenAI.VectorStores:
+  - Converted the `VectorStoreExpirationAnchor`, `VectorStoreFileStatus`, and `VectorStoreStatus` enums to extensible enums.
+  - Removed the `Unknown` value from `VectorStoreExpirationAnchor`, `VectorStoreFileStatus`, and `VectorStoreStatus`. Unrecognized values are now kept as-is.
 
 ## 2.15.0 (2026-11-04)
 

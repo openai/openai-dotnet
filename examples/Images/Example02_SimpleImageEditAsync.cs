@@ -11,7 +11,7 @@ public partial class ImageExamples
     [Test]
     public async Task Example02_SimpleImageEditAsync()
     {
-        ImageClient client = new("dall-e-2", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+        ImageClient client = new("gpt-image-2.6-sunburst", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 
         string imageFilePath = Path.Combine("Assets", "images_flower_vase.png");
         string prompt = "A vase full of beautiful flowers.";
@@ -19,8 +19,7 @@ public partial class ImageExamples
 
         ImageEditOptions options = new()
         {
-            Size = GeneratedImageSize.W512xH512,
-            ResponseFormat = GeneratedImageFormat.Bytes
+            Size = GeneratedImageSize.W1024xH1024
         };
 
         GeneratedImage edit = await client.GenerateImageEditAsync(imageFilePath, prompt, maskFilePath, options);
