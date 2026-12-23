@@ -11,6 +11,8 @@
 
 ### Bugs Fixed
 
+- OpenAI.Assistants:
+  - Fixed `FileSearchToolDefinition.RankingOptions` throwing a `NullReferenceException`, and the `MaxResults` and `RankingOptions` setters throwing, when the tool was deserialized without a `file_search` object (for example, from a message attachment).
 - File content parts in Chat and Responses now accept bare Base64 file data and round-trip data URIs for empty files.
 
 ### Other Changes
