@@ -1,5 +1,6 @@
 using System;
 using System.ClientModel.Primitives;
+using System.Net.WebSockets;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -87,12 +88,29 @@ internal static class PlatformTelemetry
             return;
         }
 
-        SetIfAbsent(request, LangHeaderName, LangValue);
-        SetIfAbsent(request, PackageVersionHeaderName, Values.PackageVersion);
-        SetIfAbsent(request, RuntimeHeaderName, RuntimeValue);
-        SetIfAbsent(request, RuntimeVersionHeaderName, Values.RuntimeVersion);
-        SetIfAbsent(request, OSHeaderName, Values.OperatingSystem);
-        SetIfAbsent(request, ArchHeaderName, Values.Architecture);
+        foreach ((string name, string value) in Values.Headers)
+        {
+            SetIfAbsent(request, name, value);
+        }
+    }
+
+    /// <summary>
+    /// Applies the platform metadata headers to a WebSocket handshake, preserving any value that the caller
+    /// sets afterwards. Unlike HTTP headers, <see cref="ClientWebSocketOptions"/> does not expose a
+    /// case-insensitive lookup, so the caller's headers must be applied after these defaults.
+    /// </summary>
+    /// <param name="options">The WebSocket options to apply the headers to.</param>
+    public static void ApplyTo(ClientWebSocketOptions options)
+    {
+        if (options is null)
+        {
+            return;
+        }
+
+        foreach ((string name, string value) in Values.Headers)
+        {
+            options.SetRequestHeader(name, value);
+        }
     }
 
     /// <summary>
@@ -101,7 +119,7 @@ internal static class PlatformTelemetry
     /// <remarks>
     /// These are held in a nested type so that they are computed on first use rather than when
     /// <see cref="PlatformTelemetry"/> is first touched. A process that has opted out calls
-    /// <see cref="IsTelemetryDisabled"/> but never <see cref="ApplyTo"/>, and so never pays to determine them.
+    /// <see cref="IsTelemetryDisabled"/> but never <see cref="ApplyTo(PipelineRequest)"/>, and so never pays to determine them.
     /// </remarks>
     private static class Values
     {
@@ -111,6 +129,20 @@ internal static class PlatformTelemetry
         public static readonly string RuntimeVersion = GetRuntimeVersion(s_runtimeInformation);
         public static readonly string OperatingSystem = GetOperatingSystem(s_runtimeInformation);
         public static readonly string Architecture = GetArchitecture(s_runtimeInformation);
+
+        /// <summary>
+        /// The platform metadata headers in the order they are applied. Both the HTTP and the WebSocket
+        /// entry points read this list, so a header added here is applied to both and the two cannot drift.
+        /// </summary>
+        public static readonly (string Name, string Value)[] Headers =
+        [
+            (LangHeaderName, LangValue),
+            (PackageVersionHeaderName, PackageVersion),
+            (RuntimeHeaderName, RuntimeValue),
+            (RuntimeVersionHeaderName, RuntimeVersion),
+            (OSHeaderName, OperatingSystem),
+            (ArchHeaderName, Architecture),
+        ];
     }
 
     private static void SetIfAbsent(PipelineRequest request, string name, string value)
