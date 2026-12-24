@@ -12,7 +12,7 @@ Thank you for your interest in contributing to the OpenAI .NET library! This gui
 | `examples/` | Usage examples organized by feature area (Chat, Audio, Images, Assistants, etc.). |
 | `scripts/` | PowerShell scripts for development workflows (code generation, API export, testing). |
 | `specification/` | TypeSpec definitions from which the client library is generated — `base/` contains the base API definitions and `client/` contains client-specific customizations. |
-| `src/` | Library source code — `Generated/` contains generated code and `Custom/` contains hand-written customizations. |
+| `OpenAI/src/`, `OpenAI.Responses/src/` | Library source code — `Generated/` contains generated code and `Custom/` contains hand-written customizations. `OpenAI/src/Utility/` contains shared utilities. |
 | `tests/` | NUnit tests with `SessionRecords/` for recorded playback mode. |
 
 ## Prerequisites
@@ -85,11 +85,11 @@ When recording tests, sensitive data such as API keys and other secrets are auto
 
 ## Code Generation
 
-> **⚠️ Important:** Files in `src/Generated/` are automatically generated and will be overwritten during code generation. To customize behavior, add or modify files in `src/Custom/` instead.
+> **⚠️ Important:** Files in `OpenAI/src/Generated/` and `OpenAI.Responses/src/Generated/` are automatically generated and will be overwritten during code generation. To customize behavior, add or modify files in `OpenAI/src/Custom/` or `OpenAI.Responses/src/Custom/` instead. The code generation script temporarily mirrors Responses customizations into `OpenAI/src/Custom/__OpenAIResponsesCustom/`; do not edit or commit this temporary directory.
 
 The library is generated from [TypeSpec](https://typespec.io/) definitions located in the `specification/` folder. The base API definitions are in `specification/base/`, and client-specific customizations are in `specification/client/`.
 
-To deprecate a generated client operation, annotate its TypeSpec declaration with `#deprecated "message"`. The generator uses that message in `[Obsolete]` on the generated client methods. Handwritten overloads in `src/Custom/` must be annotated separately.
+To deprecate a generated client operation, annotate its TypeSpec declaration with `#deprecated "message"`. The generator uses that message in `[Obsolete]` on the generated client methods. Handwritten overloads in `OpenAI/src/Custom/` and `OpenAI.Responses/src/Custom/` must be annotated separately.
 
 ### Regenerating Code
 
@@ -102,7 +102,7 @@ To regenerate the code from the TypeSpec specification:
 This script:
 1. Installs npm dependencies (`npm ci`)
 2. Builds the TypeSpec emitter and generator in `codegen/`
-3. Compiles the TypeSpec specification and generates C# code into `src/Generated/`
+3. Compiles the TypeSpec specification and generates C# code into `OpenAI/src/Generated/` and `OpenAI.Responses/src/Generated/`
 
 ## API Surface and Compatibility
 
