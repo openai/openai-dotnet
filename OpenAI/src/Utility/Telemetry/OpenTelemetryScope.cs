@@ -26,7 +26,7 @@ internal partial class OpenTelemetryScope : IDisposable
     private static readonly OpenTelemetryTokenMetrics s_chatInferenceTokens = new(s_chatMeter);
     private static readonly OpenTelemetryTokenMetrics s_responsesInferenceTokens = new(s_responsesMeter);
     private static readonly Histogram<double> s_responsesFirstChunk = CreateDurationHistogram(
-        s_responsesMeter, "gen_ai.client.operation.time_to_first_chunk", "Time to receive the first response stream event.");
+        s_responsesMeter, "gen_ai.client.operation.time_to_first_chunk", "Time to receive the first output chunk.");
     private static readonly Histogram<double> s_responsesOutputChunk = CreateDurationHistogram(
         s_responsesMeter, "gen_ai.client.operation.time_per_output_chunk", "Time between successive output chunks.");
     // Telemetry sources are linked into tests, where the generated internal ResponseItemKind.Compaction is unavailable.

@@ -518,6 +518,8 @@ public class ResponsesTelemetryTests
         Assert.That(activity.Status, Is.EqualTo(ActivityStatusCode.Error));
         Assert.That(activity.StatusDescription, Is.Null);
         Assert.That(activity.GetTagItem("gen_ai.response.finish_reasons"), Is.EqualTo(new[] { "error" }));
+        Assert.That(activity.GetTagItem("gen_ai.response.time_to_first_chunk"), Is.Null);
+        Assert.That(metrics.GetMeasurements("gen_ai.client.operation.time_to_first_chunk"), Is.Null);
         Assert.That(metrics.GetMeasurements("gen_ai.client.operation.duration"), Has.Count.EqualTo(1));
         Assert.That(metrics.GetMeasurements("gen_ai.client.token.usage"), Is.Null);
         AssertSensitiveDataNotCaptured(activity);
@@ -743,7 +745,9 @@ public class ResponsesTelemetryTests
         };
         listener.SetMeasurementEventCallback<double>((_, value, _, _) => measurements.Add(value));
         listener.Start();
-        await ConsumeStream(CreateStreamingClient(TerminalEvent()));
+        await ConsumeStream(CreateStreamingClient(
+            SseEvent("""{"type":"response.output_text.delta","sequence_number":1,"output_index":0,"content_index":0,"item_id":"message","delta":"sensitive output","logprobs":[]}""")
+            + TerminalEvent()));
         Assert.That(measurements, Has.Count.EqualTo(1));
         Assert.That(measurements.Single(), Is.GreaterThanOrEqualTo(0));
     }
@@ -790,7 +794,7 @@ public class ResponsesTelemetryTests
         lifecycle.Complete(SseCompletionKind.EndOfStream);
         lifecycle.Complete(SseCompletionKind.Disposed);
 
-        Assert.That(metrics.GetMeasurements("gen_ai.client.operation.time_to_first_chunk").Single().value, Is.EqualTo(1.0));
+        Assert.That(metrics.GetMeasurements("gen_ai.client.operation.time_to_first_chunk").Single().value, Is.EqualTo(3.0));
         var intervals = metrics.GetMeasurements("gen_ai.client.operation.time_per_output_chunk");
         Assert.That(intervals, Has.Count.EqualTo(10));
         Assert.That(intervals.All(measurement => (double)measurement.value == 2.0), Is.True);
@@ -831,6 +835,105 @@ public class ResponsesTelemetryTests
         Assert.That(intervals.SelectMany(measurement => measurement.tags.Values), Does.Not.Contain("sensitive transcript"));
     }
 
+    [TestCase("text", true)]
+    [TestCase("refusal", true)]
+    [TestCase("reasoning_summary", true)]
+    [TestCase("function_name", true)]
+    [TestCase("custom_tool_name", true)]
+    [TestCase("mcp_tool_name", true)]
+    [TestCase("mcp_approval_request_start", true)]
+    [TestCase("completed_message", true)]
+    [TestCase("completed_refusal", true)]
+    [TestCase("completed_unknown_content", true)]
+    [TestCase("completed_opaque_reasoning", true)]
+    [TestCase("completed_reasoning_summary", true)]
+    [TestCase("completed_reasoning_text", true)]
+    [TestCase("completed_shell_call", true)]
+    [TestCase("completed_program", true)]
+    [TestCase("completed_mcp_approval_request", true)]
+    [TestCase("usage", false)]
+    [TestCase("unknown", false)]
+    [TestCase("message_start", false)]
+    [TestCase("reasoning_start", false)]
+    [TestCase("unnamed_function_start", false)]
+    [TestCase("completed_empty_message", false)]
+    [TestCase("completed_empty_reasoning", false)]
+    [TestCase("completed_mcp_tool_list", false)]
+    [TestCase("completed_tool_result", false)]
+    [TestCase("completed_compaction", false)]
+    public void OnlyEventsWithOutputAreChunks(string kind, bool isChunk)
+    {
+        using var enabled = TestAppContextSwitchHelper.EnableOpenTelemetry();
+        using var convention = TestSemanticConventionOptIn.SetLatestGenAiSemanticConvention(true);
+        const string created = """{"type":"response.created","response":{"id":"resp_metadata","created_at":1,"output":[],"parallel_tool_calls":false}}""";
+        const string text = """{"type":"response.output_text.delta","output_index":1,"delta":"sensitive output"}""";
+        var json = kind switch
+        {
+            "text" => """{"type":"response.output_text.delta","output_index":0,"delta":"sensitive output"}""",
+            "refusal" => """{"type":"response.refusal.delta","output_index":0,"delta":"sensitive output"}""",
+            "reasoning_summary" => """{"type":"response.reasoning_summary_text.delta","output_index":0,"delta":"sensitive output"}""",
+            "function_name" => """{"type":"response.output_item.added","output_index":0,"item":{"type":"function_call","call_id":"c","name":"sensitive tool","arguments":""}}""",
+            "custom_tool_name" => """{"type":"response.output_item.added","output_index":0,"item":{"type":"custom_tool_call","call_id":"c","name":"sensitive tool","input":""}}""",
+            "mcp_tool_name" => """{"type":"response.output_item.added","output_index":0,"item":{"type":"mcp_call","id":"m","server_label":"s","name":"sensitive tool","arguments":""}}""",
+            "mcp_approval_request_start" => """{"type":"response.output_item.added","output_index":0,"item":{"type":"mcp_approval_request","id":"a","server_label":"s","name":"sensitive tool","arguments":"{}"}}""",
+            "completed_message" => """{"type":"response.output_item.done","output_index":0,"item":{"type":"message","id":"m","role":"assistant","content":[{"type":"output_text","text":"sensitive output","annotations":[]}]}}""",
+            "completed_refusal" => """{"type":"response.output_item.done","output_index":0,"item":{"type":"message","id":"m","role":"assistant","content":[{"type":"refusal","refusal":"sensitive output"}]}}""",
+            "completed_unknown_content" => """{"type":"response.output_item.done","output_index":0,"item":{"type":"message","id":"m","role":"assistant","content":[{"type":"future_content","data":"sensitive output"}]}}""",
+            "completed_opaque_reasoning" => """{"type":"response.output_item.done","output_index":0,"item":{"type":"reasoning","id":"r","summary":[],"encrypted_content":"opaque"}}""",
+            "completed_reasoning_summary" => """{"type":"response.output_item.done","output_index":0,"item":{"type":"reasoning","id":"r","summary":[{"type":"summary_text","text":"sensitive output"}]}}""",
+            "completed_reasoning_text" => """{"type":"response.output_item.done","output_index":0,"item":{"type":"reasoning","id":"r","summary":[],"content":[{"type":"reasoning_text","text":"sensitive output"}]}}""",
+            "completed_shell_call" => """{"type":"response.output_item.done","output_index":0,"item":{"type":"shell_call","id":"s","call_id":"c","status":"completed","action":{"commands":["sensitive command"]}}}""",
+            "completed_program" => """{"type":"response.output_item.done","output_index":0,"item":{"type":"program","id":"p","call_id":"c","code":"sensitive code","fingerprint":"opaque"}}""",
+            "completed_mcp_approval_request" => """{"type":"response.output_item.done","output_index":0,"item":{"type":"mcp_approval_request","id":"a","server_label":"s","name":"sensitive tool","arguments":"{}"}}""",
+            "usage" => """{"type":"response.in_progress","response":{"id":"resp_metadata","created_at":1,"output":[],"parallel_tool_calls":false,"usage":{"input_tokens":12,"output_tokens":34,"total_tokens":46}}}""",
+            "message_start" => """{"type":"response.output_item.added","output_index":0,"item":{"type":"message","id":"m","role":"assistant","content":[]}}""",
+            "reasoning_start" => """{"type":"response.output_item.added","output_index":0,"item":{"type":"reasoning","id":"r","summary":[],"encrypted_content":"opaque"}}""",
+            "unnamed_function_start" => """{"type":"response.output_item.added","output_index":0,"item":{"type":"function_call","call_id":"c","name":"","arguments":""}}""",
+            "completed_empty_message" => """{"type":"response.output_item.done","output_index":0,"item":{"type":"message","id":"m","role":"assistant","content":[{"type":"output_text","text":"","annotations":[]}]}}""",
+            "completed_empty_reasoning" => """{"type":"response.output_item.done","output_index":0,"item":{"type":"reasoning","id":"r","summary":[],"content":[]}}""",
+            "completed_mcp_tool_list" => """{"type":"response.output_item.done","output_index":0,"item":{"type":"mcp_list_tools","id":"l","server_label":"s","tools":[{"name":"sensitive tool","input_schema":{}}]}}""",
+            "completed_tool_result" => """{"type":"response.output_item.done","output_index":0,"item":{"type":"shell_call_output","id":"o","call_id":"c","output":[]}}""",
+            "completed_compaction" => """{"type":"response.output_item.done","output_index":0,"item":{"type":"compaction","id":"cmp","encrypted_content":"opaque"}}""",
+            _ => """{"type":"response.future_event"}""",
+        };
+
+        // Events arrive one second apart. Each result is the time to the first chunk, then the intervals between chunks.
+        Assert.That(MeasureChunks(created, json, text), Is.EqualTo(isChunk ? new[] { 2.0, 1.0 } : new[] { 3.0 }));
+        Assert.That(MeasureChunks(text, json, text), Is.EqualTo(isChunk ? new[] { 1.0, 1.0, 1.0 } : new[] { 1.0, 2.0 }));
+        Assert.That(MeasureChunks(created, json), Is.EqualTo(isChunk ? new[] { 2.0 } : []));
+    }
+
+    [Test]
+    public void CompletedToolCallIsNotAnotherChunkAfterItsName()
+    {
+        using var enabled = TestAppContextSwitchHelper.EnableOpenTelemetry();
+        using var convention = TestSemanticConventionOptIn.SetLatestGenAiSemanticConvention(true);
+        const string item = """{"type":"custom_tool_call","call_id":"c","name":"sensitive tool","input":""}""";
+
+        Assert.That(MeasureChunks(
+            $$$"""{"type":"response.output_item.added","output_index":0,"item":{{{item}}}}""",
+            $$$"""{"type":"response.output_item.done","output_index":0,"item":{{{item}}}}"""), Is.EqualTo(new[] { 1.0 }));
+    }
+
+    [TestCase("response.output_text.delta")]
+    [TestCase("response.refusal.delta")]
+    [TestCase("response.reasoning_text.delta")]
+    [TestCase("response.reasoning_summary_text.delta")]
+    [TestCase("response.function_call_arguments.delta")]
+    [TestCase("response.custom_tool_call_input.delta")]
+    [TestCase("response.mcp_call_arguments.delta")]
+    [TestCase("response.code_interpreter_call_code.delta")]
+    [TestCase("response.image_generation_call.partial_image")]
+    public void EmptyDeltasAreNotChunks(string kind)
+    {
+        using var enabled = TestAppContextSwitchHelper.EnableOpenTelemetry();
+        using var convention = TestSemanticConventionOptIn.SetLatestGenAiSemanticConvention(true);
+        var empty = $$"""{"type":"{{kind}}","output_index":0,"delta":"","partial_image_b64":""}""";
+        const string text = """{"type":"response.output_text.delta","output_index":1,"delta":"sensitive output"}""";
+
+        Assert.That(MeasureChunks(empty, text, empty, text), Is.EqualTo(new[] { 2.0, 2.0 }));
+    }
+
     [TestCase("response.created")]
     [TestCase("response.in_progress")]
     [TestCase("response.queued")]
@@ -858,7 +961,7 @@ public class ResponsesTelemetryTests
 
         var first = metrics.GetMeasurements("gen_ai.client.operation.time_to_first_chunk").Single();
         var output = metrics.GetMeasurements("gen_ai.client.operation.time_per_output_chunk").Single();
-        Assert.That(first.value, Is.EqualTo(1.0));
+        Assert.That(first.value, Is.EqualTo(3.0));
         Assert.That(output.value, Is.EqualTo(2.0));
 
         foreach (var measurement in new[] { first, output })
@@ -929,6 +1032,28 @@ public class ResponsesTelemetryTests
         Assert.That(duration.tags["error.type"], Is.EqualTo(typeof(IOException).FullName));
         Assert.That(duration.tags.Values, Does.Not.Contain("sensitive read failure"));
         Assert.That(metrics.GetMeasurements("gen_ai.client.inference.usage.input_tokens"), Is.Null);
+    }
+
+    private static double[] MeasureChunks(params string[] updates)
+    {
+        using var metrics = new TestMeterListener(ActivitySourceName);
+        using var scope = new OpenTelemetrySource(s_endpoint).StartResponsesScope(CreateOptions());
+        var now = 0.0;
+        var lifecycle = scope.CreateStreamingLifecycle(() => now);
+
+        foreach (var json in updates)
+        {
+            now++;
+            lifecycle.OnEvent();
+            lifecycle.OnUpdate(ModelReaderWriter.Read<StreamingResponseUpdate>(BinaryData.FromString(json)));
+        }
+
+        lifecycle.Complete(SseCompletionKind.EndOfStream);
+
+        return new[] { "gen_ai.client.operation.time_to_first_chunk", "gen_ai.client.operation.time_per_output_chunk" }
+            .SelectMany(name => metrics.GetMeasurements(name) ?? [])
+            .Select(measurement => (double)measurement.value)
+            .ToArray();
     }
 
     private static string SseEvent(string json)

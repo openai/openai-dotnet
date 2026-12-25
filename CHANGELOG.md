@@ -12,6 +12,9 @@
 ### Bugs Fixed
 
 - File content parts in Chat and Responses now accept bare Base64 file data and round-trip data URIs for empty files.
+- OpenAI.Responses:
+  - Fixed an issue where the latest-mode `gen_ai.client.operation.time_to_first_chunk` histogram and `gen_ai.response.time_to_first_chunk` span attribute measured the first stream event, such as `response.created`, instead of the first event with output. Nothing is recorded for a response without output.
+  - Fixed an issue where the latest-mode `gen_ai.client.operation.time_per_output_chunk` histogram counted empty deltas and completed items without output, and did not count tool names.
 
 ### Other Changes
 

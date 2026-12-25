@@ -2,6 +2,7 @@ using OpenAI.Responses;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 
 namespace OpenAI.Telemetry;
 
@@ -16,11 +17,9 @@ internal partial class OpenTelemetryScope
         private readonly HashSet<int> _outputItems = [];
         private readonly Func<double> _elapsedSeconds;
         private bool _completed;
-        private bool _receivedEvent;
         private bool _expectsTerminalResponse;
         private double _eventTime;
         private double? _previousOutputTime;
-        private double? _firstChunkTime;
 
         public ResponsesStreamingLifecycle(OpenTelemetryScope scope, Func<double> elapsedSeconds)
         {
@@ -46,14 +45,7 @@ internal partial class OpenTelemetryScope
             }
 
             _expectsTerminalResponse = true;
-            RecordFirstChunk();
             _eventTime = _elapsedSeconds?.Invoke() ?? _scope._duration.Elapsed.TotalSeconds;
-
-            if (!_receivedEvent)
-            {
-                _receivedEvent = true;
-                _firstChunkTime = _eventTime;
-            }
         }
 
         public override void OnUpdate(StreamingResponseUpdate update)
@@ -79,8 +71,6 @@ internal partial class OpenTelemetryScope
                 _scope.RecordResponseMetadata(response);
             }
 
-            RecordFirstChunk();
-
             if ((response is not null) && (update is StreamingResponseCompletedUpdate or StreamingResponseFailedUpdate or StreamingResponseIncompleteUpdate))
             {
                 _completed = true;
@@ -96,6 +86,10 @@ internal partial class OpenTelemetryScope
                 if (_previousOutputTime.HasValue)
                 {
                     s_responsesOutputChunk.Record(_eventTime - _previousOutputTime.Value, GetTimingTags());
+                }
+                else
+                {
+                    RecordFirstChunk();
                 }
 
                 _previousOutputTime = _eventTime;
@@ -116,17 +110,11 @@ internal partial class OpenTelemetryScope
 
         private void RecordFirstChunk()
         {
-            if (_firstChunkTime.HasValue)
+            s_responsesFirstChunk.Record(_eventTime, GetTimingTags());
+
+            if (_scope._activity?.IsAllDataRequested == true)
             {
-                // The first event can supply the response model without buffering subsequent events.
-                s_responsesFirstChunk.Record(_firstChunkTime.Value, GetTimingTags());
-
-                if (_scope._activity?.IsAllDataRequested == true)
-                {
-                    _scope._activity.SetTag(OpenTelemetryConstants.GenAiResponseTimeToFirstChunkKey, _firstChunkTime.Value);
-                }
-
-                _firstChunkTime = null;
+                _scope._activity.SetTag(OpenTelemetryConstants.GenAiResponseTimeToFirstChunkKey, _eventTime);
             }
         }
 
@@ -134,15 +122,15 @@ internal partial class OpenTelemetryScope
         {
             var outputIndex = update switch
             {
-                StreamingResponseOutputTextDeltaUpdate text => text.OutputIndex,
-                StreamingResponseRefusalDeltaUpdate refusal => refusal.OutputIndex,
-                StreamingResponseReasoningTextDeltaUpdate reasoning => reasoning.OutputIndex,
-                StreamingResponseReasoningSummaryTextDeltaUpdate summary => summary.OutputIndex,
-                StreamingResponseFunctionCallArgumentsDeltaUpdate function => function.OutputIndex,
-                StreamingResponseCustomToolCallInputDeltaUpdate custom => custom.OutputIndex,
-                StreamingResponseMcpCallArgumentsDeltaUpdate mcp => mcp.OutputIndex,
-                StreamingResponseCodeInterpreterCallCodeDeltaUpdate code => code.OutputIndex,
-                StreamingResponseImageGenerationCallPartialImageUpdate image => image.OutputIndex,
+                StreamingResponseOutputTextDeltaUpdate { Delta.Length: > 0 } text => text.OutputIndex,
+                StreamingResponseRefusalDeltaUpdate { Delta.Length: > 0 } refusal => refusal.OutputIndex,
+                StreamingResponseReasoningTextDeltaUpdate { Delta.Length: > 0 } reasoning => reasoning.OutputIndex,
+                StreamingResponseReasoningSummaryTextDeltaUpdate { Delta.Length: > 0 } summary => summary.OutputIndex,
+                StreamingResponseFunctionCallArgumentsDeltaUpdate { Delta.Length: > 0 } function => function.OutputIndex,
+                StreamingResponseCustomToolCallInputDeltaUpdate { InputDelta.Length: > 0 } custom => custom.OutputIndex,
+                StreamingResponseMcpCallArgumentsDeltaUpdate { Delta.Length: > 0 } mcp => mcp.OutputIndex,
+                StreamingResponseCodeInterpreterCallCodeDeltaUpdate { Delta.Length: > 0 } code => code.OutputIndex,
+                StreamingResponseImageGenerationCallPartialImageUpdate { PartialImageBytes.Length: > 0 } image => image.OutputIndex,
                 _ => (int?)null,
             };
 
@@ -153,10 +141,19 @@ internal partial class OpenTelemetryScope
                 return true;
             }
 
+            if (update is StreamingResponseOutputItemAddedUpdate added)
+            {
+                // The name of a tool arrives before its arguments.
+                return (added.Item is FunctionCallResponseItem { FunctionName.Length: > 0 }
+                    or CustomToolCallItem { ToolName.Length: > 0 }
+                    or McpToolCallItem { ToolName.Length: > 0 }
+                    or McpToolCallApprovalRequestItem { ToolName.Length: > 0 }) && (_outputItems.Add(added.OutputIndex));
+            }
+
             if (update is StreamingResponseOutputItemDoneUpdate done)
             {
-                // A cumulative item is not another chunk when its deltas were already observed.
-                return _outputItems.Add(done.OutputIndex);
+                // A cumulative item is not another chunk when its name or deltas were already observed.
+                return (HasOutput(done.Item)) && (_outputItems.Add(done.OutputIndex));
             }
             // Audio update types are internal, including when these sources are linked into tests.
             // OpenAPI uses dots for transcript events; the generated contract still uses an underscore.
@@ -165,11 +162,23 @@ internal partial class OpenTelemetryScope
                 || (update?.Kind.ToString() == "response.audio.transcript.delta");
         }
 
+        // Text, reasoning, and tool calls are output. Lists of available tools, tool results, and compacted context are not.
+        private static bool HasOutput(ResponseItem item)
+            => item switch
+            {
+                MessageResponseItem message => message.Content.Any(part => (part?.Text ?? part?.Refusal) != string.Empty),
+                ReasoningResponseItem reasoning => (reasoning.EncryptedContent?.Length > 0)
+                    || (reasoning.GetSummaryText().Length > 0)
+                    || ((reasoning.Patch.TryGetValue("$.content[0].text"u8, out string text)) && (text?.Length > 0)),
+                McpToolCallApprovalRequestItem => true,
+                // Some of these types are internal or not modeled yet. The kind of a tool call ends with "_call", and a program is code that calls tools.
+                _ => item?.Kind.ToString() is string kind && ((kind == "program") || (kind.EndsWith("_call", StringComparison.Ordinal))),
+            };
+
         public override void OnException(Exception exception)
         {
             if (!_completed)
             {
-                RecordFirstChunk();
                 _completed = true;
                 using var activation = new ActivityActivation(_scope._activity);
                 RecordInterruptedFinishReason();
@@ -182,7 +191,6 @@ internal partial class OpenTelemetryScope
         {
             if (!_completed)
             {
-                RecordFirstChunk();
                 Finish(completionKind == SseCompletionKind.EndOfStream ? "incomplete_stream" : "cancelled");
             }
         }
