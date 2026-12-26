@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Text.Json;
 
 namespace OpenAI.Telemetry;
 
@@ -169,11 +170,27 @@ internal partial class OpenTelemetryScope
                 MessageResponseItem message => message.Content.Any(part => (part?.Text ?? part?.Refusal) != string.Empty),
                 ReasoningResponseItem reasoning => (reasoning.EncryptedContent?.Length > 0)
                     || (reasoning.GetSummaryText().Length > 0)
-                    || ((reasoning.Patch.TryGetValue("$.content[0].text"u8, out string text)) && (text?.Length > 0)),
+                    || HasReasoningText(reasoning),
                 McpToolCallApprovalRequestItem => true,
                 // Some of these types are internal or not modeled yet. The kind of a tool call ends with "_call", and a program is code that calls tools.
                 _ => item?.Kind.ToString() is string kind && ((kind == "program") || (kind.EndsWith("_call", StringComparison.Ordinal))),
             };
+
+        private static bool HasReasoningText(ReasoningResponseItem reasoning)
+        {
+            // Reasoning content is not exposed as a typed property.
+            if (!reasoning.Patch.TryGetJson("$.content"u8, out var content))
+            {
+                return false;
+            }
+
+            using var document = JsonDocument.Parse(content);
+            return document.RootElement.ValueKind == JsonValueKind.Array
+                && document.RootElement.EnumerateArray().Any(part => part.ValueKind == JsonValueKind.Object
+                    && part.TryGetProperty("text"u8, out var text)
+                    && text.ValueKind == JsonValueKind.String
+                    && !text.ValueEquals(string.Empty));
+        }
 
         public override void OnException(Exception exception)
         {

@@ -848,6 +848,8 @@ public class ResponsesTelemetryTests
     [TestCase("completed_opaque_reasoning", true)]
     [TestCase("completed_reasoning_summary", true)]
     [TestCase("completed_reasoning_text", true)]
+    [TestCase("completed_later_reasoning_text", true)]
+    [TestCase("completed_empty_reasoning_parts", false)]
     [TestCase("completed_shell_call", true)]
     [TestCase("completed_program", true)]
     [TestCase("completed_mcp_approval_request", true)]
@@ -882,6 +884,8 @@ public class ResponsesTelemetryTests
             "completed_opaque_reasoning" => """{"type":"response.output_item.done","output_index":0,"item":{"type":"reasoning","id":"r","summary":[],"encrypted_content":"opaque"}}""",
             "completed_reasoning_summary" => """{"type":"response.output_item.done","output_index":0,"item":{"type":"reasoning","id":"r","summary":[{"type":"summary_text","text":"sensitive output"}]}}""",
             "completed_reasoning_text" => """{"type":"response.output_item.done","output_index":0,"item":{"type":"reasoning","id":"r","summary":[],"content":[{"type":"reasoning_text","text":"sensitive output"}]}}""",
+            "completed_later_reasoning_text" => """{"type":"response.output_item.done","output_index":0,"item":{"type":"reasoning","id":"r","summary":[],"content":[{"type":"reasoning_text","text":""},{"type":"reasoning_text","text":"sensitive output"}]}}""",
+            "completed_empty_reasoning_parts" => """{"type":"response.output_item.done","output_index":0,"item":{"type":"reasoning","id":"r","summary":[],"content":[{"type":"reasoning_text","text":""},{"type":"reasoning_text","text":""}]}}""",
             "completed_shell_call" => """{"type":"response.output_item.done","output_index":0,"item":{"type":"shell_call","id":"s","call_id":"c","status":"completed","action":{"commands":["sensitive command"]}}}""",
             "completed_program" => """{"type":"response.output_item.done","output_index":0,"item":{"type":"program","id":"p","call_id":"c","code":"sensitive code","fingerprint":"opaque"}}""",
             "completed_mcp_approval_request" => """{"type":"response.output_item.done","output_index":0,"item":{"type":"mcp_approval_request","id":"a","server_label":"s","name":"sensitive tool","arguments":"{}"}}""",
