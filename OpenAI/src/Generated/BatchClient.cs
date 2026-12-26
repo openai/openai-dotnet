@@ -25,22 +25,22 @@ namespace OpenAI.Batch
 
         public virtual CollectionResult GetBatches(string after, int? limit, RequestOptions options)
         {
-            return new BatchClientGetBatchesCollectionResult(this, after, limit, options);
+            return new GetBatchesCollectionResult(this, after, limit, options);
         }
 
         public virtual AsyncCollectionResult GetBatchesAsync(string after, int? limit, RequestOptions options)
         {
-            return new BatchClientGetBatchesAsyncCollectionResult(this, after, limit, options);
+            return new GetBatchesAsyncCollectionResult(this, after, limit, options);
         }
 
         public virtual CollectionResult<BatchJob> GetBatches(BatchCollectionOptions options = default, CancellationToken cancellationToken = default)
         {
-            return new BatchClientGetBatchesCollectionResultOfT(this, options?.AfterId, options?.PageSizeLimit, cancellationToken.ToRequestOptions());
+            return new GetBatchesCollectionResultOfT(this, options?.AfterId, options?.PageSizeLimit, cancellationToken.ToRequestOptions());
         }
 
         public virtual AsyncCollectionResult<BatchJob> GetBatchesAsync(BatchCollectionOptions options = default, CancellationToken cancellationToken = default)
         {
-            return new BatchClientGetBatchesAsyncCollectionResultOfT(this, options?.AfterId, options?.PageSizeLimit, cancellationToken.ToRequestOptions());
+            return new GetBatchesAsyncCollectionResultOfT(this, options?.AfterId, options?.PageSizeLimit, cancellationToken.ToRequestOptions());
         }
 
         public virtual ClientResult GetBatch(string batchId, RequestOptions options)

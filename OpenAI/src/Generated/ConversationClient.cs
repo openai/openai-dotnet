@@ -28,7 +28,7 @@ namespace OpenAI.Conversations
         {
             Argument.AssertNotNullOrEmpty(conversationId, nameof(conversationId));
 
-            return new ConversationClientGetConversationItemsCollectionResult(
+            return new GetConversationItemsCollectionResult(
                 this,
                 conversationId,
                 limit,
@@ -42,7 +42,7 @@ namespace OpenAI.Conversations
         {
             Argument.AssertNotNullOrEmpty(conversationId, nameof(conversationId));
 
-            return new ConversationClientGetConversationItemsAsyncCollectionResult(
+            return new GetConversationItemsAsyncCollectionResult(
                 this,
                 conversationId,
                 limit,

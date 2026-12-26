@@ -30,7 +30,7 @@ namespace OpenAI.Assistants
 
         public virtual CollectionResult GetRuns(string threadId, int? pageSizeLimit, string order, string afterId, string beforeId, RequestOptions options)
         {
-            return new InternalAssistantRunClientGetRunsCollectionResult(
+            return new GetRunsCollectionResult(
                 this,
                 threadId,
                 pageSizeLimit,
@@ -42,7 +42,7 @@ namespace OpenAI.Assistants
 
         public virtual AsyncCollectionResult GetRunsAsync(string threadId, int? pageSizeLimit, string order, string afterId, string beforeId, RequestOptions options)
         {
-            return new InternalAssistantRunClientGetRunsAsyncCollectionResult(
+            return new GetRunsAsyncCollectionResult(
                 this,
                 threadId,
                 pageSizeLimit,
@@ -55,7 +55,7 @@ namespace OpenAI.Assistants
 #pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
         public virtual CollectionResult<ThreadRun> GetRuns(string threadId, RunCollectionOptions options = default, CancellationToken cancellationToken = default)
         {
-            return new InternalAssistantRunClientGetRunsCollectionResultOfT(
+            return new GetRunsCollectionResultOfT(
                 this,
                 threadId,
                 options?.PageSizeLimit,
@@ -69,7 +69,7 @@ namespace OpenAI.Assistants
 #pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
         public virtual AsyncCollectionResult<ThreadRun> GetRunsAsync(string threadId, RunCollectionOptions options = default, CancellationToken cancellationToken = default)
         {
-            return new InternalAssistantRunClientGetRunsAsyncCollectionResultOfT(
+            return new GetRunsAsyncCollectionResultOfT(
                 this,
                 threadId,
                 options?.PageSizeLimit,
@@ -110,7 +110,7 @@ namespace OpenAI.Assistants
 
         public virtual CollectionResult GetRunSteps(string threadId, string runId, int? pageSizeLimit, string order, string afterId, string beforeId, IEnumerable<InternalIncludedRunStepProperty> include, RequestOptions options)
         {
-            return new InternalAssistantRunClientGetRunStepsCollectionResult(
+            return new GetRunStepsCollectionResult(
                 this,
                 threadId,
                 runId,
@@ -124,7 +124,7 @@ namespace OpenAI.Assistants
 
         public virtual AsyncCollectionResult GetRunStepsAsync(string threadId, string runId, int? pageSizeLimit, string order, string afterId, string beforeId, IEnumerable<InternalIncludedRunStepProperty> include, RequestOptions options)
         {
-            return new InternalAssistantRunClientGetRunStepsAsyncCollectionResult(
+            return new GetRunStepsAsyncCollectionResult(
                 this,
                 threadId,
                 runId,
@@ -139,7 +139,7 @@ namespace OpenAI.Assistants
 #pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
         public virtual CollectionResult<RunStep> GetRunSteps(string threadId, string runId, RunStepCollectionOptions options = default, IEnumerable<InternalIncludedRunStepProperty> include = default, CancellationToken cancellationToken = default)
         {
-            return new InternalAssistantRunClientGetRunStepsCollectionResultOfT(
+            return new GetRunStepsCollectionResultOfT(
                 this,
                 threadId,
                 runId,
@@ -155,7 +155,7 @@ namespace OpenAI.Assistants
 #pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
         public virtual AsyncCollectionResult<RunStep> GetRunStepsAsync(string threadId, string runId, RunStepCollectionOptions options = default, IEnumerable<InternalIncludedRunStepProperty> include = default, CancellationToken cancellationToken = default)
         {
-            return new InternalAssistantRunClientGetRunStepsAsyncCollectionResultOfT(
+            return new GetRunStepsAsyncCollectionResultOfT(
                 this,
                 threadId,
                 runId,
