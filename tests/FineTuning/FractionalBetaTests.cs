@@ -77,6 +77,16 @@ public class FractionalBetaTests
         Assert.That(ModelReaderWriter.Write(original).ToObjectFromJson<int>(), Is.EqualTo(value));
     }
 
+    [TestCase("1e400")]
+    [TestCase("-1e400")]
+    public void RejectsBetaOutsideFiniteDoubleRangeOnRead(string json)
+    {
+        BinaryData data = BinaryData.FromString(json);
+        var error = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            ModelReaderWriter.Read<HyperparameterBetaFactor>(data));
+        Assert.That(error.ParamName, Is.EqualTo("beta"));
+    }
+
     [TestCase(double.NaN)]
     [TestCase(double.PositiveInfinity)]
     [TestCase(double.NegativeInfinity)]
