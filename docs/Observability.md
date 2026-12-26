@@ -165,13 +165,17 @@ clock and the recommended duration histogram bucket boundaries:
 
 | Metric | Measurement |
 | --- | --- |
-| `gen_ai.client.operation.time_to_first_chunk` | Once, from request start to the first parsed SSE event, including metadata or unknown events, not necessarily the first output token. No measurement is emitted if no event is received. |
-| `gen_ai.client.operation.time_per_output_chunk` | Once per output chunk after the first output chunk, between parsed event arrival times. Text, refusal, reasoning, tool arguments/input/code, audio/transcript deltas, and partial images count as output. Completed output items without previously observed indexed deltas count as discrete output chunks; cumulative item completion after those deltas does not count again. |
+| `gen_ai.client.operation.time_to_first_chunk` | Once, from request start to the first output chunk. No measurement is emitted if no output chunk is received. |
+| `gen_ai.client.operation.time_per_output_chunk` | Once per output chunk after the first output chunk, between parsed event arrival times. Non-empty text, refusal, reasoning, and tool arguments/input/code deltas, audio/transcript deltas, tool names, and partial images count as output. Completed tool calls and non-empty messages and reasoning items without previously observed names or indexed deltas count as discrete output chunks; cumulative item completion after those does not count again. |
+
+Both metrics use the [chunk definition from GenAI conventions v0.1.0](https://github.com/open-telemetry/semantic-conventions-genai/blob/v0.1.0/docs/registry/attributes/gen-ai.md#gen-ai-response-time-to-first-chunk):
+an event with new, non-empty output. Events with only metadata, usage, status, or an end marker are not chunks.
 
 These are protocol-level observations, not transport packet or token timings. Structural progress
 events do not count as output. The SDK adds no buffering or read-ahead: application pauses between
-enumeration calls can therefore contribute to observed duration and chunk intervals. Neither timing
-histogram is emitted for non-streaming operations or in the default semantic-convention mode.
+enumeration calls can therefore contribute to observed duration, time to first chunk, and chunk
+intervals. Neither timing histogram is emitted for non-streaming operations or in the default
+semantic-convention mode.
 Timing measurements include the response model when it has been observed, including when the first
 event supplies it. They are not buffered to attach metadata learned from later events. Latest-mode
 duration measurements on interrupted streams retain model and service-tier metadata already observed.
