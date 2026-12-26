@@ -145,7 +145,8 @@ When no terminal response has been observed:
   message, or parameter.
 - EOF or `[DONE]` records `incomplete_stream`; neither is treated as successful response completion.
 - Early disposal of the enumerator, or disposal of the result before it is enumerated, records
-  `cancelled`, without manufacturing response usage.
+  `cancelled`, without manufacturing response usage. If closing the response stream throws, the
+  exception type is recorded instead.
 
 In latest mode, typed stream failures, premature EOF, and early disposal record an `error` finish
 reason when a final response was expected, including a successfully opened stream that

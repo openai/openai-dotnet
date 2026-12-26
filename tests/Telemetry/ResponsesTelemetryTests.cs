@@ -460,6 +460,51 @@ public class ResponsesTelemetryTests
         Assert.That(metrics.GetMeasurements("gen_ai.client.token.usage"), Is.Null);
     }
 
+    [TestCase(false, false)]
+    [TestCase(false, true)]
+    [TestCase(true, false)]
+    [TestCase(true, true)]
+    public async Task StreamingDisposalFailureRecordsTheException(bool enumerate, bool latest)
+    {
+        using var enabled = TestAppContextSwitchHelper.EnableOpenTelemetry();
+        using var convention = TestSemanticConventionOptIn.SetLatestGenAiSemanticConvention(latest);
+        using var activities = new TestActivityListener(ActivitySourceName);
+        using var metrics = new TestMeterListener(ActivitySourceName);
+        using var parent = new Activity("parent").Start();
+        var content = SseEvent("""{"type":"response.future_event","sequence_number":1}""") + TerminalEvent();
+        var client = CreateStreamingClient("", streamFactory: () => new ThrowingDisposeStream(content));
+        var options = CreateOptions();
+        options.StreamingEnabled = true;
+
+        AsyncStreamingResult<StreamingResponseUpdate> result = await client.CreateResponseStreamingAsync(options);
+
+        async Task Abandon()
+        {
+            if (enumerate)
+            {
+                await foreach (var update in result)
+                {
+                    break;
+                }
+            }
+            else
+            {
+                await result.DisposeAsync();
+            }
+        }
+
+        var exception = await Assert.ThrowsAsync<IOException>(Abandon);
+        Assert.That(exception.Message, Is.EqualTo(ThrowingDisposeStream.Message));
+
+        Assert.That(Activity.Current, Is.SameAs(parent));
+        var activity = activities.Activities.Single();
+        Assert.That(activity.GetTagItem("error.type"), Is.EqualTo(typeof(IOException).FullName));
+        Assert.That(activity.Status, Is.EqualTo(ActivityStatusCode.Error));
+        AssertSensitiveDataNotCaptured(activity);
+        Assert.That(metrics.GetMeasurements("gen_ai.client.operation.duration"), Has.Count.EqualTo(1));
+        Assert.That(metrics.GetMeasurements("gen_ai.client.token.usage"), Is.Null);
+    }
+
     [TestCase("completed", null, "stop", null)]
     [TestCase("failed", null, "error", "server_error")]
     [TestCase("incomplete", "max_output_tokens", "length", null)]
@@ -985,6 +1030,13 @@ public class ResponsesTelemetryTests
 
             throw new IOException("sensitive read failure");
         }
+    }
+
+    private sealed class ThrowingDisposeStream(string content) : MemoryStream(Encoding.UTF8.GetBytes(content))
+    {
+        public const string Message = "sensitive disposal failure";
+
+        protected override void Dispose(bool disposing) => throw new IOException(Message);
     }
 
     private sealed class CancellableReadStream : Stream

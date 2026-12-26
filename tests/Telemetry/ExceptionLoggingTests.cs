@@ -553,6 +553,46 @@ public class ExceptionLoggingTests
         }
     }
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task StreamLogsDisposalExceptionOnce(bool enumerate)
+    {
+        using var enabled = TestAppContextSwitchHelper.EnableOpenTelemetry();
+        using var convention = TestSemanticConventionOptIn.SetLatestGenAiSemanticConvention(true);
+        using var capture = new OtlpLogCapture();
+        var response = new MockPipelineResponse(200) { ContentStream = new ThrowingDisposeStream() };
+        var client = new ResponsesClient(new ApiKeyCredential("not-a-key"), new ResponsesClientOptions
+        {
+            Endpoint = s_endpoint,
+            Transport = new MockPipelineTransport(_ => response) { ExpectSyncPipeline = false },
+            ClientLoggingOptions = new ClientLoggingOptions { LoggerFactory = capture.Factory, EnableMessageLogging = false },
+        });
+        var result = await client.CreateResponseStreamingAsync(new CreateResponseOptions { Model = "model", StreamingEnabled = true });
+
+        await Assert.ThrowsAsync<IOException>(async () =>
+        {
+            if (enumerate)
+            {
+                await foreach (var update in result)
+                {
+                    break;
+                }
+            }
+            else
+            {
+                await result.DisposeAsync();
+            }
+        });
+
+        AssertPrivate(capture.Records.Single(), typeof(IOException));
+    }
+
+    private sealed class ThrowingDisposeStream()
+        : MemoryStream(Encoding.UTF8.GetBytes("""data: {"type":"response.future_event","sequence_number":1}""" + "\n\n"))
+    {
+        protected override void Dispose(bool disposing) => throw new IOException("sensitive disposal");
+    }
+
     private sealed class ThrowingReadStream : MemoryStream
     {
         public override int Read(byte[] buffer, int offset, int count) => throw new IOException("sensitive read");
