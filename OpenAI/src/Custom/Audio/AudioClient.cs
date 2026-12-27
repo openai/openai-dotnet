@@ -4,6 +4,7 @@ using System.ClientModel;
 using System.ClientModel.Primitives;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -604,5 +605,18 @@ public partial class AudioClient
     private void CreateAudioTranslationOptions(Stream audio, string audioFilename, ref AudioTranslationOptions options)
     {
         options.Model = _model;
+    }
+
+    internal static bool IsTextResponse(PipelineResponse response)
+    {
+        if (response?.Headers?.TryGetValue("Content-Type", out string contentType) != true
+            || !MediaTypeHeaderValue.TryParse(contentType, out MediaTypeHeaderValue parsed))
+        {
+            return false;
+        }
+
+        return string.Equals(parsed.MediaType, "text/plain", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(parsed.MediaType, "text/vtt", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(parsed.MediaType, "application/x-subrip", StringComparison.OrdinalIgnoreCase);
     }
 }

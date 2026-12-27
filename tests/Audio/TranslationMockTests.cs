@@ -125,9 +125,25 @@ public partial class TranslationMockTests : ClientTestBase
                 Throws.InstanceOf<OperationCanceledException>());
     }
 
-    private OpenAIClientOptions GetClientOptionsWithMockResponse(int status, string content = null)
+    [TestCase("text/plain; charset=utf-8", "{\"text\":\"literal\"}")]
+    [TestCase("Text/Plain; charset=utf-8", "Hello")]
+    [TestCase("text/vtt; charset=utf-8", "WEBVTT\n\n00:00.000 --> 00:01.000\nHello\n")]
+    [TestCase("application/x-subrip", "1\n00:00:00,000 --> 00:00:01,000\nHello\n")]
+    public async Task TranslateAudioPreservesTextResponse(string contentType, string content)
+    {
+        OpenAIClientOptions options = GetClientOptionsWithMockResponse(200, content, contentType);
+        AudioTranslation result = await InvokeTranslateAudioSyncOrAsync(options, AudioSourceKind.UsingStream);
+
+        Assert.That(result.Text, Is.EqualTo(content));
+    }
+
+    private OpenAIClientOptions GetClientOptionsWithMockResponse(int status, string content = null, string contentType = null)
     {
         MockPipelineResponse response = new MockPipelineResponse(status).WithContent(content ?? "{}");
+        if (contentType is not null)
+        {
+            response.WithHeader("Content-Type", contentType);
+        }
 
         return new OpenAIClientOptions()
         {

@@ -9,8 +9,7 @@ public partial class AudioTranslation
     internal static AudioTranslation FromResponse(PipelineResponse response)
     {
         // Customization: handle plain text responses (SRT/VTT formats)
-        if (response?.Headers?.TryGetValue("Content-Type", out string contentType) == true &&
-            contentType.StartsWith("text/plain", StringComparison.Ordinal))
+        if (AudioClient.IsTextResponse(response))
         {
             return new AudioTranslation(
                 language: null,
