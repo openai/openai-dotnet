@@ -27,12 +27,6 @@ timeout-minutes: 30
 concurrency:
   job-discriminator: ${{ github.run_id }}
 
-# COPILOT_GITHUB_TOKEN is stored as a secret in this environment rather than as a repository
-# secret. Jobs that read it (activation, agent, detection) run in this environment.
-environment:
-  name: codegen-agent
-  deployment: false
-
 if: >
   github.event_name == 'workflow_dispatch' ||
   github.event.workflow_run.conclusion != 'success'
@@ -42,8 +36,8 @@ permissions:
   pull-requests: read
   actions: read
   issues: read
-  # Authenticate Copilot with the COPILOT_GITHUB_TOKEN fine-grained PAT; org-billed Copilot CLI is not enabled.
-  copilot-requests: none
+  # Bill Copilot inference to the org via the Actions token.
+  copilot-requests: write
 
 checkout:
   fetch-depth: 0
