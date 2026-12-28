@@ -12,6 +12,8 @@
 ### Bugs Fixed
 
 - File content parts in Chat and Responses now accept bare Base64 file data and round-trip data URIs for empty files.
+- OpenAI.Chat:
+  - Fixed `ChatClient.CompleteChatStreaming` and `CompleteChatStreamingAsync` dropping `include_usage` from the request when `stream_options` is set through `ChatCompletionOptions.Patch`. Because of this, the stream carried no usage chunk and `StreamingChatCompletionUpdate.Usage` stayed null.
 
 ### Other Changes
 
