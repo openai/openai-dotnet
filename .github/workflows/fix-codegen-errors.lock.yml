@@ -137,7 +137,7 @@ jobs:
     steps:
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@d7852d91d5d1d13e7848771edab8bd1792a08651 # v1.4.2
+        uses: github/gh-aw-actions/setup@a5fbd5748c0b601934c93f552f0290a7ce16c494 # v1.4.12
         with:
           destination: ${{ runner.temp }}/gh-aw/actions
           job-name: ${{ github.job }}
@@ -584,7 +584,7 @@ jobs:
     steps:
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@d7852d91d5d1d13e7848771edab8bd1792a08651 # v1.4.2
+        uses: github/gh-aw-actions/setup@a5fbd5748c0b601934c93f552f0290a7ce16c494 # v1.4.12
         with:
           destination: ${{ runner.temp }}/gh-aw/actions
           job-name: ${{ github.job }}
@@ -667,7 +667,7 @@ jobs:
         with:
           global-json-file: global.json
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.x
       - env:
@@ -1508,7 +1508,7 @@ jobs:
     steps:
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@d7852d91d5d1d13e7848771edab8bd1792a08651 # v1.4.2
+        uses: github/gh-aw-actions/setup@a5fbd5748c0b601934c93f552f0290a7ce16c494 # v1.4.12
         with:
           destination: ${{ runner.temp }}/gh-aw/actions
           job-name: ${{ github.job }}
@@ -1933,7 +1933,7 @@ jobs:
     steps:
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@d7852d91d5d1d13e7848771edab8bd1792a08651 # v1.4.2
+        uses: github/gh-aw-actions/setup@a5fbd5748c0b601934c93f552f0290a7ce16c494 # v1.4.12
         with:
           destination: ${{ runner.temp }}/gh-aw/actions
           job-name: ${{ github.job }}
@@ -2026,7 +2026,7 @@ jobs:
         id: detection_awf_install
         run: bash "${RUNNER_TEMP}/gh-aw/actions/install_awf_binary.sh" v0.29.22 --rootless
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
           package-manager-cache: false
@@ -2303,7 +2303,7 @@ jobs:
     steps:
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@d7852d91d5d1d13e7848771edab8bd1792a08651 # v1.4.2
+        uses: github/gh-aw-actions/setup@a5fbd5748c0b601934c93f552f0290a7ce16c494 # v1.4.12
         with:
           destination: ${{ runner.temp }}/gh-aw/actions
           job-name: ${{ github.job }}
@@ -2499,7 +2499,7 @@ jobs:
           path: /tmp/gh-aw/
       - name: Setup Node.js
         if: contains(needs.agent.outputs.output_types, 'create_pull_request')
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.x
       - name: Verify package-lock.json was regenerated, not hand-edited

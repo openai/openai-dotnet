@@ -137,7 +137,11 @@ public partial class FineTuningClient
     public Uri Endpoint => _endpoint;
 
     /// <summary> Creates a job with a training file and base model. </summary>
-    /// <param name="baseModel"> The original model to use as a starting base to fine-tune. String such as "gpt-3.5-turbo" </param>
+    /// <remarks>
+    /// The <see href="https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning">self-serve fine-tuning API</see>
+    /// shut down on December 15, 2026. Existing fine-tuned models can still be used for inference until their base model shuts down.
+    /// </remarks>
+    /// <param name="baseModel"> The base model for the training job. </param>
     /// <param name="trainingFileId"> The training file Id that is already uploaded. String should match pattern '^file-[a-zA-Z0-9]{24}$'. </param>
     /// <param name="waitUntilCompleted"> Whether to wait for the job to complete before returning. </param>
     /// <param name="options"> Additional options (<see cref="FineTuningOptions"/>) to customize the request. </param>

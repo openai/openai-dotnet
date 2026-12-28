@@ -290,7 +290,7 @@ op deleteModel(
     examples: #{
       response: """
         {
-          "id": "VAR_chat_model_id",
+          "id": "gpt-6.3-astra",
           "object": "model",
           "created": 1686935002,
           "owned_by": "openai"
@@ -299,7 +299,7 @@ op deleteModel(
         """,
       request: #{
         curl: """
-          curl https://api.openai.com/v1/models/VAR_chat_model_id \\
+          curl https://api.openai.com/v1/models/gpt-6.3-astra \\
             -H "Authorization: Bearer $OPENAI_API_KEY"
           
           """,
@@ -311,7 +311,7 @@ op deleteModel(
               api_key=os.environ.get("OPENAI_API_KEY"),  # This is the default and can be omitted
           )
           model = client.models.retrieve(
-              "gpt-4o-mini",
+              "gpt-6.3-astra",
           )
           print(model.id)
           """,
@@ -322,7 +322,7 @@ op deleteModel(
             apiKey: process.env['OPENAI_API_KEY'], // This is the default and can be omitted
           });
           
-          const model = await client.models.retrieve('gpt-4o-mini');
+          const model = await client.models.retrieve('gpt-6.3-astra');
           
           console.log(model.id);
           """,
@@ -336,7 +336,7 @@ op deleteModel(
               apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY")
           );
           
-          ClientResult<OpenAIModel> model = client.GetModel("babbage-002");
+          ClientResult<OpenAIModel> model = client.GetModel("gpt-6.3-astra");
           Console.WriteLine(model.Value.Id);
           
           """,
@@ -347,20 +347,16 @@ op deleteModel(
             "context"
             "fmt"
           
-            "github.com/openai/openai-go"
-            "github.com/openai/openai-go/option"
+            "github.com/openai/openai-go/v4"
           )
           
           func main() {
-            client := openai.NewClient(
-              option.WithAPIKey("My API Key"),
-            )
-            model, err := client.Models.Get(context.TODO(), "gpt-4o-mini")
+            client := openai.NewClient()
+            model, err := client.Models.Get(context.TODO(), "gpt-6.3-astra")
             if err != nil {
               panic(err.Error())
             }
-            fmt.Printf("%+v
-          ", model.ID)
+            fmt.Println(model.ID)
           }
           
           """,
@@ -378,16 +374,16 @@ op deleteModel(
               public static void main(String[] args) {
                   OpenAIClient client = OpenAIOkHttpClient.fromEnv();
           
-                  Model model = client.models().retrieve("gpt-4o-mini");
+                  Model model = client.models().retrieve("gpt-6.3-astra");
               }
           }
           """,
         ruby: """
           require "openai"
           
-          openai = OpenAI::Client.new(api_key: "My API Key")
+          openai = OpenAI::Client.new
           
-          model = openai.models.retrieve("gpt-4o-mini")
+          model = openai.models.retrieve("gpt-6.3-astra")
           
           puts(model)
           """,

@@ -1,4 +1,4 @@
-// SAMPLE: Generate text from a simple prompt
+// SAMPLE: Call a function from Chat Completions
 // GUIDANCE: Instructions to run this code: https://aka.ms/oai/net/start
 #:package OpenAI@2.*
 #:property PublishAot=false
@@ -6,9 +6,11 @@
 using OpenAI.Chat;
 
 string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
-ChatClient client = new("gpt-4.1", key);
+ChatClient client = new("gpt-6-luna", key);
 
-ChatCompletionOptions options = new();
+#pragma warning disable OPENAI001
+ChatCompletionOptions options = new() { ReasoningEffortLevel = ChatReasoningEffortLevel.None };
+#pragma warning restore OPENAI001
 options.Tools.Add(ChatTool.CreateFunctionTool(
     functionName: nameof(MyTools.GetCurrentTime),
     functionDescription: "Get the current time in HH:mm format",

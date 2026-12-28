@@ -54,7 +54,7 @@ public partial class ChatExamples
     [Test]
     public void Example03_FunctionCalling()
     {
-        ChatClient client = new("gpt-4o", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+        ChatClient client = new("gpt-6-luna", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 
         #region
         List<ChatMessage> messages =
@@ -62,10 +62,13 @@ public partial class ChatExamples
             new UserChatMessage("What's the weather like today?"),
         ];
 
+#pragma warning disable OPENAI001
         ChatCompletionOptions options = new()
         {
+            ReasoningEffortLevel = ChatReasoningEffortLevel.None,
             Tools = { getCurrentLocationTool, getCurrentWeatherTool },
         };
+#pragma warning restore OPENAI001
         #endregion
 
         #region

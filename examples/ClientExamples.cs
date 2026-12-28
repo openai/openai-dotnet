@@ -1,10 +1,11 @@
 ﻿using NUnit.Framework;
-using OpenAI.Assistants;
 using OpenAI.Audio;
 using OpenAI.Chat;
 using OpenAI.Embeddings;
 using OpenAI.Files;
 using OpenAI.Images;
+using OpenAI.Realtime;
+using OpenAI.Responses;
 using System;
 
 namespace OpenAI.Examples.Miscellaneous;
@@ -26,15 +27,17 @@ public partial class ClientExamples
     [Test]
     public void CreateImageClient()
     {
-        ImageClient client = new("dall-e-3", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+        ImageClient client = new("gpt-image-2.6-flare", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
     }
 
     [Test]
     public void CreateMultipleAudioClients()
     {
         OpenAIClient client = new(Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
-        AudioClient ttsClient = client.GetAudioClient("tts-1");
-        AudioClient whisperClient = client.GetAudioClient("whisper-1");
+        AudioClient transcriptionClient = client.GetAudioClient("gpt-transcribe");
+#pragma warning disable OPENAI002
+        RealtimeClient speechClient = new(Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+#pragma warning restore OPENAI002
     }
 
 // This example uses experimental APIs which are subject to change. To use experimental APIs,
@@ -42,11 +45,11 @@ public partial class ClientExamples
 #pragma warning disable OPENAI001
 
     [Test]
-    public void CreateAssistantAndFileClients()
+    public void CreateResponsesAndFileClients()
     {
         OpenAIClient openAIClient = new(Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
         OpenAIFileClient fileClient = openAIClient.GetOpenAIFileClient();
-        AssistantClient assistantClient = openAIClient.GetAssistantClient();
+        ResponsesClient responsesClient = openAIClient.GetResponsesClient();
     }
 
 #pragma warning restore OPENAI001
