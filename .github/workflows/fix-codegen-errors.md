@@ -211,10 +211,11 @@ jobs:
             exit 1
           fi
 
-          # Regenerate with the exact command the agent is instructed to use, using trusted npm config only.
+          # Seed npm with the target branch's lockfile, not the agent's proposed result.
           # npm rejects loading one file as both user and global config, so use two distinct empty files.
           git show HEAD:package-lock.json > /tmp/gh-aw/agent-package-lock.json
-          rm -rf node_modules codegen/node_modules package-lock.json
+          git show "origin/$EXPECTED_BASE:package-lock.json" > package-lock.json
+          rm -rf node_modules codegen/node_modules
           : > /tmp/gh-aw/npm-user.npmrc
           : > /tmp/gh-aw/npm-global.npmrc
           NPM_CONFIG_USERCONFIG=/tmp/gh-aw/npm-user.npmrc NPM_CONFIG_GLOBALCONFIG=/tmp/gh-aw/npm-global.npmrc \
@@ -222,10 +223,10 @@ jobs:
 
           # Report only that the files differ; never log lockfile contents.
           if ! cmp --silent /tmp/gh-aw/agent-package-lock.json package-lock.json; then
-            echo "::error::package-lock.json does not match a fresh regeneration from the changed package.json files. It must only be regenerated, never edited by hand. If a package was published between the agent run and this check, re-run the workflow."
+            echo "::error::package-lock.json does not match npm regeneration starting from the target branch's lockfile. Do not delete or hand-edit the lockfile. If a package was published between the agent run and this check, re-run the workflow."
             exit 1
           fi
-          echo "package-lock.json matches a fresh regeneration."
+          echo "package-lock.json matches regeneration from the target branch's lockfile."
 
 steps:
   - name: Setup .NET SDK

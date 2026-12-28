@@ -19,19 +19,24 @@ stale `package-lock.json` that no longer matches the updated `package.json` depe
    npm ci
    npm run build -w codegen
    ```
-3. If the error comes from the lockfile itself (missing or wrongly nested packages), regenerate
-   `package-lock.json` from the repository root with exactly this command:
+3. If `npm ci` succeeds but `@typespec/http-client-csharp` is installed under `codegen/node_modules`,
+   fix any build step that assumes it is installed at the root. Do not rebuild the dependency tree
+   just to move a package.
+4. If the lockfile needs updating, start from the generator update branch's existing
+   `package-lock.json`. From the repository root, using the workflow's Node.js and npm versions, run:
    ```bash
-   rm -rf node_modules codegen/node_modules package-lock.json
-   npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-   npm ci
+   rm -rf node_modules codegen/node_modules &&
+     npm install --package-lock-only --ignore-scripts --no-audit --no-fund &&
+     npm ci
    ```
-   Never edit `package-lock.json` by hand, and do not change it any other way. Before the PR is
-   created, the workflow regenerates the lockfile with the same command and rejects the PR if the
-   result differs from yours.
+   Never delete or hand-edit `package-lock.json`. Keeping it as npm's starting point avoids a
+   full dependency resolution, which can fail with `Cannot read properties of null (reading
+   'edgesOut')`. If the update still fails with `edgesOut`, report the failing command, Node.js
+   and npm versions, and error instead of trying again without the lockfile.
 
-   Record the regeneration and the reason in the fixes log.
-4. Identify which plugin component failed to build:
+   The verifier starts from the same target-branch lockfile and rejects a different result.
+   Record any lockfile update and the reason in the fixes log.
+5. Identify which plugin component failed to build:
    - `build:emitter` failures are TypeScript compile errors in the emitter under
      `codegen/emitter/src/`. Update the emitter code for the changed TypeSpec or emitter API.
    - `build:generator` failures are C# compile errors in the generator project under
