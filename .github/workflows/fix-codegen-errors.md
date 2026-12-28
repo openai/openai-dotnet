@@ -36,8 +36,8 @@ permissions:
   pull-requests: read
   actions: read
   issues: read
-  # Bill Copilot inference to the org via the Actions token.
-  copilot-requests: write
+  # Authenticate Copilot inference with the COPILOT_GITHUB_TOKEN secret.
+  copilot-requests: none
 
 checkout:
   fetch-depth: 0
