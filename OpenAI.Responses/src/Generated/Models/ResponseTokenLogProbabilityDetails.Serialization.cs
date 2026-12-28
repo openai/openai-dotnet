@@ -200,7 +200,7 @@ namespace OpenAI.Responses
                     topLogProbabilities = array;
                     continue;
                 }
-                patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
+                patch.Set(prop.GetJsonPatchPath(), prop.Value.GetUtf8Bytes());
             }
             return new ResponseTokenLogProbabilityDetails(token, logProbability, utf8Bytes, topLogProbabilities ?? new ChangeTrackingList<ResponseTokenTopLogProbabilityDetails>(), patch);
         }

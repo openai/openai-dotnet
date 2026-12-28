@@ -241,6 +241,8 @@ $codegenFolderPath = Join-Path $repoRootPath "codegen"
 $openAICustomFolderPath = Join-Path $repoRootPath "OpenAI" "src" "Custom"
 $responsesCustomFolderPath = Join-Path $repoRootPath "OpenAI.Responses" "src" "Custom"
 $responsesCustomMirrorPath = Join-Path $openAICustomFolderPath "__OpenAIResponsesCustom"
+$specificationNodeModulesLink = Join-Path $specificationFolderPath "node_modules"
+$codegenNodeModulesPath = Join-Path $codegenFolderPath "node_modules"
 
 if ($PSCmdlet.ParameterSetName -eq 'Default') {
     if (-not (Test-Path $baseSpecificationFolderPath)) {
@@ -296,6 +298,7 @@ else {
 Write-ElapsedTime "Spec retrieved"
 
 Push-Location $repoRootPath
+$createdSpecificationNodeModulesLink = $false
 
 try {
     Invoke-ScriptWithLogging { npm ci }
@@ -325,6 +328,14 @@ try {
     New-Item -ItemType Directory -Path $responsesCustomMirrorPath -Force | Out-Null
     Copy-Item -Path (Join-Path $responsesCustomFolderPath "*") -Destination $responsesCustomMirrorPath -Recurse -Force
 
+    # TypeSpec libraries may be installed under codegen/node_modules instead of the root, so make
+    # them resolvable from the specification folder.
+    if ((Test-Path $codegenNodeModulesPath) -and -not (Test-Path $specificationNodeModulesLink)) {
+        $linkType = if ($IsWindows) { "Junction" } else { "SymbolicLink" }
+        New-Item -ItemType $linkType -Path $specificationNodeModulesLink -Target $codegenNodeModulesPath | Out-Null
+        $createdSpecificationNodeModulesLink = $true
+    }
+
     Set-Location $specificationFolderPath
     Invoke-ScriptWithLogging { npx tsp compile . --options "@open-ai/plugin.emitter-output-dir={project-root}/../OpenAI/" --stats --trace @typespec/http-client-csharp }
 
@@ -350,6 +361,10 @@ try {
     }
 }
 finally {
+    if ($createdSpecificationNodeModulesLink) {
+        (Get-Item $specificationNodeModulesLink -Force).Delete()
+    }
+
     if (Test-Path $responsesCustomMirrorPath) {
         Remove-Item -Path $responsesCustomMirrorPath -Recurse -Force
     }

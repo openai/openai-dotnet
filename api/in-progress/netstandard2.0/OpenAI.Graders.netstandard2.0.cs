@@ -16,6 +16,7 @@ namespace OpenAI.Graders {
     }
     [PersistableModelProxy(typeof(UnknownGrader))]
     public class Grader : IJsonModel<Grader>, IPersistableModel<Grader> {
+        public GraderType Kind { get; }
     }
     public class GraderClient {
         protected GraderClient();

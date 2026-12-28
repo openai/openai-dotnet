@@ -19,6 +19,10 @@
       <SourceDir Include="$(OutputPath)**\*.*" />
     </ItemGroup>
     <Copy SourceFiles="@(SourceDir)" DestinationFolder="$(MSBuildThisFileDirectory)..\..\dist\generator\%(RecursiveDir)" />
-    <Copy SourceFiles="..\..\..\node_modules\@typespec\http-client-csharp\dist\generator\Microsoft.TypeSpec.Generator.runtimeconfig.json" DestinationFolder="$(MSBuildThisFileDirectory)..\..\dist\generator" />
+    <PropertyGroup>
+      <TypeSpecGeneratorDistDir>$(MSBuildThisFileDirectory)..\..\node_modules\@typespec\http-client-csharp\dist\generator\</TypeSpecGeneratorDistDir>
+      <TypeSpecGeneratorDistDir Condition="!Exists('$(TypeSpecGeneratorDistDir)')">$(MSBuildThisFileDirectory)..\..\..\node_modules\@typespec\http-client-csharp\dist\generator\</TypeSpecGeneratorDistDir>
+    </PropertyGroup>
+    <Copy SourceFiles="$(TypeSpecGeneratorDistDir)Microsoft.TypeSpec.Generator.runtimeconfig.json" DestinationFolder="$(MSBuildThisFileDirectory)..\..\dist\generator" />
   </Target>
 </Project>

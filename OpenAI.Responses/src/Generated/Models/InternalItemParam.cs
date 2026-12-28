@@ -37,7 +37,7 @@ namespace OpenAI.Responses
         public ref JsonPatch Patch => ref _patch;
 
 #pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
-        internal ResponseItemKind Kind { get; set; }
+        public ResponseItemKind Kind { get; internal set; }
 #pragma warning restore OPENAI001 // This generated code depends on experimental functionality.
     }
 }

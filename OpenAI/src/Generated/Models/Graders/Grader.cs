@@ -24,7 +24,7 @@ namespace OpenAI.Graders
             _additionalBinaryDataProperties = additionalBinaryDataProperties;
         }
 
-        internal GraderType Kind { get; set; }
+        public GraderType Kind { get; internal set; }
 
         internal IDictionary<string, BinaryData> SerializedAdditionalRawData
         {

@@ -25,7 +25,7 @@ namespace OpenAI.Responses
 #pragma warning restore OPENAI001 // This generated code depends on experimental functionality.
 
 #pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
-        internal MessageRole Role { get; set; }
+        public MessageRole Role { get; internal set; }
 #pragma warning restore OPENAI001 // This generated code depends on experimental functionality.
     }
 }

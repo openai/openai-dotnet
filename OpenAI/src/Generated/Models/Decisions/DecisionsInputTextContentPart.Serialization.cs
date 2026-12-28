@@ -4,7 +4,6 @@
 
 using System;
 using System.ClientModel.Primitives;
-using System.Text;
 using System.Text.Json;
 using OpenAI;
 
@@ -144,7 +143,7 @@ namespace OpenAI.Decisions
                     promptCacheBreakpoint = DecisionsPromptCacheBreakpoint.DeserializeDecisionsPromptCacheBreakpoint(prop.Value, prop.Value.GetUtf8Bytes(), options);
                     continue;
                 }
-                patch.Set([.. "$."u8, .. Encoding.UTF8.GetBytes(prop.Name)], prop.Value.GetUtf8Bytes());
+                patch.Set(prop.GetJsonPatchPath(), prop.Value.GetUtf8Bytes());
             }
             return new DecisionsInputTextContentPart(kind, patch, text, promptCacheBreakpoint)
             {

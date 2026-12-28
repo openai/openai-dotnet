@@ -98,13 +98,13 @@ namespace OpenAI.Audio
         [Experimental("OPENAI001")]
         public virtual CollectionResult GetVoiceConsents(string after = default, int? limit = default, RequestOptions options = null)
         {
-            return new AudioClientGetVoiceConsentsCollectionResult(this, after, limit, options);
+            return new GetVoiceConsentsCollectionResult(this, after, limit, options);
         }
 
         [Experimental("OPENAI001")]
         public virtual AsyncCollectionResult GetVoiceConsentsAsync(string after = default, int? limit = default, RequestOptions options = null)
         {
-            return new AudioClientGetVoiceConsentsAsyncCollectionResult(this, after, limit, options);
+            return new GetVoiceConsentsAsyncCollectionResult(this, after, limit, options);
         }
 
         [Experimental("OPENAI001")]
