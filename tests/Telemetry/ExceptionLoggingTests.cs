@@ -609,29 +609,37 @@ public class ExceptionLoggingTests
     private sealed class OtlpLogCapture : IDisposable
     {
         private readonly CaptureHandler _handler = new();
+        private readonly SimpleLogRecordExportProcessor _processor;
 
         public OtlpLogCapture(LogLevel minimum = LogLevel.Trace)
         {
+            _processor = new SimpleLogRecordExportProcessor(new OtlpLogExporter(new OtlpExporterOptions
+            {
+                Protocol = OtlpExportProtocol.HttpProtobuf,
+                Endpoint = new Uri("https://example.invalid/v1/logs"),
+                HttpClientFactory = () => new HttpClient(_handler, disposeHandler: false),
+            }));
             Factory = LoggerFactory.Create(builder => builder
                 .SetMinimumLevel(minimum)
                 .AddFilter((category, level) => (category?.EndsWith(".Operations", StringComparison.Ordinal) == true) && (level >= minimum))
-                .AddOpenTelemetry(options => options.AddOtlpExporter((exporter, processor) =>
-                {
-                    exporter.Protocol = OtlpExportProtocol.HttpProtobuf;
-                    exporter.Endpoint = new Uri("https://example.invalid/v1/logs");
-                    exporter.HttpClientFactory = () => new HttpClient(_handler, disposeHandler: false);
-                    processor.ExportProcessorType = ExportProcessorType.Simple;
-                })));
+                .AddOpenTelemetry(options => options.AddProcessor(_processor)));
         }
 
         public ILoggerFactory Factory { get; }
 
-        public IReadOnlyList<ExportedLog> Records => _handler.Payloads
-            .SelectMany(payload => Fields(payload).Where(item => item.Number == 1))
-            .SelectMany(resource => Fields(resource.Data).Where(item => item.Number == 2))
-            .SelectMany(scope => Fields(scope.Data).Where(item => item.Number == 2))
-            .Select(record => new ExportedLog(record.Data))
-            .ToArray();
+        public IReadOnlyList<ExportedLog> Records
+        {
+            get
+            {
+                Assert.That(_processor.ForceFlush(), Is.True);
+                return _handler.Payloads
+                    .SelectMany(payload => Fields(payload).Where(item => item.Number == 1))
+                    .SelectMany(resource => Fields(resource.Data).Where(item => item.Number == 2))
+                    .SelectMany(scope => Fields(scope.Data).Where(item => item.Number == 2))
+                    .Select(record => new ExportedLog(record.Data))
+                    .ToArray();
+            }
+        }
 
         public void Dispose()
         {
