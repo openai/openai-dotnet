@@ -565,7 +565,7 @@ public partial class ResponsesClient
         Argument.AssertNotNull(options, nameof(options));
         Argument.AssertNotNullOrEmpty(options.ResponseId, nameof(options.ResponseId));
 
-        return new ResponsesClientGetResponseInputItemsCollectionResultOfT(
+        return new GetResponseInputItemsCollectionResultOfT(
             client: this,
             responseId: options.ResponseId,
             afterId: options.AfterId,
@@ -580,7 +580,7 @@ public partial class ResponsesClient
     {
         Argument.AssertNotNull(options, nameof(options));
         Argument.AssertNotNullOrEmpty(options.ResponseId, nameof(options.ResponseId));
-        return new ResponsesClientGetResponseInputItemsAsyncCollectionResultOfT(
+        return new GetResponseInputItemsAsyncCollectionResultOfT(
             client: this,
             responseId: options.ResponseId,
             afterId: options.AfterId,

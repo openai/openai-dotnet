@@ -25,7 +25,7 @@ namespace OpenAI.Assistants
 
         public virtual CollectionResult GetAssistants(int? limit, string order, string after, string before, RequestOptions options)
         {
-            return new AssistantClientGetAssistantsCollectionResult(
+            return new GetAssistantsCollectionResult(
                 this,
                 limit,
                 order,
@@ -36,7 +36,7 @@ namespace OpenAI.Assistants
 
         public virtual AsyncCollectionResult GetAssistantsAsync(int? limit, string order, string after, string before, RequestOptions options)
         {
-            return new AssistantClientGetAssistantsAsyncCollectionResult(
+            return new GetAssistantsAsyncCollectionResult(
                 this,
                 limit,
                 order,
@@ -47,7 +47,7 @@ namespace OpenAI.Assistants
 
         public virtual CollectionResult<Assistant> GetAssistants(AssistantCollectionOptions options = default, CancellationToken cancellationToken = default)
         {
-            return new AssistantClientGetAssistantsCollectionResultOfT(
+            return new GetAssistantsCollectionResultOfT(
                 this,
                 options?.PageSizeLimit,
                 options?.Order?.ToString(),
@@ -58,7 +58,7 @@ namespace OpenAI.Assistants
 
         public virtual AsyncCollectionResult<Assistant> GetAssistantsAsync(AssistantCollectionOptions options = default, CancellationToken cancellationToken = default)
         {
-            return new AssistantClientGetAssistantsAsyncCollectionResultOfT(
+            return new GetAssistantsAsyncCollectionResultOfT(
                 this,
                 options?.PageSizeLimit,
                 options?.Order?.ToString(),

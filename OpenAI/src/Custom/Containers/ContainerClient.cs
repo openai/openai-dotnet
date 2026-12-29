@@ -149,7 +149,7 @@ public partial class ContainerClient
     // CUSTOM: Added convenience method with pagination.
     public virtual CollectionResult<ContainerResource> GetContainers(ContainerCollectionOptions options = default, CancellationToken cancellationToken = default)
     {
-        return new ContainerClientGetContainersCollectionResultOfT(
+        return new GetContainersCollectionResultOfT(
             client: this,
             limit: options?.PageSizeLimit,
             order: options?.Order?.ToString(),
@@ -161,7 +161,7 @@ public partial class ContainerClient
     // CUSTOM: Added convenience method with pagination.
     public virtual AsyncCollectionResult<ContainerResource> GetContainersAsync(ContainerCollectionOptions options = default, CancellationToken cancellationToken = default)
     {
-        return new ContainerClientGetContainersAsyncCollectionResultOfT(
+        return new GetContainersAsyncCollectionResultOfT(
             client: this,
             limit: options?.PageSizeLimit,
             order: options?.Order?.ToString(),
@@ -228,7 +228,7 @@ public partial class ContainerClient
         Argument.AssertNotNull(options, nameof(options));
         Argument.AssertNotNullOrEmpty(options.ContainerId, "options.ContainerId");
 
-        return new ContainerClientGetContainerFilesCollectionResultOfT(
+        return new GetContainerFilesCollectionResultOfT(
             this,
             options.ContainerId,
             options.PageSizeLimit,
@@ -243,7 +243,7 @@ public partial class ContainerClient
         Argument.AssertNotNull(options, nameof(options));
         Argument.AssertNotNullOrEmpty(options.ContainerId, "options.ContainerId");
 
-        return new ContainerClientGetContainerFilesAsyncCollectionResultOfT(
+        return new GetContainerFilesAsyncCollectionResultOfT(
             this,
             options.ContainerId,
             options.PageSizeLimit,

@@ -28,7 +28,7 @@ namespace OpenAI.Assistants
 
         public virtual CollectionResult GetMessages(string threadId, int? pageSizeLimit, string order, string afterId, string beforeId, RequestOptions options)
         {
-            return new InternalAssistantMessageClientGetMessagesCollectionResult(
+            return new GetMessagesCollectionResult(
                 this,
                 threadId,
                 pageSizeLimit,
@@ -40,7 +40,7 @@ namespace OpenAI.Assistants
 
         public virtual AsyncCollectionResult GetMessagesAsync(string threadId, int? pageSizeLimit, string order, string afterId, string beforeId, RequestOptions options)
         {
-            return new InternalAssistantMessageClientGetMessagesAsyncCollectionResult(
+            return new GetMessagesAsyncCollectionResult(
                 this,
                 threadId,
                 pageSizeLimit,
@@ -53,7 +53,7 @@ namespace OpenAI.Assistants
 #pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
         public virtual CollectionResult<ThreadMessage> GetMessages(string threadId, MessageCollectionOptions options = default, CancellationToken cancellationToken = default)
         {
-            return new InternalAssistantMessageClientGetMessagesCollectionResultOfT(
+            return new GetMessagesCollectionResultOfT(
                 this,
                 threadId,
                 options?.PageSizeLimit,
@@ -67,7 +67,7 @@ namespace OpenAI.Assistants
 #pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
         public virtual AsyncCollectionResult<ThreadMessage> GetMessagesAsync(string threadId, MessageCollectionOptions options = default, CancellationToken cancellationToken = default)
         {
-            return new InternalAssistantMessageClientGetMessagesAsyncCollectionResultOfT(
+            return new GetMessagesAsyncCollectionResultOfT(
                 this,
                 threadId,
                 options?.PageSizeLimit,

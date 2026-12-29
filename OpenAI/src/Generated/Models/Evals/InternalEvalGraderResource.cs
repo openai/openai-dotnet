@@ -28,7 +28,7 @@ namespace OpenAI.Evals
 #pragma warning restore OPENAI001 // This generated code depends on experimental functionality.
 
 #pragma warning disable OPENAI001 // This generated code depends on experimental functionality.
-        internal GraderType Kind { get; set; }
+        public GraderType Kind { get; internal set; }
 #pragma warning restore OPENAI001 // This generated code depends on experimental functionality.
 
         internal IDictionary<string, BinaryData> SerializedAdditionalRawData
