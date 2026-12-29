@@ -1,8 +1,10 @@
 ﻿using NUnit.Framework;
 using OpenAI.Moderations;
 using System;
+using System.ClientModel.Primitives;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 
 namespace OpenAI.Tests.Moderations;
 
@@ -56,6 +58,49 @@ public partial class OpenAIModerationsModelFactoryTests
         Assert.That(moderationResult.SexualMinors, Is.Null);
         Assert.That(moderationResult.Violence, Is.Null);
         Assert.That(moderationResult.ViolenceGraphic, Is.Null);
+    }
+
+    [Test]
+    public void SerializeEmptyModerationResultWritesCategoryDefaults()
+    {
+        ModerationResult result = OpenAIModerationsModelFactory.ModerationResult();
+
+        using JsonDocument document = JsonDocument.Parse(ModelReaderWriter.Write(result));
+        JsonElement root = document.RootElement;
+
+        Assert.That(root.GetProperty("categories").GetProperty("hate").GetBoolean(), Is.False);
+        Assert.That(root.GetProperty("category_scores").GetProperty("hate").GetSingle(), Is.Zero);
+        Assert.That(root.GetProperty("category_applied_input_types").GetProperty("hate").GetArrayLength(), Is.Zero);
+        Assert.That(result.Hate, Is.Null);
+    }
+
+    [Test]
+    public void PartialModerationResultPreservesSuppliedCategoryOnRoundTrip()
+    {
+        ModerationCategory violence = OpenAIModerationsModelFactory.ModerationCategory(flagged: true, score: 0.5f);
+        ModerationResult result = OpenAIModerationsModelFactory.ModerationResult(flagged: true, violence: violence);
+
+        ModerationResult roundTrip = ModelReaderWriter.Read<ModerationResult>(ModelReaderWriter.Write(result));
+
+        Assert.That(roundTrip.Flagged, Is.True);
+        Assert.That(roundTrip.Violence.Flagged, Is.True);
+        Assert.That(roundTrip.Violence.Score, Is.EqualTo(0.5f));
+        Assert.That(roundTrip.Hate.Flagged, Is.False);
+    }
+
+    [Test]
+    public void SerializeLegacyModerationResultWritesDefaultsForIllicitCategories()
+    {
+        ModerationCategory category = OpenAIModerationsModelFactory.ModerationCategory(flagged: true, score: 0.5f);
+        ModerationResult result = OpenAIModerationsModelFactory.ModerationResult(
+            true, category, category, category, category, category, category,
+            category, category, category, category, category);
+
+        ModerationResult roundTrip = ModelReaderWriter.Read<ModerationResult>(ModelReaderWriter.Write(result));
+
+        Assert.That(roundTrip.ViolenceGraphic.Flagged, Is.True);
+        Assert.That(roundTrip.Illicit.Flagged, Is.False);
+        Assert.That(roundTrip.IllicitViolent.Score, Is.Zero);
     }
 
     [Test]
