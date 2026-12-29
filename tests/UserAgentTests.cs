@@ -2,6 +2,8 @@
 using System.ClientModel;
 using System.ClientModel.Primitives;
 using System.IO;
+using Microsoft.ClientModel.TestFramework;
+using Microsoft.ClientModel.TestFramework.Mocks;
 using NUnit.Framework;
 using OpenAI.Chat;
 
@@ -44,6 +46,11 @@ public class UserAgentTests
         OpenAIClientOptions options = applicationId is not null
             ? new() { UserAgentApplicationId = applicationId, }
             : new();
+
+        if ((TestEnvironment.Mode ?? OpenAITestEnvironment.GlobalTestMode) == RecordedTestMode.Playback)
+        {
+            options.Transport = new MockPipelineTransport();
+        }
 
         options.AddPolicy(policy, PipelinePosition.BeforeTransport);
 
