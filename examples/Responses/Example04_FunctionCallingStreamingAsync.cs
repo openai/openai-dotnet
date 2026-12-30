@@ -34,7 +34,7 @@ public partial class ResponseExamples
 
         do
         {
-            requiresAction = false;
+            List<FunctionCallOutputResponseItem> functionOutputs = [];
 
             AsyncStreamingResult<StreamingResponseUpdate> responseUpdates = await client.CreateResponseStreamingAsync(options);
 
@@ -64,7 +64,7 @@ public partial class ResponseExamples
                             case nameof(GetCurrentLocation):
                                 {
                                     string functionOutput = GetCurrentLocation();
-                                    options.InputItems.Add(new FunctionCallOutputResponseItem(functionCall.CallId, [ResponseContentPart.CreateInputTextPart(functionOutput)]));
+                                    functionOutputs.Add(new FunctionCallOutputResponseItem(functionCall.CallId, [ResponseContentPart.CreateInputTextPart(functionOutput)]));
                                     break;
                                 }
 
@@ -86,7 +86,7 @@ public partial class ResponseExamples
                                     string functionOutput = hasUnit
                                         ? GetCurrentWeather(location.GetString(), unit.GetString())
                                         : GetCurrentWeather(location.GetString());
-                                    options.InputItems.Add(new FunctionCallOutputResponseItem(functionCall.CallId, [ResponseContentPart.CreateInputTextPart(functionOutput)]));
+                                    functionOutputs.Add(new FunctionCallOutputResponseItem(functionCall.CallId, [ResponseContentPart.CreateInputTextPart(functionOutput)]));
                                     break;
                                 }
 
@@ -96,12 +96,16 @@ public partial class ResponseExamples
                                     throw new NotImplementedException();
                                 }
                         }
-
-                        requiresAction = true;
-                        break;
                     }
                 }
             }
+
+            foreach (FunctionCallOutputResponseItem functionOutput in functionOutputs)
+            {
+                options.InputItems.Add(functionOutput);
+            }
+
+            requiresAction = functionOutputs.Count > 0;
         } while (requiresAction);
     }
 }
