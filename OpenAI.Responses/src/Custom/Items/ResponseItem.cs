@@ -17,8 +17,7 @@ public partial class ResponseItem
 
     public static MessageResponseItem CreateUserMessageItem(IEnumerable<ResponseContentPart> contentParts)
     {
-        Argument.AssertNotNullOrEmpty(contentParts, nameof(contentParts));
-        return new InternalResponsesUserMessage(contentParts);
+        return new InternalResponsesUserMessage(contentParts.RequireNonEmpty(nameof(contentParts)));
     }
 
     public static MessageResponseItem CreateUserMessageItem(string inputTextContent)

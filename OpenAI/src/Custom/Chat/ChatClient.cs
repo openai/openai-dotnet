@@ -154,7 +154,7 @@ public partial class ChatClient
 
     internal async Task<ClientResult<ChatCompletion>> CompleteChatAsync(IEnumerable<ChatMessage> messages, ChatCompletionOptions options, RequestOptions requestOptions)
     {
-        Argument.AssertNotNullOrEmpty(messages, nameof(messages));
+        messages = messages.RequireNonEmpty(nameof(messages));
         Argument.AssertNotNull(requestOptions, nameof(requestOptions));
         if (requestOptions.BufferResponse is false)
         {
@@ -189,7 +189,7 @@ public partial class ChatClient
     /// <exception cref="ArgumentException"> <paramref name="messages"/> is an empty collection, and was expected to be non-empty. </exception>
     public virtual ClientResult<ChatCompletion> CompleteChat(IEnumerable<ChatMessage> messages, ChatCompletionOptions options = null, CancellationToken cancellationToken = default)
     {
-        Argument.AssertNotNullOrEmpty(messages, nameof(messages));
+        messages = messages.RequireNonEmpty(nameof(messages));
 
         options ??= new();
         var clonedOptions = CreateChatCompletionOptions(messages, options);

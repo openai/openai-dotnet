@@ -24,7 +24,7 @@ public partial class UserChatMessage : ChatMessage
     public UserChatMessage(IEnumerable<ChatMessageContentPart> contentParts)
         : this(content: new(contentParts), role: ChatMessageRole.User, participantName: null, patch: default)
     {
-        Argument.AssertNotNullOrEmpty(contentParts, nameof(contentParts));
+        Argument.AssertNotNullOrEmpty(Content, nameof(contentParts));
     }
 
     /// <summary>

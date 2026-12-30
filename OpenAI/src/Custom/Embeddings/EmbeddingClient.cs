@@ -184,7 +184,7 @@ public partial class EmbeddingClient
 
     internal async Task<ClientResult<OpenAIEmbeddingCollection>> GenerateEmbeddingsAsync(IEnumerable<string> inputs, EmbeddingGenerationOptions options, RequestOptions requestOptions)
     {
-        Argument.AssertNotNullOrEmpty(inputs, nameof(inputs));
+        inputs = inputs.RequireNonEmpty(nameof(inputs));
 
         options ??= new();
         CreateEmbeddingGenerationOptions(inputs, ref options);
@@ -204,7 +204,7 @@ public partial class EmbeddingClient
     /// <exception cref="ArgumentException"> <paramref name="inputs"/> is an empty collection, and was expected to be non-empty. </exception>
     public virtual ClientResult<OpenAIEmbeddingCollection> GenerateEmbeddings(IEnumerable<string> inputs, EmbeddingGenerationOptions options = null, CancellationToken cancellationToken = default)
     {
-        Argument.AssertNotNullOrEmpty(inputs, nameof(inputs));
+        inputs = inputs.RequireNonEmpty(nameof(inputs));
 
         options ??= new();
         CreateEmbeddingGenerationOptions(inputs, ref options);
@@ -223,7 +223,7 @@ public partial class EmbeddingClient
     /// <exception cref="ArgumentException"> <paramref name="inputs"/> is an empty collection, and was expected to be non-empty. </exception>
     public virtual async Task<ClientResult<OpenAIEmbeddingCollection>> GenerateEmbeddingsAsync(IEnumerable<ReadOnlyMemory<int>> inputs, EmbeddingGenerationOptions options = null, CancellationToken cancellationToken = default)
     {
-        Argument.AssertNotNullOrEmpty(inputs, nameof(inputs));
+        inputs = inputs.RequireNonEmpty(nameof(inputs));
 
         options ??= new();
         CreateEmbeddingGenerationOptions(inputs, ref options);
@@ -242,7 +242,7 @@ public partial class EmbeddingClient
     /// <exception cref="ArgumentException"> <paramref name="inputs"/> is an empty collection, and was expected to be non-empty. </exception>
     public virtual ClientResult<OpenAIEmbeddingCollection> GenerateEmbeddings(IEnumerable<ReadOnlyMemory<int>> inputs, EmbeddingGenerationOptions options = null, CancellationToken cancellationToken = default)
     {
-        Argument.AssertNotNullOrEmpty(inputs, nameof(inputs));
+        inputs = inputs.RequireNonEmpty(nameof(inputs));
 
         options ??= new();
         CreateEmbeddingGenerationOptions(inputs, ref options);

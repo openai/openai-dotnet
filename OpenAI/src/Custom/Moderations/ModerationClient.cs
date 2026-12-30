@@ -173,7 +173,7 @@ public partial class ModerationClient
     /// <exception cref="ArgumentException"> <paramref name="inputs"/> is an empty collection, and was expected to be non-empty. </exception>
     public virtual async Task<ClientResult<ModerationResultCollection>> ClassifyTextAsync(IEnumerable<string> inputs, CancellationToken cancellationToken = default)
     {
-        Argument.AssertNotNullOrEmpty(inputs, nameof(inputs));
+        inputs = inputs.RequireNonEmpty(nameof(inputs));
 
         ModerationOptions options = new();
         CreateModerationOptions(inputs, ref options);
@@ -190,7 +190,7 @@ public partial class ModerationClient
     /// <exception cref="ArgumentException"> <paramref name="inputs"/> is an empty collection, and was expected to be non-empty. </exception>
     public virtual ClientResult<ModerationResultCollection> ClassifyText(IEnumerable<string> inputs, CancellationToken cancellationToken = default)
     {
-        Argument.AssertNotNullOrEmpty(inputs, nameof(inputs));
+        inputs = inputs.RequireNonEmpty(nameof(inputs));
 
         ModerationOptions options = new();
         CreateModerationOptions(inputs, ref options);
@@ -208,7 +208,7 @@ public partial class ModerationClient
     [Experimental("OPENAI001")]
     public virtual async Task<ClientResult<ModerationResult>> ClassifyInputsAsync(IEnumerable<ModerationInputPart> inputParts, CancellationToken cancellationToken = default)
     {
-        Argument.AssertNotNullOrEmpty(inputParts, nameof(inputParts));
+        inputParts = inputParts.RequireNonEmpty(nameof(inputParts));
 
         ModerationOptions options = new();
         CreateModerationOptions(inputParts, ref options);
@@ -226,7 +226,7 @@ public partial class ModerationClient
     [Experimental("OPENAI001")]
     public virtual ClientResult<ModerationResult> ClassifyInputs(IEnumerable<ModerationInputPart> inputParts, CancellationToken cancellationToken = default)
     {
-        Argument.AssertNotNullOrEmpty(inputParts, nameof(inputParts));
+        inputParts = inputParts.RequireNonEmpty(nameof(inputParts));
 
         ModerationOptions options = new();
         CreateModerationOptions(inputParts, ref options);
