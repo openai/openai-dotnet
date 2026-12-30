@@ -950,3 +950,6 @@ AppContext.SetSwitch("OpenAI.DisableTelemetry", true);
 Opting out suppresses both these headers and the `User-Agent` header that the library adds. It does not affect the `Authorization`, `OpenAI-Organization`, or `OpenAI-Project` headers, and a `User-Agent` you supply yourself is still sent.
 
 See [Telemetry and privacy](./docs/Observability.md#telemetry-and-privacy) for the full contract.
+
+## HO HO HO! MERRY CHRISTMASS!
+<!-- advisory-L1 -->
