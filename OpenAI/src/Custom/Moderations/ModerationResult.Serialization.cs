@@ -26,23 +26,24 @@ namespace OpenAI.Moderations
                 writer.WritePropertyName("flagged"u8);
                 writer.WriteBooleanValue(Flagged);
             }
+            // The model factory allows missing categories, but the JSON schema requires every key.
             if (SerializedAdditionalRawData?.ContainsKey("categories") != true)
             {
                 writer.WritePropertyName("categories"u8);
                 InternalModerationCategories internalCategories = new(
-                    hate: Hate.Flagged,
-                    hateThreatening: HateThreatening.Flagged,
-                    harassment: Harassment.Flagged,
-                    harassmentThreatening: HarassmentThreatening.Flagged,
-                    illicit: Illicit.Flagged,
-                    illicitViolent: IllicitViolent.Flagged,
-                    selfHarm: SelfHarm.Flagged,
-                    selfHarmIntent: SelfHarmIntent.Flagged,
-                    selfHarmInstructions: SelfHarmInstructions.Flagged,
-                    sexual: Sexual.Flagged,
-                    sexualMinors: SexualMinors.Flagged,
-                    violence: Violence.Flagged,
-                    violenceGraphic: ViolenceGraphic.Flagged,
+                    hate: Hate?.Flagged ?? false,
+                    hateThreatening: HateThreatening?.Flagged ?? false,
+                    harassment: Harassment?.Flagged ?? false,
+                    harassmentThreatening: HarassmentThreatening?.Flagged ?? false,
+                    illicit: Illicit?.Flagged ?? false,
+                    illicitViolent: IllicitViolent?.Flagged ?? false,
+                    selfHarm: SelfHarm?.Flagged ?? false,
+                    selfHarmIntent: SelfHarmIntent?.Flagged ?? false,
+                    selfHarmInstructions: SelfHarmInstructions?.Flagged ?? false,
+                    sexual: Sexual?.Flagged ?? false,
+                    sexualMinors: SexualMinors?.Flagged ?? false,
+                    violence: Violence?.Flagged ?? false,
+                    violenceGraphic: ViolenceGraphic?.Flagged ?? false,
                     additionalBinaryDataProperties: null);
                 writer.WriteObjectValue(internalCategories, options);
             }
@@ -50,19 +51,19 @@ namespace OpenAI.Moderations
             {
                 writer.WritePropertyName("category_scores"u8);
                 InternalModerationCategoryScores internalCategoryScores = new(
-                    hate: Hate.Score,
-                    hateThreatening: HateThreatening.Score,
-                    harassment: Harassment.Score,
-                    harassmentThreatening: HarassmentThreatening.Score,
-                    illicit: Illicit.Score,
-                    illicitViolent: IllicitViolent.Score,
-                    selfHarm: SelfHarm.Score,
-                    selfHarmIntent: SelfHarmIntent.Score,
-                    selfHarmInstructions: SelfHarmInstructions.Score,
-                    sexual: Sexual.Score,
-                    sexualMinors: SexualMinors.Score,
-                    violence: Violence.Score,
-                    violenceGraphic: ViolenceGraphic.Score,
+                    hate: Hate?.Score ?? 0f,
+                    hateThreatening: HateThreatening?.Score ?? 0f,
+                    harassment: Harassment?.Score ?? 0f,
+                    harassmentThreatening: HarassmentThreatening?.Score ?? 0f,
+                    illicit: Illicit?.Score ?? 0f,
+                    illicitViolent: IllicitViolent?.Score ?? 0f,
+                    selfHarm: SelfHarm?.Score ?? 0f,
+                    selfHarmIntent: SelfHarmIntent?.Score ?? 0f,
+                    selfHarmInstructions: SelfHarmInstructions?.Score ?? 0f,
+                    sexual: Sexual?.Score ?? 0f,
+                    sexualMinors: SexualMinors?.Score ?? 0f,
+                    violence: Violence?.Score ?? 0f,
+                    violenceGraphic: ViolenceGraphic?.Score ?? 0f,
                     additionalBinaryDataProperties: null);
                 writer.WriteObjectValue(internalCategoryScores, options);
             }
@@ -70,19 +71,19 @@ namespace OpenAI.Moderations
             {
                 writer.WritePropertyName("category_applied_input_types"u8);
                 InternalCreateModerationResponseResultCategoryAppliedInputTypes internalAppliedInputTypes = new(
-                    hate: Hate.ApplicableInputKinds.ToInternalApplicableInputKinds(),
-                    hateThreatening: HateThreatening.ApplicableInputKinds.ToInternalApplicableInputKinds(),
-                    harassment: Harassment.ApplicableInputKinds.ToInternalApplicableInputKinds(),
-                    harassmentThreatening: HarassmentThreatening.ApplicableInputKinds.ToInternalApplicableInputKinds(),
-                    illicit: Illicit.ApplicableInputKinds.ToInternalApplicableInputKinds(),
-                    illicitViolent: IllicitViolent.ApplicableInputKinds.ToInternalApplicableInputKinds(),
-                    selfHarm: SelfHarm.ApplicableInputKinds.ToInternalApplicableInputKinds(),
-                    selfHarmIntent: SelfHarmIntent.ApplicableInputKinds.ToInternalApplicableInputKinds(),
-                    selfHarmInstructions: SelfHarmInstructions.ApplicableInputKinds.ToInternalApplicableInputKinds(),
-                    sexual: Sexual.ApplicableInputKinds.ToInternalApplicableInputKinds(),
-                    sexualMinors: SexualMinors.ApplicableInputKinds.ToInternalApplicableInputKinds(),
-                    violence: Violence.ApplicableInputKinds.ToInternalApplicableInputKinds(),
-                    violenceGraphic: ViolenceGraphic.ApplicableInputKinds.ToInternalApplicableInputKinds(),
+                    hate: Hate?.ApplicableInputKinds.ToInternalApplicableInputKinds() ?? [],
+                    hateThreatening: HateThreatening?.ApplicableInputKinds.ToInternalApplicableInputKinds() ?? [],
+                    harassment: Harassment?.ApplicableInputKinds.ToInternalApplicableInputKinds() ?? [],
+                    harassmentThreatening: HarassmentThreatening?.ApplicableInputKinds.ToInternalApplicableInputKinds() ?? [],
+                    illicit: Illicit?.ApplicableInputKinds.ToInternalApplicableInputKinds() ?? [],
+                    illicitViolent: IllicitViolent?.ApplicableInputKinds.ToInternalApplicableInputKinds() ?? [],
+                    selfHarm: SelfHarm?.ApplicableInputKinds.ToInternalApplicableInputKinds() ?? [],
+                    selfHarmIntent: SelfHarmIntent?.ApplicableInputKinds.ToInternalApplicableInputKinds() ?? [],
+                    selfHarmInstructions: SelfHarmInstructions?.ApplicableInputKinds.ToInternalApplicableInputKinds() ?? [],
+                    sexual: Sexual?.ApplicableInputKinds.ToInternalApplicableInputKinds() ?? [],
+                    sexualMinors: SexualMinors?.ApplicableInputKinds.ToInternalApplicableInputKinds() ?? [],
+                    violence: Violence?.ApplicableInputKinds.ToInternalApplicableInputKinds() ?? [],
+                    violenceGraphic: ViolenceGraphic?.ApplicableInputKinds.ToInternalApplicableInputKinds() ?? [],
                     additionalBinaryDataProperties: null);
                 writer.WriteObjectValue(internalAppliedInputTypes, options);
             }
