@@ -6,14 +6,12 @@
 #:package OpenAI@2.*
 #:property PublishAot=false
 
-using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
 using OpenAI.Responses;
 
 string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
 ResponsesClient client = new(key);
 
-CreateResponseOptions options = new() { Model = "gpt-5.2" };
+CreateResponseOptions options = new() { Model = "gpt-6.2-sol" };
 options.Tools.Add(
     ResponseTool.CreateFunctionTool(
         functionName: "get_weather",
@@ -40,9 +38,8 @@ options.InputItems.Add(
 );
 
 ResponseResult response = client.CreateResponse(options);
-JsonSerializerOptions serializerOptions = new()
-{
-    TypeInfoResolver = new DefaultJsonTypeInfoResolver()
-};
 
-Console.WriteLine(JsonSerializer.Serialize(response.OutputItems[0], serializerOptions));
+foreach (FunctionCallResponseItem functionCall in response.OutputItems.OfType<FunctionCallResponseItem>())
+{
+    Console.WriteLine($"{functionCall.CallId}: {functionCall.FunctionName}({functionCall.FunctionArguments})");
+}

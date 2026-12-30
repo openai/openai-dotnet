@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\OpenAI\src\OpenAI.csproj" />
+    <Compile Include="..\examples\Responses\Example06_RemoteMcpAuthentication*.cs" LinkBase="Shared\Examples" />
   </ItemGroup>
 
   <ItemGroup>

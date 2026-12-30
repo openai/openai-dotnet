@@ -8,7 +8,7 @@
 using OpenAI.Chat;
 
 string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
-ChatClient client = new("gpt-4.1", key);
+ChatClient client = new("gpt-6.2-sol", key);
 ChatCompletion acompletion = client.CompleteChat([
     ChatMessage.CreateDeveloperMessage("Talk like a pirate."),
     ChatMessage.CreateUserMessage("Are semicolons optional in JavaScript?")

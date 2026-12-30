@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using OpenAI.Chat;
+using OpenAI.Responses;
 using System;
 using System.ClientModel;
 using System.ClientModel.Primitives;
@@ -39,6 +40,40 @@ public class MutualTlsExamplesTests
     }
 
 #if NET9_0_OR_GREATER
+    [Test]
+    public async Task FullChainCompletesResponsesRequestEndToEnd()
+    {
+        const string prompt = "Reply with exactly: mTLS request succeeded.";
+        await using MutualTlsServer server = MutualTlsServer.Start(
+            _certificates.ServerCertificate,
+            _certificates.RootCertificate,
+            requiredApiKey: ApiKey);
+        using DisposableCertificateCollection imported = DisposableCertificateCollection.Load(
+            _certificates.ExportClientBundle(PfxPassword), PfxPassword);
+        using HttpClient httpClient = CreateHttpClient(
+            imported.Certificates,
+            _certificates.ServerCertificate);
+
+        OpenAIClient client = CreateClient(server.Endpoint, httpClient, ApiKey);
+        ResponseResult response = await client.GetResponsesClient().CreateResponseAsync("gpt-6.2-sol", prompt);
+        await server.Completion.WaitAsync(TimeSpan.FromSeconds(10));
+        using JsonDocument requestBody = JsonDocument.Parse(server.Request.Body);
+        JsonElement request = requestBody.RootElement;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(server.ClientCertificateWasAccepted, Is.True);
+            Assert.That(server.PresentedClientChainThumbprints,
+                Does.Contain(_certificates.IntermediateCertificate.Thumbprint));
+            Assert.That(server.Request.Method, Is.EqualTo("POST"));
+            Assert.That(server.Request.Path, Is.EqualTo("/v1/responses"));
+            Assert.That(request.GetProperty("model").GetString(), Is.EqualTo("gpt-6.2-sol"));
+            Assert.That(request.GetProperty("input")[0].GetProperty("content")[0].GetProperty("text").GetString(),
+                Is.EqualTo(prompt));
+            Assert.That(response.GetOutputText(), Is.EqualTo("mTLS request succeeded."));
+        });
+    }
+
     [Test]
     public async Task FullChainCompletesSdkRequestEndToEnd()
     {
@@ -328,6 +363,9 @@ public class MutualTlsExamplesTests
         Uri endpoint,
         HttpClient httpClient,
         string apiKey = ApiKey)
+        => CreateClient(endpoint, httpClient, apiKey).GetChatClient("gpt-4o-mini");
+
+    private static OpenAIClient CreateClient(Uri endpoint, HttpClient httpClient, string apiKey)
     {
         OpenAIClientOptions options = new()
         {
@@ -337,8 +375,7 @@ public class MutualTlsExamplesTests
             Transport = new HttpClientPipelineTransport(httpClient),
         };
 
-        OpenAIClient client = new(new ApiKeyCredential(apiKey), options);
-        return client.GetChatClient("gpt-4o-mini");
+        return new OpenAIClient(new ApiKeyCredential(apiKey), options);
     }
 
 #if NET9_0_OR_GREATER

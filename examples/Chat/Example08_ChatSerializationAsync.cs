@@ -12,7 +12,7 @@ public partial class ChatExamples
     [Test]
     public async Task Example08_ChatSerializationAsync()
     {
-        ChatClient client = new("gpt-4o", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+        ChatClient client = new("gpt-6.2-sol", Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
 
         BinaryData serializedData = BinaryData.FromBytes("""
             [

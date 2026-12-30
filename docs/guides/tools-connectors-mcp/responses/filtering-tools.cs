@@ -10,17 +10,17 @@ using OpenAI.Responses;
 string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
 ResponsesClient client = new(key);
 
-CreateResponseOptions options = new() { Model = "gpt-5.2" };
+CreateResponseOptions options = new() { Model = "gpt-6.2-sol" };
 options.Tools.Add(
     ResponseTool.CreateMcpTool(
-        serverLabel: "dmcp",
-        serverUri: new Uri("https://dmcp-server.deno.dev/sse"),
-        allowedTools: new McpToolFilter() { ToolNames = { "roll" } },
+        serverLabel: "deepwiki",
+        serverUri: new Uri("https://mcp.deepwiki.com/mcp"),
+        allowedTools: new McpToolFilter() { ToolNames = { "read_wiki_structure" } },
         toolCallApprovalPolicy: new McpToolCallApprovalPolicy(DefaultMcpToolCallApprovalPolicy.NeverRequireApproval)
     )
 );
 options.InputItems.Add(
-    ResponseItem.CreateUserMessageItem("Roll 2d4+1")
+    ResponseItem.CreateUserMessageItem("Use read_wiki_structure to list three topics in the openai/openai-dotnet wiki.")
 );
 
 ResponseResult response = client.CreateResponse(options);
