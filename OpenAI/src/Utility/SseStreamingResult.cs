@@ -227,6 +227,13 @@ internal static class SseStreamingResult
                     {
                         await events.DisposeAsync().ConfigureAwait(false);
                     }
+
+                    if (lifecycle is not null)
+                    {
+                        // The result disposes the response after this enumerator, when the lifecycle has already
+                        // completed, so the stream is closed here for a failure to reach the lifecycle.
+                        stream.Dispose();
+                    }
                 }
                 catch (Exception exception)
                 {
@@ -263,12 +270,17 @@ internal static class SseStreamingResult
         public SseLifecycle<T>? BeginEnumeration()
             => Interlocked.CompareExchange(ref _state, Enumerating, NotStarted) == NotStarted ? _lifecycle : null;
 
-        public void OnContentStreamDisposed()
+        public void OnContentStreamDisposed(Exception? exception)
         {
             if ((_lifecycle is not null) && (Interlocked.CompareExchange(ref _state, Abandoned, NotStarted) == NotStarted))
             {
                 using (_lifecycle.Enter())
                 {
+                    if (exception is not null)
+                    {
+                        _lifecycle.OnException(exception);
+                    }
+
                     _lifecycle.Complete(SseCompletionKind.Disposed);
                 }
             }
@@ -278,9 +290,9 @@ internal static class SseStreamingResult
     private sealed class DisposalObservingStream : Stream
     {
         private readonly Stream _inner;
-        private Action? _onDisposed;
+        private Action<Exception?>? _onDisposed;
 
-        public DisposalObservingStream(Stream inner, Action onDisposed)
+        public DisposalObservingStream(Stream inner, Action<Exception?> onDisposed)
         {
             _inner = inner;
             _onDisposed = onDisposed;
@@ -327,13 +339,21 @@ internal static class SseStreamingResult
 
         public override async ValueTask DisposeAsync()
         {
+            Exception? failure = null;
+
             try
             {
                 await _inner.DisposeAsync().ConfigureAwait(false);
             }
+            catch (Exception exception)
+            {
+                failure = exception;
+
+                throw;
+            }
             finally
             {
-                Interlocked.Exchange(ref _onDisposed, null)?.Invoke();
+                Interlocked.Exchange(ref _onDisposed, null)?.Invoke(failure);
                 GC.SuppressFinalize(this);
             }
         }
@@ -351,6 +371,8 @@ internal static class SseStreamingResult
 
         protected override void Dispose(bool disposing)
         {
+            Exception? failure = null;
+
             try
             {
                 if (disposing)
@@ -358,11 +380,17 @@ internal static class SseStreamingResult
                     _inner.Dispose();
                 }
             }
+            catch (Exception exception)
+            {
+                failure = exception;
+
+                throw;
+            }
             finally
             {
                 if (disposing)
                 {
-                    Interlocked.Exchange(ref _onDisposed, null)?.Invoke();
+                    Interlocked.Exchange(ref _onDisposed, null)?.Invoke(failure);
                 }
 
                 base.Dispose(disposing);
