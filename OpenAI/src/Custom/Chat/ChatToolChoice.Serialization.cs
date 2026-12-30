@@ -29,11 +29,17 @@ public partial class ChatToolChoice : IJsonModel<ChatToolChoice>
         else
         {
             writer.WriteStartObject();
-            writer.WritePropertyName("type"u8);
-            writer.WriteStringValue(instance._type.ToString());
-            writer.WritePropertyName("function"u8);
-            writer.WriteObjectValue(instance._function, options);
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
+            if (!instance.Patch.Contains("$.type"u8))
+            {
+                writer.WritePropertyName("type"u8);
+                writer.WriteStringValue(instance._type.ToString());
+            }
+            if (!instance.Patch.Contains("$.function"u8))
+            {
+                writer.WritePropertyName("function"u8);
+                writer.WriteObjectValue(instance._function, options);
+            }
             instance.Patch.WriteTo(writer);
 #pragma warning restore SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
             writer.WriteEndObject();
@@ -86,7 +92,7 @@ public partial class ChatToolChoice : IJsonModel<ChatToolChoice>
                 predefined: false,
                 predefinedValue: null,
                 type: FunctionType,
-                function: new InternalCreateChatCompletionRequestToolChoiceFunction(function.Name),
+                function: function,
                 patch: patch);
         }
     }

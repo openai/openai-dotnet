@@ -507,6 +507,95 @@ public class ChatSmokeTests : ClientTestBase
     }
 
     [Test]
+    public void ToolChoicePatchReplacesFunctionWithoutDuplicateProperty()
+    {
+        ChatToolChoice choice = ChatToolChoice.CreateFunctionChoice("get_weather");
+        choice.Patch.Set("$.function"u8, BinaryData.FromString("""{"name":"get_forecast"}"""));
+
+        using JsonDocument json = JsonDocument.Parse(ModelReaderWriter.Write(choice));
+        Assert.That(CountProperties(json.RootElement, "function"), Is.EqualTo(1));
+        Assert.That(json.RootElement.GetProperty("function").GetProperty("name").GetString(), Is.EqualTo("get_forecast"));
+        Assert.That(json.RootElement.GetProperty("type").GetString(), Is.EqualTo("function"));
+    }
+
+    [TestCase(false, "$.function.name")]
+    [TestCase(true, "$.function.name")]
+    [TestCase(true, "$['function']['name']")]
+    public void ToolChoicePatchKeepsNameInsideFunction(bool fromRawJson, string path)
+    {
+        ChatToolChoice choice = fromRawJson
+            ? ModelReaderWriter.Read<ChatToolChoice>(BinaryData.FromString("""{"type":"function","function":{"name":"get_weather"}}"""))
+            : ChatToolChoice.CreateFunctionChoice("get_weather");
+        choice.Patch.Set(Encoding.UTF8.GetBytes(path), "get_forecast");
+        Assert.That(choice.Patch.GetString("$.function.name"u8), Is.EqualTo("get_forecast"));
+
+        using JsonDocument json = JsonDocument.Parse(ModelReaderWriter.Write(choice));
+        Assert.That(CountProperties(json.RootElement, "function"), Is.EqualTo(1));
+        Assert.That(CountProperties(json.RootElement, "name"), Is.Zero);
+        JsonElement function = json.RootElement.GetProperty("function");
+        Assert.That(CountProperties(function, "name"), Is.EqualTo(1));
+        Assert.That(function.GetProperty("name").GetString(), Is.EqualTo("get_forecast"));
+    }
+
+    [TestCase(true, true)]
+    [TestCase(true, false)]
+    [TestCase(false, true)]
+    [TestCase(false, false)]
+    public void ToolChoicePatchUsesLastFunctionEdit(bool fromRawJson, bool replaceFunctionFirst)
+    {
+        ChatToolChoice choice = fromRawJson
+            ? ModelReaderWriter.Read<ChatToolChoice>(BinaryData.FromString("""{"type":"function","function":{"name":"original"}}"""))
+            : ChatToolChoice.CreateFunctionChoice("original");
+        BinaryData replacement = BinaryData.FromString("""{"name":"replacement","extra":true}""");
+
+        if (replaceFunctionFirst)
+        {
+            choice.Patch.Set("$.function"u8, replacement);
+            choice.Patch.Set("$.function.name"u8, "renamed");
+        }
+        else
+        {
+            choice.Patch.Set("$.function.name"u8, "renamed");
+            choice.Patch.Set("$.function"u8, replacement);
+        }
+
+        string expectedName = replaceFunctionFirst ? "renamed" : "replacement";
+        Assert.That(choice.Patch.GetString("$.function.name"u8), Is.EqualTo(expectedName));
+        using JsonDocument json = JsonDocument.Parse(ModelReaderWriter.Write(choice));
+        Assert.That(CountProperties(json.RootElement, "function"), Is.EqualTo(1));
+        JsonElement function = json.RootElement.GetProperty("function");
+        Assert.That(function.GetProperty("name").GetString(), Is.EqualTo(expectedName));
+        Assert.That(function.GetProperty("extra").GetBoolean(), Is.True);
+    }
+
+    [Test]
+    public void ToolChoicePatchRenamesFunctionAfterReplacingChoice()
+    {
+        ChatToolChoice choice = ChatToolChoice.CreateFunctionChoice("original");
+        choice.Patch.Set("$"u8, BinaryData.FromString("""{"type":"function","function":{"name":"replacement","extra":true}}"""));
+        choice.Patch.Set("$.function.name"u8, "renamed");
+
+        using JsonDocument json = JsonDocument.Parse(ModelReaderWriter.Write(choice));
+        JsonElement function = json.RootElement.GetProperty("function");
+        Assert.That(function.GetProperty("name").GetString(), Is.EqualTo("renamed"));
+        Assert.That(function.GetProperty("extra").GetBoolean(), Is.True);
+        Assert.That(choice.Patch.GetString("$.function.name"u8), Is.EqualTo("renamed"));
+    }
+
+    [Test]
+    public void ToolChoicePatchHonorsRemovalAndNull()
+    {
+        ChatToolChoice choice = ChatToolChoice.CreateFunctionChoice("get_weather");
+        choice.Patch.Remove("$.function"u8);
+        choice.Patch.SetNull("$.type"u8);
+
+        using JsonDocument json = JsonDocument.Parse(ModelReaderWriter.Write(choice));
+        Assert.That(CountProperties(json.RootElement, "function"), Is.Zero);
+        Assert.That(CountProperties(json.RootElement, "type"), Is.EqualTo(1));
+        Assert.That(json.RootElement.GetProperty("type").ValueKind, Is.EqualTo(JsonValueKind.Null));
+    }
+
+    [Test]
     public void ContentPartPatchHasPrecedenceOverModeledText()
     {
         ChatMessageContentPart replacement = ChatMessageContentPart.CreateTextPart("original");

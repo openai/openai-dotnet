@@ -52,6 +52,45 @@ public partial class ChatToolChoice
         _type = type;
         _function = function;
         _patch = patch;
+        if (_function is not null)
+        {
+            _patch.SetPropagators(PropagateSet, PropagateGet);
+        }
+    }
+
+    private bool PropagateSet(ReadOnlySpan<byte> jsonPath, JsonPatch.EncodedValue value)
+    {
+        ReadOnlySpan<byte> path = GetFunctionPath(jsonPath);
+        if (path.IsEmpty)
+        {
+            return false;
+        }
+
+        _function.Patch.Set([.. "$"u8, .. path], value);
+        return true;
+    }
+
+    private bool PropagateGet(ReadOnlySpan<byte> jsonPath, out JsonPatch.EncodedValue value)
+    {
+        ReadOnlySpan<byte> path = GetFunctionPath(jsonPath);
+        value = default;
+        return !path.IsEmpty && _function.Patch.TryGetEncodedValue([.. "$"u8, .. path], out value);
+    }
+
+    private ReadOnlySpan<byte> GetFunctionPath(ReadOnlySpan<byte> jsonPath)
+    {
+        ReadOnlySpan<byte> path = jsonPath.StartsWith("$.function"u8)
+            ? jsonPath.Slice("$.function"u8.Length)
+            : jsonPath.StartsWith("$['function']"u8) || jsonPath.StartsWith("$[\"function\"]"u8)
+                ? jsonPath.Slice("$['function']"u8.Length)
+                : default;
+
+        // After replacing the choice or its function, apply subsequent edits to the replacement.
+        return (path.StartsWith("."u8) || path.StartsWith("["u8))
+            && !_patch.Contains("$"u8)
+            && !_patch.Contains("$.function"u8)
+            ? path
+            : default;
     }
 #pragma warning disable SCME0001 // Type is for evaluation purposes only and is subject to change or removal in future updates.
 
