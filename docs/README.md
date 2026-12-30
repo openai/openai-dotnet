@@ -1,47 +1,52 @@
-# OpenAI with .NET 10 - Getting Started Guide
+# OpenAI with .NET - Getting Started Guide
 
-This readme shows you how to run each OpenAI based sample (.cs) file in this folder directly without a project or additional setup using the latest .NET 10 features.
+This readme shows you how to run each OpenAI based sample (.cs) file in this folder directly without a project or additional setup using file-based apps.
 
 ## Prerequisites
 
-### 1. Install .NET 10
+### 1. Install the .NET SDK
+
+This repository pins its required .NET SDK version in [`global.json`](../global.json) (currently .NET 11, `11.0.100` or later in the `11.0.*` series).
 
 #### Option A: Using package manager - Recommended
 
 - Windows
 
     ```powershell
-    # Install the .NET 10 SDK
-    winget install --id Microsoft.DotNet.SDK.10 --exact
+    # Install the .NET 11 SDK
+    winget install --id Microsoft.DotNet.SDK.11 --exact
     ```
 
 - macOS
 
     ```bash
-    # Install the .NET 10 SDK
+    # Install the .NET SDK
     brew install --cask dotnet-sdk
     ```
 
-    If Homebrew installs a newer major version instead of a compatible .NET 10 SDK, use the manual download option below.
+    If Homebrew installs a different major version than the one required by [`global.json`](../global.json), use the manual download option below.
 
 #### Option B: Manual download
 
-1. Visit the [.NET 10 Download Page](https://dotnet.microsoft.com/download/dotnet/10.0)
-1. Download and install: **.NET SDK 10.0** (required for development and `dotnet run`)
+1. Visit the [.NET 11 Download Page](https://dotnet.microsoft.com/download/dotnet/11.0)
+1. Download and install the **.NET SDK** version required by [`global.json`](../global.json) (currently **.NET SDK 11.0**, required for development and `dotnet run`)
 
 ### 2. Verify installation
 
-After installation, verify that the required SDK is available:
+After installation, verify that the required SDK is installed and selected from the repository checkout:
 
 ```powershell
 # Check installed SDKs
 dotnet --list-sdks
+
+# Verify SDK resolution against global.json from the checkout
+dotnet --version
 ```
 
-The output lists each installed SDK and its installation path. It may include newer major versions, but this repository requires .NET 10 SDK version 10.0.401 or later in the `10.0.*` series, for example:
+`dotnet --list-sdks` lists each installed SDK and its installation path. `dotnet --version` confirms that a compatible SDK for [`global.json`](../global.json) is selected (currently `11.0.100` or later in the `11.0.*` series), for example:
 
 ```text
-10.0.401 [C:\Program Files\dotnet\sdk]
+11.0.100
 ```
 
 ## Setup
@@ -119,7 +124,7 @@ echo $env:OPENAI_API_KEY
 
 ## Running the samples
 
-The samples use .NET 10's file-based apps feature, which runs a C# file without a project file. Each `.cs` file under the `docs` folder is a standalone application.
+The samples use .NET's file-based apps feature (introduced in .NET 10), which runs a C# file without a project file. Each `.cs` file under the `docs` folder is a standalone application.
 
 ### 1. Navigate to the docs directory
 
@@ -190,9 +195,9 @@ using OpenAI.Responses;          // Regular C# code follows
 
 ## Troubleshooting
 
-### Problem: `dotnet --list-sdks` does not include 10.0.401 or a compatible later .NET 10 SDK
+### Problem: `dotnet --version` fails with "A compatible .NET SDK was not found"
 
-- **Solution**: Install the .NET 10 **SDK** (not just the runtime). The `global.json` file in the repository root requires version 10.0.401 or a compatible later SDK.
+- **Solution**: Install the .NET **SDK** (not just the runtime) matching [`global.json`](../global.json) in the repository root (currently `11.0.100` or a compatible later `11.0.*` SDK), then run `dotnet --version` from the repository checkout to confirm SDK selection.
 
 ### Problem: "Couldn't find a project to run"
 
@@ -216,9 +221,9 @@ using OpenAI.Responses;          // Regular C# code follows
 ## Additional resources
 
 - [OpenAI .NET SDK Documentation](https://github.com/openai/openai-dotnet)
-- [.NET 10 Documentation](https://learn.microsoft.com/dotnet/core/whats-new/dotnet-10/overview)
+- [.NET 11 Documentation](https://learn.microsoft.com/dotnet/core/whats-new/dotnet-11/overview)
 - [OpenAI API Documentation](https://platform.openai.com/docs)
-- [File-based apps in .NET 10](https://learn.microsoft.com/dotnet/core/sdk/file-based-apps)
+- [File-based apps in .NET](https://learn.microsoft.com/dotnet/core/sdk/file-based-apps)
 
 ## Next steps
 
@@ -229,4 +234,4 @@ Once you have the basic samples working, you can:
 3. **Create your own samples** following the same file-based app format
 4. **Integrate the OpenAI SDK** into your own .NET applications
 
-Happy coding with OpenAI and .NET 10! 🚀
+Happy coding with OpenAI and .NET! 🚀

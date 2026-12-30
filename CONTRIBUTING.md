@@ -19,13 +19,13 @@ Thank you for your interest in contributing to the OpenAI .NET library! This gui
 
 The following tools are required for development:
 
-- **.NET SDK 10.0.401+** — Required version is specified in `global.json`. Install from the [.NET download page](https://dotnet.microsoft.com/download/dotnet/10.0).
+- **.NET SDK** — Required SDK version is specified in [`global.json`](global.json) (currently .NET 11, `11.0.100+`). Install from the [.NET download page](https://dotnet.microsoft.com/download/dotnet/11.0) and verify SDK selection from the repository root with `dotnet --version`. To run the `net10.0` test target locally, also install a [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 - **Node.js** — Required for TypeSpec compilation and code generation. Install from [nodejs.org](https://nodejs.org/).
 - **PowerShell** — Required for running development scripts. Available by default on Windows; install [PowerShell Core](https://github.com/PowerShell/PowerShell) on macOS/Linux.
 
 ### Optional: VS Code Dev Container / Codespaces
 
-This repository includes a `.devcontainer/devcontainer.json` for contributors who prefer a containerized dev environment, such as the VS Code Dev Containers extension or GitHub Codespaces. It installs the required .NET SDK, Node.js, and PowerShell, then restores `OpenAI.slnx` on first create. The container defaults tests to Playback mode and disables auto-recording; override `CLIENTMODEL_TEST_MODE`/`CLIENTMODEL_DISABLE_AUTO_RECORDING` if you want Record/Live behavior.
+This repository includes a `.devcontainer/devcontainer.json` for contributors who prefer a containerized dev environment, such as the VS Code Dev Containers extension or GitHub Codespaces. It installs the required .NET SDKs, Node.js, and PowerShell, then restores `OpenAI.slnx` on first create. The container defaults tests to Playback mode and disables auto-recording; override `CLIENTMODEL_TEST_MODE`/`CLIENTMODEL_DISABLE_AUTO_RECORDING` if you want Record/Live behavior.
 
 ## Building the Library
 
