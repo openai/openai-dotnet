@@ -1,0 +1,74 @@
+# Fails pull requests where a lock file's github/gh-aw-actions refs do not pin the commit
+# tagged for the gh-aw compiler release. Bumping the runtime without recompiling can break the workflow.
+name: Agentic workflow lock file check
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/*.lock.yml'
+      - '.github/workflows/agentic-workflow-lock-check.yml'
+    types: [opened, reopened, synchronize]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-runtime-version:
+    name: Check gh-aw runtime matches compiler
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Compare compiler and runtime versions
+        run: |
+          set -euo pipefail
+          ruby <<'RUBY'
+          require "json"
+          require "open3"
+          require "yaml"
+
+          failed = false
+          Dir.glob(".github/workflows/*.lock.yml").each do |lock|
+            source = File.read(lock)
+            header = source.each_line.first.to_s[/\A# gh-aw-metadata: (.+)/, 1]
+            compiler = JSON.parse(header || "{}")["compiler_version"]
+            unless compiler.is_a?(String) && compiler.match?(/\Av[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.+-]+)?\z/)
+              abort "::error file=#{lock}::Missing or invalid compiler_version in the gh-aw-metadata header."
+            end
+
+            jobs = YAML.safe_load(source, aliases: true, filename: lock).fetch("jobs")
+            actions = jobs.values.flat_map do |job|
+              [job["uses"], *job.fetch("steps", []).map { |step| step["uses"] }]
+            end.grep(/\Agithub\/gh-aw-actions(?:[\/@]|\z)/i).uniq
+            if actions.empty?
+              puts "#{lock}: compiled with #{compiler}, no github/gh-aw-actions references."
+              next
+            end
+
+            tag = "refs/tags/#{compiler}"
+            refs, status = Open3.capture2("git", "ls-remote", "--exit-code",
+              "https://github.com/github/gh-aw-actions.git", tag, "#{tag}^{}")
+            commits = refs.lines.to_h { |line| sha, ref = line.split; [ref, sha] }
+            # For an annotated tag, use the commit it points to, not the tag object's SHA.
+            commit = commits["#{tag}^{}"] || commits[tag]
+            unless status.success? && commit&.match?(/\A[0-9a-f]{40}\z/)
+              abort "::error file=#{lock}::Could not resolve the github/gh-aw-actions release tag #{compiler}."
+            end
+
+            mismatches = actions.reject { |action| action.split("@", 2)[1] == commit }
+            if mismatches.empty?
+              puts "#{lock}: all github/gh-aw-actions refs pin the gh-aw #{compiler} release commit #{commit}."
+            else
+              mismatches.each do |action|
+                warn "::error file=#{lock}::#{action.inspect} does not pin gh-aw #{compiler}'s release commit #{commit}. Recompile with matching gh-aw and commit the regenerated lock file."
+              end
+              failed = true
+            end
+          end
+          exit !failed
+          RUBY
