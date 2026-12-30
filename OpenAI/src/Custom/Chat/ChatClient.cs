@@ -258,7 +258,7 @@ public partial class ChatClient
         using BinaryContent content = CreateStreamingContent(clonedOptions);
         return new AsyncSseUpdateCollection<StreamingChatCompletionUpdate>(
             async () => await CompleteChatAsync(content, requestOptions).ConfigureAwait(false),
-            StreamingChatCompletionUpdate.DeserializeStreamingChatCompletionUpdate,
+            DeserializeStreamingUpdate,
             requestOptions.CancellationToken);
     }
 
@@ -285,7 +285,7 @@ public partial class ChatClient
         using BinaryContent content = CreateStreamingContent(clonedOptions);
         return new SseUpdateCollection<StreamingChatCompletionUpdate>(
             () => CompleteChat(content, cancellationToken.ToRequestOptions(streaming: true)),
-            StreamingChatCompletionUpdate.DeserializeStreamingChatCompletionUpdate,
+            DeserializeStreamingUpdate,
             cancellationToken);
     }
 
@@ -389,6 +389,19 @@ public partial class ChatClient
 
         ClientResult result = DeleteChatCompletion(completionId, cancellationToken.CanBeCanceled ? new RequestOptions { CancellationToken = cancellationToken } : null);
         return ClientResult.FromValue((ChatCompletionDeletionResult)result, result.GetRawResponse());
+    }
+
+    // CUSTOM: The service reports a failure mid-stream as a chunk that carries an "error" instead of "choices".
+    private static StreamingChatCompletionUpdate DeserializeStreamingUpdate(JsonElement element, BinaryData data, ModelReaderWriterOptions options)
+    {
+        if (element.ValueKind == JsonValueKind.Object
+            && element.TryGetProperty("error"u8, out JsonElement error)
+            && error.ValueKind != JsonValueKind.Null)
+        {
+            throw StreamingErrorHelpers.CreateException(element);
+        }
+
+        return StreamingChatCompletionUpdate.DeserializeStreamingChatCompletionUpdate(element, data, options);
     }
 
     private ChatCompletionOptions CreateChatCompletionOptions(IEnumerable<ChatMessage> messages, ChatCompletionOptions options, bool stream = false)

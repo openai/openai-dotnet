@@ -296,6 +296,89 @@ public class ChatMockTests : ClientTestBase
     }
 
     [Test]
+    public void CompleteChatStreamingSurfacesErrorAsException()
+    {
+        List<string> updates = [];
+
+        Assert.That(
+            async () => await CompleteChatStreamingWithResponseAsync(
+                """
+                data: {"id":"chat_id","choices":[{"index":0,"delta":{"content":"Hello"}}]}
+
+                data: {"error":{"message":"The server had an error processing your request.","type":"server_error","param":null,"code":null}}
+
+                data: [DONE]
+
+
+                """,
+                updates),
+            Throws.TypeOf<ClientResultException>()
+                .With.Message.Contains("server_error")
+                .And.Message.Contains("The server had an error processing your request."));
+
+        Assert.That(updates, Is.EqualTo(new[] { "Hello" }));
+    }
+
+    [Test]
+    public void CompleteChatStreamingSurfacesErrorThatIsNotAnObject()
+    {
+        Assert.That(
+            async () => await CompleteChatStreamingWithResponseAsync(
+                """
+                data: {"error":"overloaded"}
+
+
+                """,
+                []),
+            Throws.TypeOf<ClientResultException>().With.Message.Contains("overloaded"));
+    }
+
+    [Test]
+    public async Task CompleteChatStreamingIgnoresNullError()
+    {
+        List<string> updates = [];
+
+        await CompleteChatStreamingWithResponseAsync(
+            """
+            data: {"id":"chat_id","choices":[{"index":0,"delta":{"content":"Hello"}}],"error":null}
+
+            data: [DONE]
+
+
+            """,
+            updates);
+
+        Assert.That(updates, Is.EqualTo(new[] { "Hello" }));
+    }
+
+    private async Task CompleteChatStreamingWithResponseAsync(string content, List<string> updates)
+    {
+        OpenAIClientOptions clientOptions = new()
+        {
+            Transport = new MockPipelineTransport(_ => new MockPipelineResponse(200).WithContent(content))
+            {
+                ExpectSyncPipeline = !IsAsync
+            }
+        };
+        ChatClient client = new("model", s_fakeCredential, clientOptions);
+
+        if (IsAsync)
+        {
+            await foreach (StreamingChatCompletionUpdate update in client.CompleteChatStreamingAsync(s_messages))
+            {
+                updates.Add(string.Concat(update.ContentUpdate.Select(part => part.Text)));
+            }
+        }
+        else
+        {
+            foreach (StreamingChatCompletionUpdate update in client.CompleteChatStreaming(s_messages))
+            {
+                updates.Add(string.Concat(update.ContentUpdate.Select(part => part.Text)));
+            }
+        }
+    }
+
+    [Test]
     public async Task CompleteChatStreamingKeepsUsageWhenStreamOptionsArePatched()
     {
         ChatCompletionOptions options = new();
