@@ -327,11 +327,10 @@ public class LatestSpanTelemetryTests
                 Assert.That(measurement.tags["openai.response.system_fingerprint"], Is.EqualTo("fp_test"));
                 Assert.That(measurement.tags.ContainsKey("gen_ai.response.id"), Is.False);
             }
-
-            var firstChunk = metrics.GetMeasurements("gen_ai.client.operation.time_to_first_chunk").Single();
-            Assert.That(firstChunk.tags["gen_ai.response.model"], Is.EqualTo("response-model"));
         }
 
+        Assert.That(activity.GetTagItem("gen_ai.response.time_to_first_chunk"), Is.Null);
+        Assert.That(metrics.GetMeasurements("gen_ai.client.operation.time_to_first_chunk"), Is.Null);
         Assert.That(Activity.Current, Is.SameAs(parent));
         AssertNoContent(activity);
     }
@@ -461,7 +460,7 @@ public class LatestSpanTelemetryTests
     [TestCase(true, false, true)]
     [TestCase(false, true, true)]
     [TestCase(true, true, true)]
-    public void FirstChunkSpanAndHistogramShareOneScalarIndependently(bool trace, bool measure, bool noEvents)
+    public void FirstChunkSpanAndHistogramShareOneScalarIndependently(bool trace, bool measure, bool noOutput)
     {
         using var enabled = TestAppContextSwitchHelper.EnableOpenTelemetry();
         using var convention = TestSemanticConventionOptIn.SetLatestGenAiSemanticConvention(true);
@@ -469,30 +468,34 @@ public class LatestSpanTelemetryTests
         using var metrics = measure ? new TestMeterListener(ResponsesSource) : null;
         using var scope = OpenTelemetryScope.StartResponses("request-model", "chat", s_endpoint.Host, 443,
             Options(), "gen_ai.provider.name", true, streaming: true);
-        var now = 1.25;
+        var now = 0.5;
         var lifecycle = scope.CreateStreamingLifecycle(() => now);
         lifecycle.OnTypedResponse();
+        lifecycle.OnEvent();
+        lifecycle.OnUpdate(Update("response.created", ResponseBody(true, null)));
 
-        if (!noEvents)
+        if (!noOutput)
         {
+            now = 1.25;
             lifecycle.OnEvent();
             now = 9.5;
-            lifecycle.OnUpdate(Update("response.created", ResponseBody(true, null)));
+            lifecycle.OnUpdate(ModelReaderWriter.Read<StreamingResponseUpdate>(BinaryData.FromString(
+                """{"type":"response.output_text.delta","sequence_number":1,"output_index":0,"delta":"sensitive output"}""")));
         }
 
         lifecycle.Complete(SseCompletionKind.EndOfStream);
 
         if (trace)
         {
-            Assert.That(activities.Activities.Single().GetTagItem("gen_ai.response.time_to_first_chunk"), Is.EqualTo(noEvents ? null : 1.25));
+            Assert.That(activities.Activities.Single().GetTagItem("gen_ai.response.time_to_first_chunk"), Is.EqualTo(noOutput ? null : 1.25));
         }
 
         if (measure)
         {
             var measurements = metrics.GetMeasurements("gen_ai.client.operation.time_to_first_chunk");
-            Assert.That(measurements?.Single().value, Is.EqualTo(noEvents ? null : 1.25));
+            Assert.That(measurements?.Single().value, Is.EqualTo(noOutput ? null : 1.25));
 
-            if ((trace) && (!noEvents))
+            if ((trace) && (!noOutput))
             {
                 Assert.That(measurements.Single().value, Is.EqualTo(activities.Activities.Single().GetTagItem("gen_ai.response.time_to_first_chunk")));
             }
