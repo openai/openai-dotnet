@@ -254,6 +254,32 @@ public class EmbeddingsMockTests : ClientTestBase
         Assert.That(vector[1], Is.EqualTo(-1.99710083f));
     }
 
+    [TestCase("AACAPw==", 1)]
+    [TestCase("AACAPwAAAEA=", 2)]
+    [TestCase("AACAPwAAAEAAAEBA", 3)]
+    [TestCase("    AACAPw==    ", 1)]
+    public void Base64DecodesOnlyCompleteVectorElements(string encoded, int dimensions)
+    {
+        BinaryData data = BinaryData.FromString($$"""
+        { "index": 0, "embedding": "{{encoded}}", "object": "embedding" }
+        """);
+
+        OpenAIEmbedding embedding = ModelReaderWriter.Read<OpenAIEmbedding>(data);
+
+        Assert.That(embedding.ToFloats().ToArray(), Is.EqualTo(Enumerable.Range(1, dimensions).Select(i => (float)i)));
+    }
+
+    [TestCase("AAAA")]
+    [TestCase("AACAPwA=")]
+    public void Base64RejectsPartialFloats(string encoded)
+    {
+        BinaryData data = BinaryData.FromString($$"""
+        { "index": 0, "embedding": "{{encoded}}", "object": "embedding" }
+        """);
+
+        Assert.Throws<FormatException>(() => ModelReaderWriter.Read<OpenAIEmbedding>(data));
+    }
+
     [Test]
     public void JsonArraySupport()
     {
